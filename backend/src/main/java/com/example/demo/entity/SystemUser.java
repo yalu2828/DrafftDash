@@ -1,6 +1,8 @@
 package com.example.demo.entity;
 
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
@@ -12,6 +14,9 @@ public class SystemUser {
     private String username;
     private String email;
     private String passwordHash;
+    @Enumerated(EnumType.STRING)
     private UserRole role;
+    private boolean isActive;
+    private LocalDateTime createdAt;
     
 }
