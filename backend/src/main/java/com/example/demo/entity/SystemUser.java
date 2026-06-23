@@ -8,6 +8,10 @@ import jakarta.persistence.Table;
 @Table(name = "system_uesrs")
 public class SystemUser {
     @Id
-    private long 
+    private long id;
+    private String username;
+    private String email;
+    private String passwordHash;
+    private UserRole role;
     
 }
