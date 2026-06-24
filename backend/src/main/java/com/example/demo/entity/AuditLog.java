@@ -15,6 +15,6 @@ public class AuditLog {
     private AuditActionType actionType;
     private String targetEntity;
     private Long targetId;
-    private String 
+    private String description;
     
 }
