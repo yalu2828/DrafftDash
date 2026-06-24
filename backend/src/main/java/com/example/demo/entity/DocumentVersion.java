@@ -2,6 +2,7 @@ package com.example.demo.entity;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
+import jakarta.persistence.Lob;
 import jakarta.persistence.Table;
 
 @Entity
@@ -9,6 +10,11 @@ import jakarta.persistence.Table;
 public class DocumentVersion {
     @Id
     private Long id;
+    @Lob
+    private String document;
+    private int versionNumber;
+    
+    private 
 
     
 }

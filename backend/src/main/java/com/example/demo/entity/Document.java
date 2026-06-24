@@ -13,7 +13,8 @@ public class Document {
     @Id
     private Long id;
     private String title;
-    // @Enumerated(EnumType.STRING)
-    // private DocumentStatus currentStatus;
+    @Enumerated(EnumType.STRING)
+    private DocumentStatus currentStatus;
+    
     
 }
