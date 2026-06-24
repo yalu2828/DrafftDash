@@ -1,5 +1,8 @@
 package com.example.demo.repository;
 
-public class ReviewCycleRepository {
+import org.springframework.stereotype.Repository;
+
+@Repository
+public interface ReviewCycleRepository {
     
 }
