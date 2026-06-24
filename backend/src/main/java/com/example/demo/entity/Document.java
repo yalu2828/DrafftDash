@@ -1,6 +1,8 @@
 package com.example.demo.entity;
 
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
@@ -11,6 +13,7 @@ public class Document {
     @Id
     private long id;
     private String title;
-    
+    @Enumerated(EnumType.STRING)
+    private DocumentStatus currentStatus;
     
 }
