@@ -1,5 +1,11 @@
 package com.example.demo.repository;
 
-public class WorkspaceRepository {
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
+import com.example.demo.entity.Workspace;
+
+@Repository
+public interface WorkspaceRepository extends JpaRepository<Workspace,Long>{
     
 }
