@@ -13,8 +13,10 @@ public class DocumentVersion {
     @Lob
     private String document;
     private int versionNumber;
+    @Lob
+    private String contentDelta;
+    private String commitMessage;
     
-    private 
 
     
 }
