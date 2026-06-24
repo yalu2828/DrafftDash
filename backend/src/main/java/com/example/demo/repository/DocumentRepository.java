@@ -1,5 +1,12 @@
 package com.example.demo.repository;
 
-public class DocumentRepository {
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
+@Repository
+public interface DocumentRepository extends JpaRepository<Docum>{
+
+     
+} DocumentRepository {
     
 }
