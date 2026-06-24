@@ -11,7 +11,7 @@ import jakarta.persistence.Table;
 public class Document {
 
     @Id
-    private long id;
+    private Long id;
     private String title;
     @Enumerated(EnumType.STRING)
     private DocumentStatus currentStatus;
