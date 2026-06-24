@@ -12,7 +12,7 @@ import jakarta.persistence.Table;
 public class Workspace {
 
     @Id
-    private long id;
+    private Long id;
     private String name;
     @Lob
     private String description;

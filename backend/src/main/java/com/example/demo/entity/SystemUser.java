@@ -12,7 +12,7 @@ import jakarta.persistence.Table;
 @Table(name = "system_uesrs")
 public class SystemUser {
     @Id
-    private long id;
+    private Long id;
     private String username;
     private String email;
     private String passwordHash;
