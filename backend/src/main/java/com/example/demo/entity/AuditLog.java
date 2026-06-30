@@ -16,5 +16,37 @@ public class AuditLog {
     private String targetEntity;
     private Long targetId;
     private String description;
+    public Long getId() {
+        return id;
+    }
+    public void setId(Long id) {
+        this.id = id;
+    }
+    public AuditActionType getActionType() {
+        return actionType;
+    }
+    public void setActionType(AuditActionType actionType) {
+        this.actionType = actionType;
+    }
+    public String getTargetEntity() {
+        return targetEntity;
+    }
+    public void setTargetEntity(String targetEntity) {
+        this.targetEntity = targetEntity;
+    }
+    public Long getTargetId() {
+        return targetId;
+    }
+    public void setTargetId(Long targetId) {
+        this.targetId = targetId;
+    }
+    public String getDescription() {
+        return description;
+    }
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    
     
 }
