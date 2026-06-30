@@ -64,6 +64,16 @@ public class SystemUser {
     }
     public SystemUser() {
     }
+    public SystemUser(Long id, String username, String email, String passwordHash, UserRole role, boolean isActive,
+            LocalDateTime createdAt) {
+        this.id = id;
+        this.username = username;
+        this.email = email;
+        this.passwordHash = passwordHash;
+        this.role = role;
+        this.isActive = isActive;
+        this.createdAt = createdAt;
+    }
 
     
     
