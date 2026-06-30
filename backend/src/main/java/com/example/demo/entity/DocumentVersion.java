@@ -16,6 +16,9 @@ public class DocumentVersion {
     @Lob
     private String contentDelta;
     private String commitMessage;
+    public DocumentVersion() {
+    }
+    
     
 
     

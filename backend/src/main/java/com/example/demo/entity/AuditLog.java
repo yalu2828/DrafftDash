@@ -46,6 +46,15 @@ public class AuditLog {
     public void setDescription(String description) {
         this.description = description;
     }
+    public AuditLog() {
+    }
+    public AuditLog(Long id, AuditActionType actionType, String targetEntity, Long targetId, String description) {
+        this.id = id;
+        this.actionType = actionType;
+        this.targetEntity = targetEntity;
+        this.targetId = targetId;
+        this.description = description;
+    }
 
     
     

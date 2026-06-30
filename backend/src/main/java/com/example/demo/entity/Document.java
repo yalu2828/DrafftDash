@@ -15,6 +15,33 @@ public class Document {
     private String title;
     @Enumerated(EnumType.STRING)
     private DocumentStatus currentStatus;
+    public Document() {
+    }
+    public Document(Long id, String title, DocumentStatus currentStatus) {
+        this.id = id;
+        this.title = title;
+        this.currentStatus = currentStatus;
+    }
+    public Long getId() {
+        return id;
+    }
+    public void setId(Long id) {
+        this.id = id;
+    }
+    public String getTitle() {
+        return title;
+    }
+    public void setTitle(String title) {
+        this.title = title;
+    }
+    public DocumentStatus getCurrentStatus() {
+        return currentStatus;
+    }
+    public void setCurrentStatus(DocumentStatus currentStatus) {
+        this.currentStatus = currentStatus;
+    }
+
+    
     
     
 }
