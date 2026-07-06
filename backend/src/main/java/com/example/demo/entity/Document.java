@@ -2,6 +2,8 @@ package com.example.demo.entity;
 
 import java.time.LocalDateTime;
 
+import org.hibernate.annotations.UpdateTimestamp;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -40,9 +42,11 @@ public class Document {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "last_modified_by_id")
     private SystemUser lastModifiedBy;
+    @Crea
     @Column(name = "current_status",nullable = false,length = 50)
     private LocalDateTime createdAt;
-    @
+    @UpdateTimestamp
+    private LocalDateTime updatedAt;
     @Enumerated(EnumType.STRING)
     private DocumentStatus currentStatus;
     
