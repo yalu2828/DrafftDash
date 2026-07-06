@@ -40,6 +40,6 @@ public class ReviewCycle {
     private String feedbackNotes;
     @CreationTimestamp
     private LocalDateTime openedAt;
-    
+    private LocalDateTime closedAt;
     
 }
