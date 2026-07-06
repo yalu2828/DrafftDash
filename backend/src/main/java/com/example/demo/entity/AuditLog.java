@@ -1,6 +1,7 @@
 package com.example.demo.entity;
 
 import jakarta.annotation.Generated;
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -28,8 +29,9 @@ public class AuditLog {
     private Long id;
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "actor_id",nullable = false)
-    private
+    private SystemUser actor;
     @Enumerated(EnumType.STRING)
+    @Column(name = "action_type")
     private AuditActionType actionType;
     private String targetEntity;
     private Long targetId;
