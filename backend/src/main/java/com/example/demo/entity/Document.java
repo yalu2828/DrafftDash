@@ -33,7 +33,10 @@ public class Document {
     @JoinColumn(name = "Workspace_id",nullable = false)
     private Workspace workspace;
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "created_by_id")
+    @JoinColumn(name = "created_by_id",nullable = false)
+    private SystemUser createdBy;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = )
     @Enumerated(EnumType.STRING)
     private DocumentStatus currentStatus;
     
