@@ -33,6 +33,7 @@ public class DocumentVersion {
     private int versionNumber;
     @Column(name = "content_delta",columnDefinition = "LONGTEXT",nullable = false)
     private String contentDelta;
+    @Column(name = "commit_message",length = 500)
     private String commitMessage;
     
 }
