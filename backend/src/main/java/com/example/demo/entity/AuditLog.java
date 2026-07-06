@@ -1,5 +1,9 @@
 package com.example.demo.entity;
 
+import java.time.LocalDateTime;
+
+import org.hibernate.annotations.CreationTimestamp;
+
 import jakarta.annotation.Generated;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -39,7 +43,8 @@ public class AuditLog {
     private Long targetId;
     @Column(columnDefinition = "TEXT")
     private String description;
-    
+    @CreationTimestamp
+    private LocalDateTime performedAt;
     
 
     
