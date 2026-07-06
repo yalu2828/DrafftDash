@@ -38,6 +38,9 @@ public class DocumentVersion {
     @Column(name = "commit_message",length = 500)
     private String commitMessage;
     @Enumerated(EnumType.STRING)
-    @Column()
+    @Column(name = "version_status",nullable = false,length = 50)
+    private VersionStatus versionStatus;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn
     
 }
