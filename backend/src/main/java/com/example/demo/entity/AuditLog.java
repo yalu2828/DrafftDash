@@ -27,7 +27,7 @@ public class AuditLog {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = )
+    @JoinColumn(name = "actor_id",nullable = false)
     @Enumerated(EnumType.STRING)
     private AuditActionType actionType;
     private String targetEntity;
