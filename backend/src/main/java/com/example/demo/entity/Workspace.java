@@ -7,7 +7,6 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.Lob;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -27,10 +26,11 @@ public class Workspace {
     private Long id;
     @Column(nullable = false)
     private String name;
-    @Lob
     private String description;
+    @Column(name = "capacity_limit",nullable = false)
     private int capacityLimit;
     @Enumerated(EnumType.STRING)
+    @Column(nullable = )
     private WorkspaceStatus status;
     public Long getId() {
         return id;
