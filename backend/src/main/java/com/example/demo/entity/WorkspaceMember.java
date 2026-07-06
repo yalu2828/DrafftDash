@@ -1,6 +1,7 @@
 package com.example.demo.entity;
 
 import jakarta.persistence.Entity;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -28,6 +29,8 @@ public class WorkspaceMember {
     @JoinColumn(name = "workspace_id",nullable = false)
     private Workspace workspace;
     @ManyToOne(fetch=FetchType.LAZY)
-    @JoinColumn(name = "user_id",nullable = )
+    @JoinColumn(name = "user_id",nullable = false)
+    private SystemUser user;
+    @Enumerated 
     
 }
