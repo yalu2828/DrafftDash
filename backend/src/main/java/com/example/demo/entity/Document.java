@@ -31,7 +31,9 @@ public class Document {
     private String title;
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "Workspace_id",nullable = false)
-    private 
+    private Workspace workspace;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "created_by_id")
     @Enumerated(EnumType.STRING)
     private DocumentStatus currentStatus;
     
