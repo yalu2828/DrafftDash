@@ -2,6 +2,8 @@ package com.example.demo.entity;
 
 import java.time.LocalDateTime;
 
+import org.hibernate.annotations.CreationTimestamp;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -35,7 +37,7 @@ public class SystemUser {
     @Column(nullable = false,length = 50)
     private UserRole role;
     private boolean isActive;
-    @Crea
+    @CreationTimestamp
     private LocalDateTime createdAt;
     public Long getId() {
         return id;
