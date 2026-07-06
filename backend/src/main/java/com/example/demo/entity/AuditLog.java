@@ -28,6 +28,7 @@ public class AuditLog {
     private Long id;
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "actor_id",nullable = false)
+    private
     @Enumerated(EnumType.STRING)
     private AuditActionType actionType;
     private String targetEntity;
