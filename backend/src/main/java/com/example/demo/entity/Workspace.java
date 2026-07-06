@@ -67,10 +67,6 @@ public class Workspace {
     }
     public void setStatus(WorkspaceStatus status) {
         this.status = status;
-    }
-    
-    
-
-    
+    }    
     
 }
