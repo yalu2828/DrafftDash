@@ -33,8 +33,11 @@ public class AuditLog {
     @Enumerated(EnumType.STRING)
     @Column(name = "action_type",nullable = false)
     private AuditActionType actionType;
+    @Column(name = "target_entity",nullable = false,length = 100)
     private String targetEntity;
+    @Column(name = "target_id",nullable = false)
     private Long targetId;
+    @Column(columnDefinition = "TEXT")
     private String description;
     
     
