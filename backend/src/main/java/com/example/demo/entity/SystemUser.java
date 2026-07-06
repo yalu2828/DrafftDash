@@ -13,6 +13,7 @@ import jakarta.persistence.Table;
 
 @Entity
 @Table(name = "system_uesrs")
+@No
 public class SystemUser {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -21,8 +22,10 @@ public class SystemUser {
     private String username;
     @Column(unique = true,nullable = false)
     private String email;
+    @Column(name = "password_hash",nullable = false)
     private String passwordHash;
     @Enumerated(EnumType.STRING)
+    @Column(nullable = false,length = 50)
     private UserRole role;
     private boolean isActive;
     private LocalDateTime createdAt;
@@ -68,19 +71,6 @@ public class SystemUser {
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
     }
-    public SystemUser() {
-    }
-    public SystemUser(Long id, String username, String email, String passwordHash, UserRole role, boolean isActive,
-            LocalDateTime createdAt) {
-        this.id = id;
-        this.username = username;
-        this.email = email;
-        this.passwordHash = passwordHash;
-        this.role = role;
-        this.isActive = isActive;
-        this.createdAt = createdAt;
-    }
-
-    
+   
     
 }
