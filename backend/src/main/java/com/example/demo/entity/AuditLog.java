@@ -31,7 +31,7 @@ public class AuditLog {
     @JoinColumn(name = "actor_id",nullable = false)
     private SystemUser actor;
     @Enumerated(EnumType.STRING)
-    @Column(name = "action_type")
+    @Column(name = "action_type",nullable = false)
     private AuditActionType actionType;
     private String targetEntity;
     private Long targetId;
