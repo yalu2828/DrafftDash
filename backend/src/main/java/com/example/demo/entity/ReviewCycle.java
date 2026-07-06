@@ -1,5 +1,9 @@
 package com.example.demo.entity;
 
+import java.time.LocalDateTime;
+
+import org.hibernate.annotations.CreationTimestamp;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -34,5 +38,8 @@ public class ReviewCycle {
     private ReviewDecision decision;
     @Column(name = "feedback_notes",columnDefinition = "TEXT")
     private String feedbackNotes;
+    @CreationTimestamp
+    private LocalDateTime openedAt;
+    
     
 }
