@@ -36,7 +36,10 @@ public class Document {
     @JoinColumn(name = "created_by_id",nullable = false)
     private SystemUser createdBy;
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = )
+    @JoinColumn(name = "last_modified_by_id")
+    private SystemUser lastModifiedBy;
+    @Column(name = "current
+    _sta")
     @Enumerated(EnumType.STRING)
     private DocumentStatus currentStatus;
     
