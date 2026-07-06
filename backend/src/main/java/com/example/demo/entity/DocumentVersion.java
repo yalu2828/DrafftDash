@@ -41,6 +41,8 @@ public class DocumentVersion {
     @Column(name = "version_status",nullable = false,length = 50)
     private VersionStatus versionStatus;
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn
+    @JoinColumn(name = "author_id",nullable = false)
+    private SystemUser author;
+    @Crea
     
 }
