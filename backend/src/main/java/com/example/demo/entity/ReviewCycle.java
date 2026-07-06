@@ -1,5 +1,6 @@
 package com.example.demo.entity;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -26,9 +27,11 @@ public class ReviewCycle {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     @OneToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "version_id",nullable = )
+    @JoinColumn(name = "version_id",nullable = false,unique = true)
+    private DocumentVersion document;
     @Enumerated(EnumType.STRING)
     private ReviewDecision decision;
+    @Column(name = "feedback_notes",columnDefinition = )
     private String feedbackNotes;
     
 }
