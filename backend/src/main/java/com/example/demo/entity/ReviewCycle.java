@@ -30,8 +30,9 @@ public class ReviewCycle {
     @JoinColumn(name = "version_id",nullable = false,unique = true)
     private DocumentVersion document;
     @Enumerated(EnumType.STRING)
+    @Column(nullable = false,length = 50)
     private ReviewDecision decision;
-    @Column(name = "feedback_notes",columnDefinition = )
+    @Column(name = "feedback_notes",columnDefinition = "TEXT")
     private String feedbackNotes;
     
 }
