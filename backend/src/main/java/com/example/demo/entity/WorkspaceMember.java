@@ -1,5 +1,6 @@
 package com.example.demo.entity;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -33,6 +34,7 @@ public class WorkspaceMember {
     @JoinColumn(name = "user_id",nullable = false)
     private SystemUser user;
     @Enumerated(EnumType.STRING)
-     
+    @Column(name = "member_role",nullable = false,length = 50)
+    private MemberRole memberRole; 
     
 }
