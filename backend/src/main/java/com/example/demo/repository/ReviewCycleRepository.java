@@ -16,6 +16,7 @@ public interface ReviewCycleRepository extends JpaRepository<ReviewCycle,Long> {
     List<ReviewCycle> findByAssignedReviewerAndDecision(SystemUser reviewer,ReviewDecision decision);
     Optional<ReviewCycle> findByVersion(DocumentVersion version);
     List<ReviewCycle> findByDecisionOrderByOpenedAtDesc(ReviewDecision decision);
-    
+    long countByDecision(ReviewDecision decision);
+    boolean existsByVersionAndDecision(DocumentVersion version,ReviewDecision decision);
     
 }
