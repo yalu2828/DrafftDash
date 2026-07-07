@@ -1,5 +1,6 @@
 package com.example.demo.repository;
 
+import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -12,6 +13,9 @@ import com.example.demo.entity.WorkspaceMember;
 @Repository
 public interface WorkspaceMemberRepository extends JpaRepository<WorkspaceMember,Long> {
     Optional<WorkspaceMember> findByWorkspaceAndUser(Workspace workspace,SystemUser user);
-    boolean existsByWorkspaceAnd
+    boolean existsByWorkspaceAndUser(Workspace workspace,SystemUser user);
+    long countByWorkspace(Workspace workspace);
+    List<WorkspaceMember> findByUser(SystemUser user);
+    List<WorkspaceMember> findByWorkspace(Work)
     
 }
