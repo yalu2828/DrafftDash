@@ -15,7 +15,7 @@ import com.example.demo.entity.WorkspaceMember;
 public interface WorkspaceMemberRepository extends JpaRepository<WorkspaceMember,Long> {
     Optional<WorkspaceMember> findByWorkspaceAndUser(Workspace workspace,SystemUser user);
     boolean existsByWorkspaceAndUser(Workspace workspace,SystemUser user);
-    long countByWorkspace(Workspace workspace);
+    Long countByWorkspace(Workspace workspace);
     List<WorkspaceMember> findByUser(SystemUser user);
     List<WorkspaceMember> findByWorkspace(Workspace workspace);
     List<WorkspaceMember> findByWorkspaceAndMemberRole(Workspace workspace,MemberRole memberRole);
