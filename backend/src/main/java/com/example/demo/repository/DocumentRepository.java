@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 import com.example.demo.entity.Document;
+import com.example.demo.entity.DocumentStatus;
 import com.example.demo.entity.SystemUser;
 import com.example.demo.entity.Workspace;
 
@@ -13,7 +14,10 @@ import com.example.demo.entity.Workspace;
 public interface DocumentRepository extends JpaRepository<Document,Long>{
     List<Document> findByWorkspace(Workspace workspace);
     List<Document> findByCreatedBy(SystemUser user);
-    List<Document> findByCurrentStatus()
+    List<Document> findByCurrentStatus(DocumentStatus status);
+    long countByCurrentStatus(DocumentStatus status);
+    List<Document> findByWorkspaceIdAndStatus(Long wsId,DocumentStatus status);
+    List<>
 
      
 } 
