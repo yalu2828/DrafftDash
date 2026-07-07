@@ -1,5 +1,9 @@
 package com.example.demo.dto;
 
+import java.time.LocalDateTime;
+
+import com.example.demo.entity.WorkspaceStatus;
+
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -14,6 +18,8 @@ public class WorkspaceResponseDto {
     private String name;
     private String description;
     private int capacityLimit;
-    private work
+    private WorkspaceStatus status;
+    private String ownerUsername;
+    private LocalDateTime createdAt;
     
 }
