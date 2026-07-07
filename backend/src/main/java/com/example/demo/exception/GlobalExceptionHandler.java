@@ -19,7 +19,8 @@ public class GlobalExceptionHandler {
         String message=msg.getBindingResult().getFieldErrors().stream().map(error->error.getField()+": "+error.getDefaultMessage()).collect(Collectors.joining("; "));
         Map<String,Object> response=new HashMap<>();
         response.put("timestamp", LocalDateTime.now());
-        response.put("status", HttpStatus.BAD_REQUEST.getReasonPhrase());
+        response.put("status", HttpStatus.BAD_REQUEST.value());
+        response.put("error", HttpStatus)
         response.put("message", message);
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
     }
@@ -30,9 +31,9 @@ public class GlobalExceptionHandler {
         // String message=msg.getBindingResult().getFieldErrors().stream().map(error->error.getField()+": "+error.getDefaultMessage()).collect(Collectors.joining("; "));
         Map<String,Object> response=new HashMap<>();
         response.put("timestamp", LocalDateTime.now());
-        response.put("status", HttpStatus.BAD_REQUEST.getReasonPhrase());
+        response.put("status", HttpStatus.NOT_FOUND.getReasonPhrase());
         response.put("message", msg.getMessage());
-        return ResponseEntity.status(HttpStatus).body(response);
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
     }
 
 
