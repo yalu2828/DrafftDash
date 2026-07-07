@@ -14,5 +14,9 @@ public class VersionResponseDto {
     private Long id;
     private Long documentId;
     private String documentTitle;
+    private int versionNumber;
+    private String contentDelta;
+    private String commitMessage;
+    
     
 }
