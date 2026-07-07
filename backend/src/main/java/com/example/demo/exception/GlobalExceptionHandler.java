@@ -10,7 +10,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<String> printmsg(MethodArgumentNotValidException msg)
     {
-        return ResponseEntity.status(400).body(msg.getClass());
+        return ResponseEntity.status(400).body(msg.getDetailMessageCode());
     }
     
 }
