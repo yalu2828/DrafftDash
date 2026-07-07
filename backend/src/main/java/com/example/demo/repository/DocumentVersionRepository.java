@@ -5,6 +5,7 @@ import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import com.example.demo.entity.Document;
@@ -18,7 +19,7 @@ public interface DocumentVersionRepository extends JpaRepository<DocumentVersion
     int countByDocument(Document document);
     List<DocumentVersion> findByAuthor(SystemUser author);
     @Query("SELECT v FROM DocumentVersion v WHERE v.document.id=:docid AND (v.versionNumber=:v1 OR v.versionNumber=:v2)")
-    List<DocumentVersion> findTwoVersions(@Param("docId") long)
+    List<DocumentVersion> findTwoVersions(@Param("docId") Long docId,@Param("v1") int v1, @Param("v2") int v2);
 
     
 } 
