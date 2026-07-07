@@ -2,13 +2,19 @@ package com.example.demo.repository;
 
 import java.util.List;
 
+import org.hibernate.boot.registry.classloading.spi.ClassLoaderService.Work;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
+import com.example.demo.entity.SystemUser;
 import com.example.demo.entity.Workspace;
+import com.example.demo.entity.WorkspaceStatus;
 
 @Repository
 public interface WorkspaceRepository extends JpaRepository<Workspace,Long>{
-    List<Work>
+    List<Workspace> findByOwner(SystemUser owner);
+    List<Workspace> findByStatus(WorkspaceStatus status);
+    @Query("SELECT w FROM Workspace w WHERE w.status='ACTIVE'")
     
 }
