@@ -13,8 +13,9 @@ import lombok.NoArgsConstructor;
 public class WorkspaceRequestDto {
     @NotBlank
     private String name;
+    private String description;
     @Min(1)
     @Max(100)
-    private 
+    private int capacityLimit;
     
 }
