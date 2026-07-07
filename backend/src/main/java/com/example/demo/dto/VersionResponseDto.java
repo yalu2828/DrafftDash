@@ -11,6 +11,8 @@ import lombok.NoArgsConstructor;
 @Builder
 public class VersionResponseDto {
 
-    
+    private Long id;
+    private Long documentId;
+    private String documentTitle;
     
 }
