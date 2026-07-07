@@ -14,6 +14,7 @@ public class VersionCompareDto {
     private VersionRequestDto versionB;
     private int wordCountA;
     private int wordCountB;
-    
+    private int wordCountDelta;
+    private double changePercentage;
     
 }
