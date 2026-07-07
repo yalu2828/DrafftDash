@@ -12,6 +12,14 @@ import lombok.NoArgsConstructor;
 public class WorkspaceSummaryDto {
 
     private Long workspaceId;
-    private 
+    private String name;
+    private Long memberCount;
+    private Long totalDocuments;
+    private Long draftCount;
+    private Long inReviewCount;
+    private Long approvedCount;
+    private Long rejectedCount;
+    private Long archivedCount;
+    
     
 }
