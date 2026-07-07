@@ -1,5 +1,5 @@
 package com.example.demo.dto;
 
-public class Member {
+public class MemberInviteDto {
     
 }
