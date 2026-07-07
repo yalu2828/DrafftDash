@@ -20,7 +20,7 @@ public class GlobalExceptionHandler {
         Map<String,Object> response=new HashMap<>();
         response.put("timestamp", LocalDateTime.now());
         response.put("status", HttpStatus.BAD_REQUEST.value());
-        response.put("error", HttpStatus)
+        response.put("error", HttpStatus.BAD_REQUEST.getReasonPhrase());
         response.put("message", message);
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
     }
@@ -31,7 +31,20 @@ public class GlobalExceptionHandler {
         // String message=msg.getBindingResult().getFieldErrors().stream().map(error->error.getField()+": "+error.getDefaultMessage()).collect(Collectors.joining("; "));
         Map<String,Object> response=new HashMap<>();
         response.put("timestamp", LocalDateTime.now());
-        response.put("status", HttpStatus.NOT_FOUND.getReasonPhrase());
+        response.put("status", HttpStatus.NOT_FOUND.value());
+        response.put("error", HttpStatus.NOT_FOUND.getReasonPhrase());
+        response.put("message", msg.getMessage());
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
+    }
+
+    @ExceptionHandler(BusinessValidationException.class)
+    public ResponseEntity<Map<String,Object>> printmsg(BusinessValidationException msg)
+    {
+        // String message=msg.getBindingResult().getFieldErrors().stream().map(error->error.getField()+": "+error.getDefaultMessage()).collect(Collectors.joining("; "));
+        Map<String,Object> response=new HashMap<>();
+        response.put("timestamp", LocalDateTime.now());
+        response.put("status", HttpStatus.NOT_FOUND.value());
+        response.put("error", HttpStatus.NOT_FOUND.getReasonPhrase());
         response.put("message", msg.getMessage());
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
     }
