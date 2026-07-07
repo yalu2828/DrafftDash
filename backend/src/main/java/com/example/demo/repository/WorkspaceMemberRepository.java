@@ -1,11 +1,17 @@
 package com.example.demo.repository;
 
+import java.util.Optional;
+
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
+import com.example.demo.entity.SystemUser;
+import com.example.demo.entity.Workspace;
 import com.example.demo.entity.WorkspaceMember;
 
 @Repository
 public interface WorkspaceMemberRepository extends JpaRepository<WorkspaceMember,Long> {
+    Optional<WorkspaceMember> findByWorkspaceAndUser(Workspace workspace,SystemUser user);
+    boolean existsByWorkspaceAnd
     
 }
