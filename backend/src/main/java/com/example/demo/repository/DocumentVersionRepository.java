@@ -4,17 +4,20 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import com.example.demo.entity.Document;
 import com.example.demo.entity.DocumentVersion;
+import com.example.demo.entity.SystemUser;
 
 @Repository
 public interface DocumentVersionRepository extends JpaRepository<DocumentVersion,Long>{
     List<DocumentVersion> findByDocumentOrderByVersionNumberDesc(Document document);
     Optional<DocumentVersion> findTopByDocumentOrderByVersionNumberDesc(Document document);
     int countByDocument(Document document);
-    List<DocumentVersion> findByAuthor
+    List<DocumentVersion> findByAuthor(SystemUser author);
+    @Query("SELECT v FROM DocumentVersion v WHERE v.document.id=:docid AND (v.versionNumber"=:v1 OR v.vers)
 
     
 } 
