@@ -23,6 +23,6 @@ public class ReviewCycleResponseDto {
     private ReviewDecision decision;
     private String feedbackNotes;
     private LocalDateTime openedAt;
-    private 
+    private LocalDateTime closedAt;
     
 }
