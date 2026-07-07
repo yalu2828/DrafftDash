@@ -9,7 +9,9 @@ import com.example.demo.entity.AuditLog;
 
 @Repository
 public interface AuditLogRepository extends JpaRepository<AuditLog,Long> {
-    List<AuditLog> findByTargetEntityAndTargetIdOrderByPerformedAtDesc
+    List<AuditLog> findByTargetEntityAndTargetIdOrderByPerformedAtDesc(String targetEntity,Long targetId);
+    List<AuditLog> findTop50ByOrderByPerformedAtDesc();
+    List<AuditLog> findByActor(System)
 
     
 } 
