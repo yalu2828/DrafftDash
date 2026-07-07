@@ -1,5 +1,7 @@
 package com.example.demo.dto;
 
+import java.time.LocalDateTime;
+
 import com.example.demo.entity.DocumentStatus;
 
 import lombok.AllArgsConstructor;
@@ -20,6 +22,6 @@ public class DocumentResponseDto {
     private String createdByUsername;
     private String lastModifiedByUsername;
     private LocalDateTime createdAt;
-    
+    private LocalDateTime updatedTime;
     
 }
