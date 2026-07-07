@@ -6,6 +6,7 @@ import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
+import com.example.demo.entity.MemberRole;
 import com.example.demo.entity.SystemUser;
 import com.example.demo.entity.Workspace;
 import com.example.demo.entity.WorkspaceMember;
@@ -16,6 +17,7 @@ public interface WorkspaceMemberRepository extends JpaRepository<WorkspaceMember
     boolean existsByWorkspaceAndUser(Workspace workspace,SystemUser user);
     long countByWorkspace(Workspace workspace);
     List<WorkspaceMember> findByUser(SystemUser user);
-    List<WorkspaceMember> findByWorkspace(Work)
+    List<WorkspaceMember> findByWorkspace(Workspace workspace);
+    List<WorkspaceMember> findByWorkspaceAndMemberRole(Workspace workspace,MemberRole memberRole);
     
 }
