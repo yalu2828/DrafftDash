@@ -23,15 +23,19 @@ public class GlobalExceptionHandler {
         response.put("message", message);
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
     }
+
     @ExceptionHandler(ResourceNotFoundException.class)
     public ResponseEntity<Map<String,Object>> printmsg(ResourceNotFoundException msg)
     {
-        String message=msg.getBindingResult().getFieldErrors().stream().map(error->error.getField()+": "+error.getDefaultMessage()).collect(Collectors.joining("; "));
+        // String message=msg.getBindingResult().getFieldErrors().stream().map(error->error.getField()+": "+error.getDefaultMessage()).collect(Collectors.joining("; "));
         Map<String,Object> response=new HashMap<>();
         response.put("timestamp", LocalDateTime.now());
         response.put("status", HttpStatus.BAD_REQUEST.getReasonPhrase());
-        response.put("message", message);
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
+        response.put("message", msg.getMessage());
+        return ResponseEntity.status(HttpStatus).body(response);
+    }
+
+
     
     
 
