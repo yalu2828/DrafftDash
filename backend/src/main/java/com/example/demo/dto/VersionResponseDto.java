@@ -26,6 +26,6 @@ public class VersionResponseDto {
     private String authorUsername;
     private LocalDateTime createdAt;
     private ReviewDecision reviewDecision;
-    private String reviewer
+    private String reviewerUsername;
     
 }
