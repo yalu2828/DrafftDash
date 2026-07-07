@@ -17,7 +17,7 @@ public interface DocumentRepository extends JpaRepository<Document,Long>{
     List<Document> findByCurrentStatus(DocumentStatus status);
     long countByCurrentStatus(DocumentStatus status);
     List<Document> findByWorkspaceIdAndStatus(Long wsId,DocumentStatus status);
-    List<>
+    List<Document> findByWorkspaceId(Long wsId);
 
      
 } 
