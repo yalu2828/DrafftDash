@@ -1,5 +1,8 @@
 package com.example.demo.dto;
 
+import com.example.demo.entity.MemberRole;
+
+import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -8,6 +11,9 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class MemberInviteDto {
-    private 
+    @NotNull
+    private Long userId;
+    @NotNull
+    private MemberRole memberRole;
     
 }
