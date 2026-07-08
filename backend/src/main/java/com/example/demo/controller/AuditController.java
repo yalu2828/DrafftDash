@@ -23,6 +23,7 @@ public class AuditController {
     @GetMapping("/document/{docId}")
     public ResponseEntity<List<AuditLogResponseDto>> getAuditTrailForDocument(@PathVariable Long docId)
     {
+        List<AuditLogResponseDto> ans=ser.getAuditTrailForDocument(docId);
         
     }
 
