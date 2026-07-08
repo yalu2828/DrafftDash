@@ -4,7 +4,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.example.demo.repository.AuditLogRepository;
-import com.example.demo.entity.AuditActionType;;
+import com.example.demo.entity.AuditActionType;
+import com.example.demo.entity.AuditLog;;
 
 @Service
 public class AuditLogService {
@@ -14,7 +15,10 @@ public class AuditLogService {
 
     public void recordAction(Long actorId,AuditActionType actionType,String targetEntity,Long targetId,String description)
     {
-           return repo.sa
+        AuditLog a;
+        a.setActionType(actionType);
+        a.  
+        return repo.save(a);
     }
 
     
