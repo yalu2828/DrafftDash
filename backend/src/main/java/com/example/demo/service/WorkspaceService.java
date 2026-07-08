@@ -26,12 +26,14 @@ public class WorkspaceService {
         return repo.findAllByUsername(username);
     }
 
-    public WorkspaceResponseDto createWorkspace(WorkspaceRequestDto dto,String username)
-    {
-        // return repo.save(dto);
-        WorkspaceRequestDto res=dto;
-        
+    // public WorkspaceResponseDto createWorkspace(WorkspaceRequestDto dto,String username)
+    // {
+    //     // return repo.save(dto);
+    //     WorkspaceRequestDto res=dto;
 
-    }
+
+    // }
+
+    
     
 }
