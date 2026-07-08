@@ -34,7 +34,8 @@ public class ReviewCycle {
     @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "version_id",nullable = false,unique = true)
     private DocumentVersion version;
-    @ManyToOne(fetch = FetchType.)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name="reviewer_id",nullable = false)
     private SystemUser assignedReviewer;
     @Enumerated(EnumType.STRING)
     @Column(nullable = false,length = 50)
