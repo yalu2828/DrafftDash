@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.example.demo.dto.WorkspaceRequestDto;
 import com.example.demo.dto.WorkspaceResponseDto;
 import com.example.demo.entity.Workspace;
 import com.example.demo.repository.WorkspaceRepository;
@@ -22,7 +23,12 @@ public class WorkspaceService {
 
     public List<WorkspaceResponseDto> getMyWorkspaces(String username)
     {
-        return repo.fin
+        return repo.findAllByUsername(username);
+    }
+
+    public WorkspaceResponseDto createWorkspace(WorkspaceRequestDto dto,String username)
+    {
+        
     }
     
 }

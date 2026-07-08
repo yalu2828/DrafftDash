@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
+import com.example.demo.dto.WorkspaceResponseDto;
 import com.example.demo.entity.SystemUser;
 import com.example.demo.entity.Workspace;
 import com.example.demo.entity.WorkspaceStatus;
@@ -17,5 +18,6 @@ public interface WorkspaceRepository extends JpaRepository<Workspace,Long>{
     List<Workspace> findByStatus(WorkspaceStatus status);
     @Query("SELECT w FROM Workspace w WHERE w.status='ACTIVE'")
     List<Workspace> findAllActive();
+    List<WorkspaceResponseDto> findAllByUsername(String username);
     
 }
