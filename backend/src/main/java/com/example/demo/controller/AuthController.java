@@ -21,7 +21,7 @@ public class AuthController {
     @PostMapping("/register")
     public ResponseEntity<AuthResponseDto> createRegisterDto(@RequestBody RegisterDto res)
     {
-        if()
+        return 
     }
 
     
