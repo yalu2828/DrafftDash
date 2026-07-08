@@ -24,7 +24,7 @@ public class AuditController {
     public ResponseEntity<List<AuditLogResponseDto>> getAuditTrailForDocument(@PathVariable Long docId)
     {
         List<AuditLogResponseDto> ans=ser.getAuditTrailForDocument(docId);
-        
+        return ResponseEntity.status(0);
     }
 
 
