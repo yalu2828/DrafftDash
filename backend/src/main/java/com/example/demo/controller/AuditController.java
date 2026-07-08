@@ -14,7 +14,7 @@ public class AuditController {
     @Autowired
     AuditLogService ser;
 
-    @PostMapping()
+    // @PostMapping()
 
     
 
