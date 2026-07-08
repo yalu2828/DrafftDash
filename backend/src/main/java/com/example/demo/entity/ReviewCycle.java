@@ -13,6 +13,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
@@ -33,6 +34,8 @@ public class ReviewCycle {
     @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "version_id",nullable = false,unique = true)
     private DocumentVersion version;
+    @ManyToOne(fetch = FetchType.)
+    private SystemUser assignedReviewer;
     @Enumerated(EnumType.STRING)
     @Column(nullable = false,length = 50)
     private ReviewDecision decision;
