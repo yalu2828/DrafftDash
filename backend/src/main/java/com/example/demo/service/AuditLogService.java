@@ -38,6 +38,8 @@ public class AuditLogService {
         return repo.findAllById(docId);
     }
 
+    public List<AuditLogResponseDto> getRecent
+
     
     
 }
