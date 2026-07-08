@@ -38,7 +38,10 @@ public class AuditLogService {
         return repo.findAllById(docId);
     }
 
-    public List<AuditLogResponseDto> getRecent
+    public List<AuditLogResponseDto> getRecentPlatformActivity()
+    {
+        return repo.findTop50ByOrderByPerformedAtDesc();
+    }
 
     
     
