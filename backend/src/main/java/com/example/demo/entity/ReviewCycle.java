@@ -32,7 +32,7 @@ public class ReviewCycle {
     private Long id;
     @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "version_id",nullable = false,unique = true)
-    private DocumentVersion document;
+    private DocumentVersion version;
     @Enumerated(EnumType.STRING)
     @Column(nullable = false,length = 50)
     private ReviewDecision decision;
