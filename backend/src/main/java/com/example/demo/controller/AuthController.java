@@ -19,7 +19,10 @@ public class AuthController {
     AuthService ser;
 
     @PostMapping("/register")
-    public ResponseEntity<AuthResponseDto> createRegisterDto(@RequestBody RegisterDto)
+    public ResponseEntity<AuthResponseDto> createRegisterDto(@RequestBody RegisterDto res)
+    {
+        if()
+    }
 
     
     
