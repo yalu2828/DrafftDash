@@ -18,7 +18,7 @@ public interface DocumentVersionRepository extends JpaRepository<DocumentVersion
     Optional<DocumentVersion> findTopByDocumentOrderByVersionNumberDesc(Document document);
     int countByDocument(Document document);
     List<DocumentVersion> findByAuthor(SystemUser author);
-    @Query("SELECT v FROM DocumentVersion v WHERE v.document.id=:docid AND (v.versionNumber=:v1 OR v.versionNumber=:v2)")
+    @Query("SELECT v FROM DocumentVersion v WHERE v.document.id=:docId AND (v.versionNumber=:v1 OR v.versionNumber=:v2)")
     List<DocumentVersion> findTwoVersions(@Param("docId") Long docId,@Param("v1") int v1, @Param("v2") int v2);
 
     
