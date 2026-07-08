@@ -11,6 +11,8 @@ public class AuditLogService {
     @Autowired
     AuditLogRepository repo;
 
+    public void(Long actorId, AuditActionTpye actionType,String targetEntity,Long Strin)
+
     
     
 }
