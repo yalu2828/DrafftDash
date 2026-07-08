@@ -30,7 +30,8 @@ public class AuditController {
     @GetMapping("/recent")
     public ResponseEntity<List<AuditLogResponseDto>> getRecentPlatformActivity()
     {
-        
+        List<AuditLogResponseDto> ans=ser.getRecentPlatformActivity();
+        return ResponseEntity.status(200).body(ans);
     }
 
 
