@@ -17,8 +17,12 @@ public class AuditLogService {
     {
         AuditLog a;
         a.setActionType(actionType);
-        a.  
-        return repo.save(a);
+        a.setId(actorId);
+        a.setTargetEntity(targetEntity);
+        a.setTargetId(targetId);
+        a.setDescription(description);
+
+        repo.save(a);
     }
 
     
