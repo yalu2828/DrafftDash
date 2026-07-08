@@ -1,38 +1,43 @@
-package com.example.demo.service;
+// package com.example.demo.service;
 
-import java.util.List;
+// import java.util.List;
 
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
+// import org.springframework.beans.factory.annotation.Autowired;
+// import org.springframework.stereotype.Service;
 
-import com.example.demo.repository.AuditLogRepository;
-import com.example.demo.dto.AuditLogResponseDto;
-import com.example.demo.entity.AuditActionType;
-import com.example.demo.entity.AuditLog;;
+// import com.example.demo.repository.AuditLogRepository;
+// import com.example.demo.dto.AuditLogResponseDto;
+// import com.example.demo.entity.AuditActionType;
+// import com.example.demo.entity.AuditLog;
+// import com.example.demo.entity.SystemUser;;
 
-@Service
-public class AuditLogService {
+// @Service
+// public class AuditLogService {
 
-    @Autowired
-    AuditLogRepository repo;
+//     @Autowired
+//     AuditLogRepository repo;
 
-    public void recordAction(Long actorId,AuditActionType actionType,String targetEntity,Long targetId,String description)
-    {
-        AuditLog a=new AuditLog();
-        a.setActionType(actionType);
-        a.setId(actorId);
-        a.setTargetEntity(targetEntity);
-        a.setTargetId(targetId);
-        a.setDescription(description);
+//     public void recordAction(Long actorId,AuditActionType actionType,String targetEntity,Long targetId,String description)
+//     {
+//        AuditLog actor = repo.findById(actorId)
+//             .orElseThrow(() -> new RuntimeException("Actor not found"));
 
-        repo.save(a);
-    }
 
-    public List<AuditLogResponseDto> getAuditTrailForDocument(Long docId)
-    {
-        return repo.findAllById(docId);
-    }
+//         AuditLog a=new AuditLog();
+//         a.setActionType(actionType);
+//         a.setId(actorId);
+//         a.setTargetEntity(targetEntity);
+//         a.setTargetId(targetId);
+//         a.setDescription(description);
+
+//         repo.save(a);
+//     }
+
+//     public List<AuditLogResponseDto> getAuditTrailForDocument(Long docId)
+//     {
+//         return repo.findAllById(docId);
+//     }
 
     
     
-}
+// }
