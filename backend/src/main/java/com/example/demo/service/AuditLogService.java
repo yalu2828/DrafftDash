@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.example.demo.repository.AuditLogRepository;
+import com.example.demo.dto.AuditLogResponseDto;
 import com.example.demo.entity.AuditActionType;
 import com.example.demo.entity.AuditLog;;
 
@@ -27,7 +28,10 @@ public class AuditLogService {
         repo.save(a);
     }
 
-    List<AuditLogRes>
+    public List<AuditLogResponseDto> getAuditTrailForDocument(Long docId)
+    {
+        return repo.findAllById(docId);
+    }
 
     
     
