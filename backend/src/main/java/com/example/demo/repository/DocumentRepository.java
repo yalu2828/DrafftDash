@@ -16,7 +16,7 @@ public interface DocumentRepository extends JpaRepository<Document,Long>{
     List<Document> findByCreatedBy(SystemUser user);
     List<Document> findByCurrentStatus(DocumentStatus status);
     Long countByCurrentStatus(DocumentStatus status);
-    List<Document> findByWorkspaceIdAndStatus(Long wsId,DocumentStatus status);
+    List<Document> findByWorkspaceIdAndCurrentStatus(Long wsId,DocumentStatus status);
     List<Document> findByWorkspaceId(Long wsId);
 
      
