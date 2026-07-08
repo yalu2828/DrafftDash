@@ -27,6 +27,12 @@ public class AuditController {
         return ResponseEntity.status(200).body(ans);
     }
 
+    @GetMapping("/recent")
+    public ResponseEntity<List<AuditLogResponseDto>> getRecentPlatformActivity()
+    {
+        
+    }
+
 
 
     

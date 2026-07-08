@@ -13,7 +13,7 @@ import com.example.demo.entity.SystemUser;
 @Repository
 public interface AuditLogRepository extends JpaRepository<AuditLog,Long> {
     List<AuditLog> findByTargetEntityAndTargetIdOrderByPerformedAtDesc(String targetEntity,Long targetId);
-    List<AuditLog> findTop50ByOrderByPerformedAtDesc();
+    List<AuditLogResponseDto> findTop50ByOrderByPerformedAtDesc();
     List<AuditLog> findByActor(SystemUser actor);
     List<AuditLog> findByActionTypeOrderByPerformedAtDesc(AuditActionType actionType);
     List<AuditLogResponseDto> findAllById(Long docId);
