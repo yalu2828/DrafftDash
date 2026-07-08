@@ -15,7 +15,7 @@ public class AuditLogService {
 
     public void recordAction(Long actorId,AuditActionType actionType,String targetEntity,Long targetId,String description)
     {
-        AuditLog a;
+        AuditLog a=new AuditLog();
         a.setActionType(actionType);
         a.setId(actorId);
         a.setTargetEntity(targetEntity);
