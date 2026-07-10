@@ -83,9 +83,11 @@ public class WorkspaceService {
         
     }
 
-    public WorkspaceResponseDto inviteMember(Long workspaceId,MemberInviteDto dto)
+    public WorkspaceResponseDto inviteMember(Long workspaceId,MemberInviteDto dto) throws ResourceNotFoundException
     {
-        WorkspaceMember workspaceMember=workspaceMemberRepository.findById(workspaceId).orElseThrow(()->new Runtim);
+        WorkspaceMember workspaceMember=workspaceMemberRepository.findById(workspaceId).orElseThrow(()->new ResourceNotFoundException("Id not found"));
+
+        
     }
 
 
