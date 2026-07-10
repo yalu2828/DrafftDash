@@ -18,8 +18,8 @@ public class WorkspaceController {
     @Autowired
     WorkspaceService ser;
 
-    @GetMapping()
-    public ResponseEntity<List<WorkspaceResponseDto>> 
+    // @GetMapping()
+    // public ResponseEntity<List<WorkspaceResponseDto>> 
 
 
     
