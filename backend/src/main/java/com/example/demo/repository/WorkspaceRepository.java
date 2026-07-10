@@ -18,6 +18,6 @@ public interface WorkspaceRepository extends JpaRepository<Workspace,Long>{
     List<Workspace> findByStatus(WorkspaceStatus status);
     @Query("SELECT w FROM Workspace w WHERE w.status='ACTIVE'")
     List<Workspace> findAllActive();
-    List<WorkspaceResponseDto> findAllByUsername(String username);
+    List<Workspace> findByOwnerUsername(String username);
     
 }
