@@ -91,8 +91,12 @@ public class WorkspaceService {
 
        if(workspaceMemberRepository.existsByWorkspaceAndUser(workspace, user));
        {
-         throw new RuntimeException("null")
+         throw new RuntimeException("User already exists");
        }
+       
+       WorkspaceMember member=new WorkspaceMember();
+
+       member.setUser(user);
 
 
        
