@@ -74,7 +74,7 @@ public class WorkspaceController {
     @PostMapping()
     public WorkspaceResponseDto createWorkspace(@RequestBody WorkspaceRequestDto workspaceRequestDto) throws ResourceNotFoundException
     {
-        WorkspaceResponseDto workspaceResponseDto=ser.createWorkspace(workspaceRequestDto, "");
+        WorkspaceResponseDto workspaceResponseDto=ser.createWorkspace(workspaceRequestDto, "admin");
         return  workspaceResponseDto;
     }
 
