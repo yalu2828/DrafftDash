@@ -50,7 +50,7 @@ public class WorkspaceService {
 
         res.setCapacityLimit(workspace.getCapacityLimit());
         res.setDescription(workspace.getDescription());
-        res.setId(id);
+        res.setId(workspace.getId());
         res.setName(workspace.getName());
         res.setStatus(workspace.getStatus());
         res.setOwnerUsername(workspace.getOwner().getUsername());
@@ -77,6 +77,7 @@ public class WorkspaceService {
         
     }
 
+    public WorkspaceResponseDto inviteMember(Long worksp)
 
 
     
