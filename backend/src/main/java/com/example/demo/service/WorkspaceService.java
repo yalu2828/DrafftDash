@@ -34,6 +34,11 @@ public class WorkspaceService {
 
     // }
 
+    public WorkspaceResponseDto getById(Long id)
+    {
+        
+    }
+
     
     
 }
