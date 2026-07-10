@@ -89,8 +89,8 @@ public class WorkspaceService {
 
         MemberInviteDto memberInviteDto=new MemberInviteDto();
 
-        memberInviteDto.setMemberRole(workspaceMember.getMemberRole());
-        memberInviteDto.
+        workspaceMember.setMemberRole(memberInviteDto.getMemberRole());
+        workspaceMember.s
     }
 
 
