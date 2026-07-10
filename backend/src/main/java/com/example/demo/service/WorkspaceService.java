@@ -37,7 +37,7 @@ public class WorkspaceService {
 
     public Workspace getById(Long id)
     {
-        return repo.findById(id).orElseThrow(()-> (new ResourceNotFoundException()));
+        return repo.findById(id).orElseThrow(()-> (new ResourceNotFoundException("Id not found")));
     }
 
     
