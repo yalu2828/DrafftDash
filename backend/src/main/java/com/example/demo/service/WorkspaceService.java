@@ -36,7 +36,7 @@ public class WorkspaceService {
 
     public WorkspaceResponseDto getById(Long id)
     {
-        
+        return repo.findById(id).orElseThrow();
     }
 
     
