@@ -20,7 +20,5 @@ public interface WorkspaceMemberRepository extends JpaRepository<WorkspaceMember
     List<WorkspaceMember> findByUser(SystemUser user);
     List<WorkspaceMember> findByWorkspace(Workspace workspace);
     List<WorkspaceMember> findByWorkspaceAndMemberRole(Workspace workspace,MemberRole memberRole);
-    void saveAll(WorkspaceResponseDto res);
-    void save(WorkspaceResponseDto res);
     
 }
