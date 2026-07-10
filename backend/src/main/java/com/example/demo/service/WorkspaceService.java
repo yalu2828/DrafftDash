@@ -97,6 +97,8 @@ public class WorkspaceService {
        WorkspaceMember member=new WorkspaceMember();
 
        member.setUser(user);
+       member.setMemberRole(dto.getMemberRole());
+       member.setWorkspace(workspace);
 
 
        
