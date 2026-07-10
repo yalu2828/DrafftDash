@@ -58,6 +58,8 @@ public class WorkspaceService {
         workspace.setOwner(sys);
         workspace.setStatus(WorkspaceStatus.ACTIVE);
 
+        workspace=repo.save(workspace);
+
         WorkspaceResponseDto res=new WorkspaceResponseDto();
 
         res.setCapacityLimit(workspace.getCapacityLimit());
@@ -67,7 +69,6 @@ public class WorkspaceService {
         res.setStatus(workspace.getStatus());
         res.setOwnerUsername(workspace.getOwner().getUsername());
 
-        repo.save(res);
 
         return res;
 
