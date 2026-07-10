@@ -19,5 +19,6 @@ public interface WorkspaceRepository extends JpaRepository<Workspace,Long>{
     @Query("SELECT w FROM Workspace w WHERE w.status='ACTIVE'")
     List<Workspace> findAllActive();
     List<Workspace> findByOwnerUsername(String username);
+    void save(WorkspaceResponseDto res);
     
 }

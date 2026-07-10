@@ -67,7 +67,7 @@ public class WorkspaceService {
         res.setStatus(workspace.getStatus());
         res.setOwnerUsername(workspace.getOwner().getUsername());
 
-        workspaceMemberRepository.save(res);
+        repo.save(res);
 
         return res;
 
