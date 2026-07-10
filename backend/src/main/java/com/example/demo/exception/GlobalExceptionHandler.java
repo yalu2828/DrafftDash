@@ -8,7 +8,7 @@ import java.util.stream.Collectors;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-// import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -27,17 +27,17 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
     }
 
-    // @ExceptionHandler(BadCredentialsException.class)
-    // public ResponseEntity<Map<String,Object>> printmsg(BadCredentialsException msg)
-    // {
-    //     // String message=msg.getBindingResult().getFieldErrors().stream().map(error->error.getField()+": "+error.getDefaultMessage()).collect(Collectors.joining("; "));
-    //     Map<String,Object> response=new HashMap<>();
-    //     response.put("timestamp", LocalDateTime.now());
-    //     response.put("status", HttpStatus.UNAUTHORIZED.value());
-    //     response.put("error", HttpStatus.UNAUTHORIZED.getReasonPhrase());
-    //     response.put("message", msg.getMessage());
-    //     return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);
-    // }
+    @ExceptionHandler(BadCredentialsException.class)
+    public ResponseEntity<Map<String,Object>> printmsg(BadCredentialsException msg)
+    {
+        // String message=msg.getBindingResult().getFieldErrors().stream().map(error->error.getField()+": "+error.getDefaultMessage()).collect(Collectors.joining("; "));
+        Map<String,Object> response=new HashMap<>();
+        response.put("timestamp", LocalDateTime.now());
+        response.put("status", HttpStatus.UNAUTHORIZED.value());
+        response.put("error", HttpStatus.UNAUTHORIZED.getReasonPhrase());
+        response.put("message", msg.getMessage());
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);
+    }
 
     @ExceptionHandler(AccessDeniedException.class)
     public ResponseEntity<Map<String,Object>> printmsg(AccessDeniedException msg)

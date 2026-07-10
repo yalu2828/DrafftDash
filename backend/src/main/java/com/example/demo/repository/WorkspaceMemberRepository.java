@@ -6,6 +6,7 @@ import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
+import com.example.demo.dto.WorkspaceResponseDto;
 import com.example.demo.entity.MemberRole;
 import com.example.demo.entity.SystemUser;
 import com.example.demo.entity.Workspace;
@@ -19,5 +20,6 @@ public interface WorkspaceMemberRepository extends JpaRepository<WorkspaceMember
     List<WorkspaceMember> findByUser(SystemUser user);
     List<WorkspaceMember> findByWorkspace(Workspace workspace);
     List<WorkspaceMember> findByWorkspaceAndMemberRole(Workspace workspace,MemberRole memberRole);
+    void saveAll(WorkspaceResponseDto res);
     
 }
