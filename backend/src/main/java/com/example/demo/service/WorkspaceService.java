@@ -43,7 +43,11 @@ public class WorkspaceService {
         WorkspaceResponseDto res=new WorkspaceResponseDto();
 
         res.setCapacityLimit(workspace.getCapacityLimit());
-        res.setDescription(null);
+        res.setDescription(workspace.getDescription());
+        res.setId(id);
+        res.setName(workspace.getName());
+        res.setStatus(workspace.getStatus());
+        res.setOwnerUsername(workspace.getOwner());
 
         
     }
