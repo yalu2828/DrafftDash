@@ -87,7 +87,10 @@ public class WorkspaceService {
     {
         WorkspaceMember workspaceMember=workspaceMemberRepository.findById(workspaceId).orElseThrow(()->new ResourceNotFoundException("Id not found"));
 
-        
+        MemberInviteDto memberInviteDto=new MemberInviteDto();
+
+        memberInviteDto.setMemberRole(workspaceMember.getMemberRole());
+        memberInviteDto.
     }
 
 
