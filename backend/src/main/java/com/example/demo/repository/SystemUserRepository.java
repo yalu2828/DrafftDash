@@ -8,6 +8,7 @@ import org.springframework.stereotype.Repository;
 
 import com.example.demo.entity.SystemUser;
 import com.example.demo.entity.UserRole;
+import com.example.demo.entity.Workspace;
 
 @Repository
 public interface SystemUserRepository extends JpaRepository<SystemUser,Long>{
@@ -17,5 +18,6 @@ public interface SystemUserRepository extends JpaRepository<SystemUser,Long>{
     boolean existsByUsername(String username);
     boolean existsByEmail(String email);
     boolean existsByUsernameOrEmail(String username,String email);
+    Optional<Workspace> findByOwnerUsername(String username);
     
 }
