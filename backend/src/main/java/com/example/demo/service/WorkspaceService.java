@@ -48,7 +48,7 @@ public class WorkspaceService {
 
     public WorkspaceResponseDto createWorkspace(WorkspaceRequestDto dto,String username) throws ResourceNotFoundException
     {
-        SystemUser sys=systemUserRepository.findByOwnerUsername(username).orElseThrow(()->new ResourceNotFoundException("Username not found"));
+        SystemUser sys=systemUserRepository.findByUsername(username).orElseThrow(()->new ResourceNotFoundException("Username not found"));
 
         Workspace workspace=new Workspace();
 
