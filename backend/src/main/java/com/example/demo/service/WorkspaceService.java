@@ -8,8 +8,10 @@ import org.springframework.stereotype.Service;
 
 import com.example.demo.dto.WorkspaceRequestDto;
 import com.example.demo.dto.WorkspaceResponseDto;
+import com.example.demo.entity.SystemUser;
 import com.example.demo.entity.Workspace;
 import com.example.demo.exception.ResourceNotFoundException;
+import com.example.demo.repository.SystemUserRepository;
 import com.example.demo.repository.WorkspaceRepository;
 
 @Service
@@ -17,6 +19,9 @@ public class WorkspaceService {
 
     @Autowired
     WorkspaceRepository repo;
+
+    @Autowired
+    SystemUserRepository systemUserRepository;
 
     public List<Workspace> getAllWorkspaces()
     {
@@ -30,7 +35,7 @@ public class WorkspaceService {
 
     public WorkspaceResponseDto createWorkspace(WorkspaceRequestDto dto,String username)
     {
-        WorkspaceRequestDto res=dto;
+        Optional<SystemUser> sys=systemUserRepository.findByUsername(username);
 
 
     }
