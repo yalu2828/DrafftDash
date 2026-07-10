@@ -36,9 +36,14 @@ public class WorkspaceService {
 
     // }
 
-    public WorkspaceResponseDto getById(Long id)
+    public WorkspaceResponseDto getById(Long id) throws ResourceNotFoundException
     {
         Workspace workspace=repo.findById(id).orElseThrow(()->new ResourceNotFoundException("Id not Found"));
+
+        WorkspaceResponseDto res=new WorkspaceResponseDto();
+
+        res.setCapacityLimit(workspace.getCapacityLimit());
+        res.setDescription(null);
 
         
     }
