@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 import com.example.demo.dto.WorkspaceRequestDto;
 import com.example.demo.dto.WorkspaceResponseDto;
 import com.example.demo.entity.Workspace;
+import com.example.demo.exception.ResourceNotFoundException;
 import com.example.demo.repository.WorkspaceRepository;
 
 @Service
@@ -34,9 +35,9 @@ public class WorkspaceService {
 
     // }
 
-    public WorkspaceResponseDto getById(Long id)
+    public Workspace getById(Long id)
     {
-        return repo.findById(id).orElseThrow();
+        return repo.findById(id).orElseThrow(()-> (new ResourceNotFoundException()));
     }
 
     
