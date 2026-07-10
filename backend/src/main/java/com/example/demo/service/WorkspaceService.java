@@ -6,6 +6,7 @@ import java.util.Optional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.example.demo.dto.MemberInviteDto;
 import com.example.demo.dto.WorkspaceRequestDto;
 import com.example.demo.dto.WorkspaceResponseDto;
 import com.example.demo.entity.SystemUser;
@@ -77,7 +78,10 @@ public class WorkspaceService {
         
     }
 
-    public WorkspaceResponseDto inviteMember(Long worksp)
+    public WorkspaceResponseDto inviteMember(Long workspaceId,MemberInviteDto dto)
+    {
+        
+    }
 
 
     
