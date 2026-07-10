@@ -10,6 +10,7 @@ import com.example.demo.dto.WorkspaceRequestDto;
 import com.example.demo.dto.WorkspaceResponseDto;
 import com.example.demo.entity.SystemUser;
 import com.example.demo.entity.Workspace;
+import com.example.demo.entity.WorkspaceStatus;
 import com.example.demo.exception.ResourceNotFoundException;
 import com.example.demo.repository.SystemUserRepository;
 import com.example.demo.repository.WorkspaceRepository;
@@ -43,9 +44,18 @@ public class WorkspaceService {
         workspace.setCapacityLimit(dto.getCapacityLimit());
         workspace.setName(dto.getName());
         workspace.setOwner(sys);
-        
+        workspace.setStatus(WorkspaceStatus.ACTIVE);
 
+        WorkspaceResponseDto res=new WorkspaceResponseDto();
 
+        res.setCapacityLimit(workspace.getCapacityLimit());
+        res.setDescription(workspace.getDescription());
+        res.setId(id);
+        res.setName(workspace.getName());
+        res.setStatus(workspace.getStatus());
+        res.setOwnerUsername(workspace.getOwner().getUsername());
+
+        return res;
 
     }
 
