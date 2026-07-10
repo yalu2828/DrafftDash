@@ -37,6 +37,12 @@ public class WorkspaceService {
     {
         SystemUser sys=systemUserRepository.findByUsername(username).orElseThrow(()->new ResourceNotFoundException("Username not found"));
 
+        Workspace workspace=new Workspace();
+
+        workspace.setId();
+        workspace.setCapacityLimit(dto.getCapacityLimit());
+
+
 
     }
 
