@@ -15,6 +15,7 @@ import com.example.demo.entity.WorkspaceMember;
 import com.example.demo.entity.WorkspaceStatus;
 import com.example.demo.exception.ResourceNotFoundException;
 import com.example.demo.repository.SystemUserRepository;
+import com.example.demo.repository.WorkspaceMemberRepository;
 import com.example.demo.repository.WorkspaceRepository;
 
 @Service
@@ -26,7 +27,9 @@ public class WorkspaceService {
     @Autowired
     SystemUserRepository systemUserRepository;
 
-    
+    @Autowired
+    WorkspaceMemberRepository workspaceMemberRepository; 
+
     public List<Workspace> getAllWorkspaces()
     {
         return repo.findAll();
@@ -82,7 +85,7 @@ public class WorkspaceService {
 
     public WorkspaceResponseDto inviteMember(Long workspaceId,MemberInviteDto dto)
     {
-        WorkspaceMember 
+        WorkspaceMember workspaceMember=workspaceMemberRepository.findById(workspaceId).orElseThrow(()->new Runtim);
     }
 
 
