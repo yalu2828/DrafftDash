@@ -28,13 +28,12 @@ public class WorkspaceService {
         return repo.findAllByUsername(username);
     }
 
-    // public WorkspaceResponseDto createWorkspace(WorkspaceRequestDto dto,String username)
-    // {
-    //     // return repo.save(dto);
-    //     WorkspaceRequestDto res=dto;
+    public WorkspaceResponseDto createWorkspace(WorkspaceRequestDto dto,String username)
+    {
+        WorkspaceRequestDto res=dto;
 
 
-    // }
+    }
 
     public WorkspaceResponseDto getById(Long id) throws ResourceNotFoundException
     {
@@ -47,10 +46,13 @@ public class WorkspaceService {
         res.setId(id);
         res.setName(workspace.getName());
         res.setStatus(workspace.getStatus());
-        res.setOwnerUsername(workspace.getOwner());
+        res.setOwnerUsername(workspace.getOwner().getUsername());
 
+        return res;
         
     }
+
+
 
     
     
