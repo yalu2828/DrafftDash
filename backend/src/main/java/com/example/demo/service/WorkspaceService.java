@@ -41,10 +41,10 @@ public class WorkspaceService {
         return repo.findAll();
     }
 
-    public List<WorkspaceResponseDto> getMyWorkspaces(String username)
-    {
-        return repo.findAllByUsername(username);
-    }
+    // public List<WorkspaceResponseDto> getMyWorkspaces(String username)
+    // {
+    //     return repo.findAllByUsername(username);
+    // }
 
     public WorkspaceResponseDto createWorkspace(WorkspaceRequestDto dto,String username) throws ResourceNotFoundException
     {
