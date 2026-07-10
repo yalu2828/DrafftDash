@@ -39,8 +39,11 @@ public class WorkspaceService {
 
         Workspace workspace=new Workspace();
 
-        workspace.setId();
+        workspace.setDescription(dto.getDescription());
         workspace.setCapacityLimit(dto.getCapacityLimit());
+        workspace.setName(dto.getName());
+        workspace.setOwner(sys);
+        
 
 
 
