@@ -89,7 +89,10 @@ public class WorkspaceService {
 
        SystemUser user=systemUserRepository.findById(dto.getUserId()).orElseThrow(()->new ResourceNotFoundException("User not found"));
 
-       if(workspaceMemberRepository.existsByWorkspaceAndUser(workspace, user))
+       if(workspaceMemberRepository.existsByWorkspaceAndUser(workspace, user));
+       {
+         throw new RuntimeException("null")
+       }
 
 
        
