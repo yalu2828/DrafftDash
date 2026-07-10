@@ -7,10 +7,12 @@ import org.springframework.web.bind.annotation.RestController;
 import com.example.demo.service.WorkspaceService;
 
 @RestController
-@RequestMapping
+@RequestMapping("/")
 public class WorkspaceController {
 
     @Autowired
     WorkspaceService ser;
+
+
     
 }
