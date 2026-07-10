@@ -90,7 +90,11 @@ public class WorkspaceService {
         MemberInviteDto memberInviteDto=new MemberInviteDto();
 
         workspaceMember.setMemberRole(memberInviteDto.getMemberRole());
-        workspaceMember.s
+        workspaceMember.setId(workspaceId);
+
+        Worksp
+
+        
     }
 
 
