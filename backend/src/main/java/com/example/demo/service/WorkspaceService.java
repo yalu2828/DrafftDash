@@ -65,7 +65,7 @@ public class WorkspaceService {
 
         member.setWorkspace(workspace);
         member.setUser(sys);
-        member.setMemberRole(MemberRole.OWNER);
+        member.setMemberRole(MemberRole.CREATOR);
         
         workspaceMemberRepository.save(member);
 
