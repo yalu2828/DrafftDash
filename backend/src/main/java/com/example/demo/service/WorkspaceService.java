@@ -11,6 +11,7 @@ import com.example.demo.dto.WorkspaceRequestDto;
 import com.example.demo.dto.WorkspaceResponseDto;
 import com.example.demo.dto.WorkspaceSummaryDto;
 import com.example.demo.entity.DocumentStatus;
+import com.example.demo.entity.MemberRole;
 import com.example.demo.entity.SystemUser;
 import com.example.demo.entity.Workspace;
 import com.example.demo.entity.WorkspaceMember;
@@ -59,8 +60,14 @@ public class WorkspaceService {
         workspace.setStatus(WorkspaceStatus.ACTIVE);
 
         workspace=repo.save(workspace);
-
         
+        WorkspaceMember member = new WorkspaceMember();
+
+        member.setWorkspace(workspace);
+        member.setUser(sys);
+        member.setMemberRole(MemberRole.OWNER);
+        
+        workspaceMemberRepository.save(member);
 
         WorkspaceResponseDto res=new WorkspaceResponseDto();
 
