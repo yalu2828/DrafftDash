@@ -1,6 +1,7 @@
 package com.example.demo.service;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -35,9 +36,10 @@ public class WorkspaceService {
 
     // }
 
-    public Workspace getById(Long id)
+    public WorkspaceResponseDto getById(Long id)
     {
-        Optional<WorkspaceResponseDto> ans=findById(id).orElseThrow(()-> (new ResourceNotFoundException("Id not found")));
+        Optional<WorkspaceResponseDto> ans=repo.findById(id);
+        return ans.orElseThrow(()-> (new ResourceNotFoundException("Id not found")));
     }
 
     
