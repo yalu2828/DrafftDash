@@ -155,7 +155,16 @@ public class DocumentService {
     {
         Document document=documentRepository.findById(docId).orElse(()->new ResourceNotFoundException("Document Not found"));
 
-        if(document.getCurrentStatus())
+        if(document.getCurrentStatus()!= DocumentStatus.DRAFT)
+        {
+            throw new RuntimeException("Only draft document can be reviewed");
+        }
+
+        document.setCurrentStatus(DocumentStatus.IN_REVIEW);
+
+        documentRepository.save(document);
+
+        
     }
 
 
