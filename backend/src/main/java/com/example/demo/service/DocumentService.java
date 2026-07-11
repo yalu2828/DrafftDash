@@ -107,6 +107,8 @@ public class DocumentService {
          documentResponseDto.setId(document.getId());
          documentResponseDto.setCreatedAt(document.getCreatedAt());
          documentResponseDto.setCreatedByUsername(systemUser.getUsername());
-         documentResponseDto.
+         documentResponseDto.setLastModifiedByUsername(systemUser.getUsername());
+         documentResponseDto.setWorkspaceId(workspace.getId());
+         documentResponseDto.setWorkspaceName(workspace.getName());
     }
 }
