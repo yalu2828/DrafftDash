@@ -135,8 +135,8 @@ public class DocumentService {
         DocumentResponseDto dto2=new DocumentResponseDto();
 
         dto2.setId(document.getId());
-        dto2.setWorkspaceName(document.getWorkspace().getName());
-        dto2.setWorkspaceId(document.getWorkspace().getId());
+        dto2.setWorkspaceName(workspace.getName());
+        dto2.setWorkspaceId(workspace.getId());
         dto2.setTitle(document.getTitle());
         dto2.setCurrentStatus(document.getCurrentStatus());
         dto2.setCreatedAt(document.getCreatedAt());
@@ -150,6 +150,8 @@ public class DocumentService {
         return dto2;
     }
 
+
+    public Docum
 
 
 }
