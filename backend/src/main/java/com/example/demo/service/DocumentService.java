@@ -64,9 +64,9 @@ public class DocumentService {
 
     public DocumentResponseDto getById(Long docId)
     {
-         Workspace workspace=workspaceRepository.findById(workspaceId).orElseThrow(()->new ResourceNotFoundException("Workspace not found"));
+         Workspace workspace=workspaceRepository.findById(docId).orElseThrow(()->new ResourceNotFoundException("Workspace not found"));
 
-        Document documents=documentRepository.findByWorkspace(workspace);
+        Document documents=documentRepository.findByWorkspace(workspace).orElseThrow(()->new ResourceNotFoundException("Document bot found"));
 
         List<DocumentResponseDto> documentResponseDtos=new ArrayList<>();
     }
