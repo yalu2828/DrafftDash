@@ -62,24 +62,25 @@ public class DocumentService {
         return documentResponseDtos;
     }
 
-    public DocumentResponseDto getById(Long docId)
+    public DocumentResponseDto getById(Long docId) throws ResourceNotFoundException
     {
         Document document=documentRepository.findById(docId).orElseThrow(()-> new ResourceNotFoundException(("Document Not found")));
 
         DocumentResponseDto dto=new DocumentResponseDto();
 
         dto.setId(document.getId());
-            dto.setWorkspaceName(workspace.getName());
-            dto.setWorkspaceId(workspace.getId());
-            dto.setTitle(document.getTitle());
-            dto.setCurrentStatus(document.getCurrentStatus());
-            dto.setCreatedAt(document.getCreatedAt());
-            dto.setUpdatedTime(document.getUpdatedAt());
-            dto.setCreatedByUsername(document.getCreatedBy().getUsername());
+        dto.setWorkspaceName(document.getWorkspace().getName());
+        dto.setWorkspaceId(document.getWorkspace().getId());
+        dto.setTitle(document.getTitle());
+        dto.setCurrentStatus(document.getCurrentStatus());
+        dto.setCreatedAt(document.getCreatedAt());
+        dto.setUpdatedTime(document.getUpdatedAt());
+        dto.setCreatedByUsername(document.getCreatedBy().getUsername());
+        if(document.getLastModifiedBy()!=null)
+        {
+            dto.setCreatedByUsername(document.getLastModifiedBy().getUsername());
+        }
 
-            if(document.getLastModifiedBy()!=null)
-            {
-                dto.setCreatedByUsername(document.getLastModifiedBy().getUsername());
-            }
+        return dto;
     }
 }
