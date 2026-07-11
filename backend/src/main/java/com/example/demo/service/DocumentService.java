@@ -216,5 +216,10 @@ public class DocumentService {
 
     }
 
+    void archiveDocument(Long docId,String username)
+    {
+        
+    }
+
 
 }
