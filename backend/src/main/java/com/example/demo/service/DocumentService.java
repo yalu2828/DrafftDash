@@ -43,8 +43,12 @@ public class DocumentService {
             DocumentResponseDto dto=new DocumentResponseDto();
 
             dto.setId(document.getId());
-            dto.setWorkspaceName(Workspace.);
-            dto.setWorkspaceId(workspaceId);
+            dto.setWorkspaceName(workspace.getName());
+            dto.setWorkspaceId(workspace.getId());
+            dto.setTitle(document.getTitle());
+            dto.setCurrentStatus(document.getCurrentStatus());
+            dto.setCreatedTime(document.getCreatedAt());
+            
         }
     }
 }
