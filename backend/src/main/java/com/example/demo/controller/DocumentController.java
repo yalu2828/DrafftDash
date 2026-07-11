@@ -43,6 +43,7 @@ public class DocumentController {
     @PostMapping()
     public ResponseEntity<DocumentResponseDto> createDocument(@RequestBody @Valid DocumentRequestDto dto) throws ResourceNotFoundException
     {
+        DocumentRequestDto dto1=ser.createDocument(dto1, "admin");
         
     }
 }
