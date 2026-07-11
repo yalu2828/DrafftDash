@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -64,6 +65,12 @@ public class DocumentController {
     }
     
     @PostMapping("/{id}/retract")
-    public ResponseEntity<DocumentResponseDto> retractSubmission(@PathVariable)
+    public ResponseEntity<DocumentResponseDto> retractSubmission(@PathVariable Long id) throws ResourceNotFoundException
+    {
+        DocumentResponseDto dto=ser.retractSubmission(id, "admin");
+        return ResponseEntity.status(200).body(dto);
+    }
+
+    @DeleteMapping
 
 }
