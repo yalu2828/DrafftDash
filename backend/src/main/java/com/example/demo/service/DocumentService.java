@@ -81,7 +81,7 @@ public class DocumentService {
         dto.setCreatedByUsername(document.getCreatedBy().getUsername());
         if(document.getLastModifiedBy()!=null)
         {
-            dto.setLastModifiedByUsername(null);(document.getLastModifiedBy().getUsername());
+            dto.setLastModifiedByUsername(document.getLastModifiedBy().getUsername());
         }
 
         return dto;
@@ -144,7 +144,7 @@ public class DocumentService {
         dto2.setCreatedByUsername(document.getCreatedBy().getUsername());
         if(document.getLastModifiedBy()!=null)
         {
-            dto2.setLastModifiedByUsername(username);(document.getLastModifiedBy().getUsername());
+            dto2.setLastModifiedByUsername(document.getLastModifiedBy().getUsername());
         }
 
         return dto2;
@@ -177,7 +177,7 @@ public class DocumentService {
         dto.setCreatedByUsername(document.getCreatedBy().getUsername());
         if(document.getLastModifiedBy()!=null)
         {
-            dto.setCreatedByUsername(document.getLastModifiedBy().getUsername());
+            dto.setLastModifiedByUsername(document.getLastModifiedBy().getUsername());
         }
 
         return dto;
@@ -209,7 +209,7 @@ public class DocumentService {
         dto.setCreatedByUsername(document.getCreatedBy().getUsername());
         if(document.getLastModifiedBy()!=null)
         {
-            dto.setCreatedByUsername(document.getLastModifiedBy().getUsername());
+            dto.setLastModifiedByUsername(document.getLastModifiedBy().getUsername());
         }
 
         return dto;
@@ -242,7 +242,7 @@ public class DocumentService {
         dto.setCreatedByUsername(document.getCreatedBy().getUsername());
         if(document.getLastModifiedBy()!=null)
         {
-            dto.setCreatedByUsername(document.getLastModifiedBy().getUsername());
+            dto.setLastModifiedByUsername(document.getLastModifiedBy().getUsername());
         }
 
     }
