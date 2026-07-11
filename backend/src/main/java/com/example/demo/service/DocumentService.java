@@ -216,7 +216,7 @@ public class DocumentService {
 
     }
 
-    void archiveDocument(Long docId,String username) throws ResourceNotFoundException
+    public void archiveDocument(Long docId,String username) throws ResourceNotFoundException
     {
         Document document=documentRepository.findById(docId).orElseThrow(()->new ResourceNotFoundException("Document not found"));
 
@@ -247,7 +247,10 @@ public class DocumentService {
 
     }
 
-    
+    public void deleteDocument(Long id,String username) throws ResourceNotFoundException
+    {
+        Document document=documentRepository.findById(id).orElseThrow(()-> new ResourceNotFoundException("username"))
+    }
 
 
 }
