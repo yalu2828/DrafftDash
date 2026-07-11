@@ -130,7 +130,24 @@ public class DocumentService {
         document.setWorkspace(workspace);
         document.setLastModifiedBy(systemUser);
 
-        do
+        documentRepository.save(document);
+
+        DocumentResponseDto dto2=new DocumentResponseDto();
+
+        dto2.setId(document.getId());
+        dto2.setWorkspaceName(document.getWorkspace().getName());
+        dto2.setWorkspaceId(document.getWorkspace().getId());
+        dto2.setTitle(document.getTitle());
+        dto2.setCurrentStatus(document.getCurrentStatus());
+        dto2.setCreatedAt(document.getCreatedAt());
+        dto2.setUpdatedTime(document.getUpdatedAt());
+        dto2.setCreatedByUsername(document.getCreatedBy().getUsername());
+        if(document.getLastModifiedBy()!=null)
+        {
+            dto2.setCreatedByUsername(document.getLastModifiedBy().getUsername());
+        }
+
+        return dto2;
     }
 
 
