@@ -50,5 +50,8 @@ public class DocumentController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Docu>
+    public ResponseEntity<DocumentResponseDto> updateDocument(@PathVariable Long id)
+    {
+        DocumentResponseDto dto=ser.updateDocument(id, null, null)
+    }
 }
