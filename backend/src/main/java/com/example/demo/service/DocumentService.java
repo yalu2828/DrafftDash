@@ -1,11 +1,13 @@
 package com.example.demo.service;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.example.demo.dto.DocumentResponseDto;
+import com.example.demo.entity.Document;
 import com.example.demo.entity.Workspace;
 import com.example.demo.exception.ResourceNotFoundException;
 import com.example.demo.repository.DocumentRepository;
@@ -30,6 +32,15 @@ public class DocumentService {
 
     List<DocumentResponseDto> getDocuments(Long workspaceId)
     {
-        Workspace workspace=workspaceRepository.findById(workspaceId).orElseThrow(()->new ResourceNotFoundException("null"))
+        Workspace workspace=workspaceRepository.findById(workspaceId).orElseThrow(()->new ResourceNotFoundException("Workspace not found"));
+
+        List<Document> documents=documentRepository.findByWorkspace(workspace);
+
+        List<DocumentResponseDto> documentResponseDtos=new ArrayList<>();
+
+        for(Document document:documents)
+        {
+            
+        }
     }
 }
