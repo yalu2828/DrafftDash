@@ -29,9 +29,10 @@ public class DocumentController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<DocumentResponseDto> getById(@PathVariable Long id)
+    public ResponseEntity<DocumentResponseDto> getById(@PathVariable Long id) throws ResourceNotFoundException
     {
-        
+        DocumentResponseDto dto=ser.getById(id);
+        return ResponseEntity.status(200).body(dto);
     }
     
 }
