@@ -1,9 +1,13 @@
 package com.example.demo.service;
 
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.example.demo.dto.DocumentResponseDto;
 import com.example.demo.repository.DocumentRepository;
+import com.example.demo.repository.DocumentVersionRepository;
 
 @Service
 public class DocumentService {
@@ -12,6 +16,11 @@ public class DocumentService {
     DocumentRepository documentRepository;
 
     @Autowired
-    DocumentV
+    DocumentVersionRepository documentVersionRepository;
+
+    List<DocumentResponseDto> getDocuments(Long workspaceId)
+    {
+        
+    }
     
 }
