@@ -86,7 +86,7 @@ public class DocumentService {
         return dto;
     }
 
-    public DocumentResponseDto createDocument(DocumentResponseDto dto,String username)
+    public DocumentResponseDto createDocument(DocumentResponseDto dto,String username) throws ResourceNotFoundException
     {
          Workspace workspace=workspaceRepository.findById(dto.getWorkspaceId()).orElseThrow(()-> new ResourceNotFoundException("Workspace not found"));
 
@@ -113,5 +113,7 @@ public class DocumentService {
          documentResponseDto.setUpdatedTime(document.getUpdatedAt());
          documentResponseDto.setTitle(document.getTitle());
          documentResponseDto.setCurrentStatus(document.getCurrentStatus());
+
+         return documentResponseDto;
     }
 }
