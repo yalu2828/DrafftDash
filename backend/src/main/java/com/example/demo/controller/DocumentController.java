@@ -57,8 +57,13 @@ public class DocumentController {
     }
 
     @PostMapping("/{id}/submit")
-    public ResponseEntity<DocumentResponseDto> submitForReview(@PathVariable Long id)
+    public ResponseEntity<DocumentResponseDto> submitForReview(@PathVariable Long id) throws ResourceNotFoundException
     {
-        DocumentResponseDto dto=ser.submitForReview(id, )
+        DocumentResponseDto dto=ser.submitForReview(id, "admin");
+        return ResponseEntity.status(200).body(dto);
     }
+    
+    @PostMapping("/{id}/retract")
+    public ResponseEntity<DocumentResponseDto> retractSubmission(@PathVariable)
+
 }
