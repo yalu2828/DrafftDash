@@ -83,4 +83,9 @@ public class DocumentService {
 
         return dto;
     }
+
+    public DocumentResponseDto createDocument(DocumentResponseDto dto,String username)
+    {
+        
+    }
 }
