@@ -216,9 +216,40 @@ public class DocumentService {
 
     }
 
-    void archiveDocument(Long docId,String username)
+    void archiveDocument(Long docId,String username) throws ResourceNotFoundException
     {
+        Document document=documentRepository.findById(docId).orElseThrow(()->new ResourceNotFoundException("Document not found"));
+
+        if(document.getCurrentStatus()!= DocumentStatus.APPROVED)
+        {
+            throw new RuntimeException("Only reviewd document can be retracted");
+        }
+
+        if(document.getCurrentStatus()!= DocumentStatus.REJECTED)
+        {
+            throw new RuntimeException("Only reviewd document can be retracted");
+        }
+
+        document.setCurrentStatus(DocumentStatus.ARCHIVED);
+
+        documentRepository.save(document);
+
         
+        DocumentResponseDto dto=new DocumentResponseDto();
+
+        dto.setId(document.getId());
+        dto.setWorkspaceName(document.getWorkspace().getName());
+        dto.setWorkspaceId(document.getWorkspace().getId());
+        dto.setTitle(document.getTitle());
+        dto.setCurrentStatus(document.getCurrentStatus());
+        dto.setCreatedAt(document.getCreatedAt());
+        dto.setUpdatedTime(document.getUpdatedAt());
+        dto.setCreatedByUsername(document.getCreatedBy().getUsername());
+        if(document.getLastModifiedBy()!=null)
+        {
+            dto.setCreatedByUsername(document.getLastModifiedBy().getUsername());
+        }
+
     }
 
 
