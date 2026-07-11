@@ -120,7 +120,7 @@ public class DocumentService {
     
     public DocumentResponseDto updateDocument(Long docId,DocumentRequestDto dto,String username)
     {
-        
+        Document document=documentRepository.findById(docId).orElseThrow(()-> new ResourceNotFoundException(""))
          
     }
 
