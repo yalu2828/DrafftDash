@@ -249,7 +249,9 @@ public class DocumentService {
 
     public void deleteDocument(Long id,String username) throws ResourceNotFoundException
     {
-        Document document=documentRepository.findById(id).orElseThrow(()-> new ResourceNotFoundException("username"))
+        Document document=documentRepository.findById(id).orElseThrow(()-> new ResourceNotFoundException("Document not found"));
+
+        documentRepository.delete(document);
     }
 
 
