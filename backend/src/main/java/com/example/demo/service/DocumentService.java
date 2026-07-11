@@ -56,7 +56,9 @@ public class DocumentService {
                 dto.setCreatedByUsername(document.getLastModifiedBy().getUsername());
             }
 
-            documentResponseDtos.add()
+            documentResponseDtos.add(dto);
         }
+
+        return documentResponseDtos;
     }
 }
