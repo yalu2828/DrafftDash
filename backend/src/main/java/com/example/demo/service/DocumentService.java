@@ -40,7 +40,11 @@ public class DocumentService {
 
         for(Document document:documents)
         {
-            
+            DocumentResponseDto dto=new DocumentResponseDto();
+
+            dto.setId(document.getId());
+            dto.setWorkspaceName(Workspace.);
+            dto.setWorkspaceId(workspaceId);
         }
     }
 }
