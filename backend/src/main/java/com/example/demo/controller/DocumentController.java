@@ -20,6 +20,9 @@ public class DocumentController {
     DocumentService ser;
 
     @GetMapping("/api/documents")
-    public ResponseEntity<List<DocumentResponseDto>> getDocuments(@RequestParam)
+    public ResponseEntity<List<DocumentResponseDto>> getDocuments(@RequestParam Long id)
+    {
+        DocumentResponseDto dto=ser.
+    }
     
 }
