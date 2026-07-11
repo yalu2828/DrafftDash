@@ -79,8 +79,9 @@ public class DocumentController {
     }
 
     @PostMapping("/{id}/archive")
-    public ResponseEntity<Void> archiveDocument(@PathVariable Long id)
+    public ResponseEntity<Void> archiveDocument(@PathVariable Long id) throws ResourceNotFoundException
     {
-        
+        ser.archiveDocument(id, "admin");
+        return ResponseEntity.noContent().build();
     }
 }
