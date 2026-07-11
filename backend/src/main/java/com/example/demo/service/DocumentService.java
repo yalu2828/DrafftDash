@@ -64,10 +64,22 @@ public class DocumentService {
 
     public DocumentResponseDto getById(Long docId)
     {
-         Workspace workspace=workspaceRepository.findById(docId).orElseThrow(()->new ResourceNotFoundException("Workspace not found"));
+        Document document=documentRepository.findById(docId).orElseThrow(()-> new ResourceNotFoundException(("Document Not found")));
 
-        Document documents=documentRepository.findByWorkspace(workspace).orElseThrow(()->new ResourceNotFoundException("Document bot found"));
+        DocumentResponseDto dto=new DocumentResponseDto();
 
-        List<DocumentResponseDto> documentResponseDtos=new ArrayList<>();
+        dto.setId(document.getId());
+            dto.setWorkspaceName(workspace.getName());
+            dto.setWorkspaceId(workspace.getId());
+            dto.setTitle(document.getTitle());
+            dto.setCurrentStatus(document.getCurrentStatus());
+            dto.setCreatedAt(document.getCreatedAt());
+            dto.setUpdatedTime(document.getUpdatedAt());
+            dto.setCreatedByUsername(document.getCreatedBy().getUsername());
+
+            if(document.getLastModifiedBy()!=null)
+            {
+                dto.setCreatedByUsername(document.getLastModifiedBy().getUsername());
+            }
     }
 }
