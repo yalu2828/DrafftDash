@@ -110,5 +110,8 @@ public class DocumentService {
          documentResponseDto.setLastModifiedByUsername(systemUser.getUsername());
          documentResponseDto.setWorkspaceId(workspace.getId());
          documentResponseDto.setWorkspaceName(workspace.getName());
+         documentResponseDto.setUpdatedTime(document.getUpdatedAt());
+         documentResponseDto.setTitle(document.getTitle());
+         documentResponseDto.setCurrentStatus(document.getCurrentStatus());
     }
 }
