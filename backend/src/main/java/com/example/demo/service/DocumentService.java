@@ -120,7 +120,11 @@ public class DocumentService {
     
     public DocumentResponseDto updateDocument(Long docId,DocumentRequestDto dto,String username)
     {
-        Document document=documentRepository.findById(docId).orElseThrow(()-> new ResourceNotFoundException(""))
+        Document document=documentRepository.findById(docId).orElseThrow(()-> new ResourceNotFoundException("Document Not found"));
+
+        SystemUser systemUser=systemUserRepository.findByUsername(username).orElseThrow(()->new ResourceNotFoundException("User not found"));
+
+        Workspace workspace=workspaceRepository.findById(dto.getWorkspaceId()).orElseThrow("Workps");
          
     }
 
