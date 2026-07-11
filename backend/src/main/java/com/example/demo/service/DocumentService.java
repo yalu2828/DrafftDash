@@ -101,7 +101,7 @@ public class DocumentService {
          document.setLastModifiedBy(systemUser);
          document.setCurrentStatus(DocumentStatus.DRAFT);
 
-         documentRepository.save(document);
+         document=documentRepository.save(document);
 
          DocumentResponseDto documentResponseDto=new DocumentResponseDto();
 
@@ -130,7 +130,7 @@ public class DocumentService {
         document.setWorkspace(workspace);
         document.setLastModifiedBy(systemUser);
 
-        documentRepository.save(document);
+        document=documentRepository.save(document);
 
         DocumentResponseDto dto2=new DocumentResponseDto();
 
@@ -162,7 +162,7 @@ public class DocumentService {
 
         document.setCurrentStatus(DocumentStatus.IN_REVIEW);
 
-        documentRepository.save(document);
+        document=documentRepository.save(document);
 
         
         DocumentResponseDto dto=new DocumentResponseDto();
@@ -194,7 +194,7 @@ public class DocumentService {
 
         document.setCurrentStatus(DocumentStatus.DRAFT);
 
-        documentRepository.save(document);
+        document=documentRepository.save(document);
 
         
         DocumentResponseDto dto=new DocumentResponseDto();
@@ -227,7 +227,7 @@ public class DocumentService {
 
         document.setCurrentStatus(DocumentStatus.ARCHIVED);
 
-        documentRepository.save(document);
+        document=documentRepository.save(document);
 
         
         DocumentResponseDto dto=new DocumentResponseDto();
