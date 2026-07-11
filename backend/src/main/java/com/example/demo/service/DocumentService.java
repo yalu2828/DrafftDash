@@ -183,7 +183,10 @@ public class DocumentService {
         return dto;
     }
 
-    DocumentResponseDto 
+    DocumentResponseDto retractSubmission(Long docId,String username)
+    {
+        Document document=documentRepository.findById(docId).orElseThrow(()->new ResourceNotFoundException("Document not found"));
+    }
 
 
 }
