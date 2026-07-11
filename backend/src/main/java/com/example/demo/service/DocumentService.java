@@ -49,11 +49,14 @@ public class DocumentService {
             dto.setCurrentStatus(document.getCurrentStatus());
             dto.setCreatedAt(document.getCreatedAt());
             dto.setUpdatedTime(document.getUpdatedAt());
+            dto.setCreatedByUsername(document.getCreatedBy().getUsername());
 
             if(document.getLastModifiedBy()!=null)
             {
-                dto.setCreatedByUsername(document.g);
+                dto.setCreatedByUsername(document.getLastModifiedBy().getUsername());
             }
+
+            documentResponseDtos.add()
         }
     }
 }
