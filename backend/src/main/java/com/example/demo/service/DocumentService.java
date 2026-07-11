@@ -220,14 +220,9 @@ public class DocumentService {
     {
         Document document=documentRepository.findById(docId).orElseThrow(()->new ResourceNotFoundException("Document not found"));
 
-        if(document.getCurrentStatus()!= DocumentStatus.APPROVED)
+        if(document.getCurrentStatus()== DocumentStatus.ARCHIVED)
         {
-            throw new RuntimeException("Only reviewd document can be retracted");
-        }
-
-        if(document.getCurrentStatus()!= DocumentStatus.REJECTED)
-        {
-            throw new RuntimeException("Only reviewd document can be retracted");
+            throw new RuntimeException("Document is archived already");
         }
 
         document.setCurrentStatus(DocumentStatus.ARCHIVED);
@@ -251,6 +246,8 @@ public class DocumentService {
         }
 
     }
+
+    
 
 
 }
