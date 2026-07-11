@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 
 import com.example.demo.dto.DocumentResponseDto;
 import com.example.demo.entity.Document;
+import com.example.demo.entity.SystemUser;
 import com.example.demo.entity.Workspace;
 import com.example.demo.exception.ResourceNotFoundException;
 import com.example.demo.repository.DocumentRepository;
@@ -86,6 +87,12 @@ public class DocumentService {
 
     public DocumentResponseDto createDocument(DocumentResponseDto dto,String username)
     {
-         Workspace workspace=workspaceRepository.findById(dto.getWorkspaceId()).orElseThrow(()-> new ResourceNotFoundException("Workspace not found"))
+         Workspace workspace=workspaceRepository.findById(dto.getWorkspaceId()).orElseThrow(()-> new ResourceNotFoundException("Workspace not found"));
+
+         SystemUser systemUser=systemUserRepository.findByUsername(username).orElseThrow(()->new ResourceNotFoundException("User not found"));
+
+         Document document=new Document();
+
+         document.setTitle();
     }
 }
