@@ -33,7 +33,7 @@ public class DocumentService {
     @Autowired
     WorkspaceRepository workspaceRepository;
 
-    List<DocumentResponseDto> getDocuments(Long workspaceId) throws ResourceNotFoundException
+    public List<DocumentResponseDto> getDocuments(Long workspaceId) throws ResourceNotFoundException
     {
         Workspace workspace=workspaceRepository.findById(workspaceId).orElseThrow(()->new ResourceNotFoundException("Workspace not found"));
 

@@ -10,19 +10,21 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.example.demo.dto.DocumentResponseDto;
+import com.example.demo.exception.ResourceNotFoundException;
 import com.example.demo.service.DocumentService;
 
 @RestController
-@RequestMapping
+@RequestMapping("/api/documents")
 public class DocumentController {
 
     @Autowired
     DocumentService ser;
 
-    @GetMapping("/api/documents")
-    public ResponseEntity<List<DocumentResponseDto>> getDocuments(@RequestParam Long id)
+    @GetMapping()
+    public ResponseEntity<List<DocumentResponseDto>> getDocuments(@RequestParam Long id) throws ResourceNotFoundException
     {
-        DocumentResponseDto dto=ser.
+        List<DocumentResponseDto> dtos=ser.getDocuments(id);
+        return dtos;
     }
     
 }
