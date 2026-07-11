@@ -118,14 +118,19 @@ public class DocumentService {
          return documentResponseDto;
     }
     
-    public DocumentResponseDto updateDocument(Long docId,DocumentRequestDto dto,String username)
+    public DocumentResponseDto updateDocument(Long docId,DocumentRequestDto dto,String username) throws ResourceNotFoundException
     {
         Document document=documentRepository.findById(docId).orElseThrow(()-> new ResourceNotFoundException("Document Not found"));
 
         SystemUser systemUser=systemUserRepository.findByUsername(username).orElseThrow(()->new ResourceNotFoundException("User not found"));
 
-        Workspace workspace=workspaceRepository.findById(dto.getWorkspaceId()).orElseThrow("Workps");
+        Workspace workspace=workspaceRepository.findById(dto.getWorkspaceId()).orElseThrow(()-> new ResourceNotFoundException("Workspace not found"));
          
+        document.setTitle(dto.getTitle());
+        document.setWorkspace(workspace);
+        document.setLastModifiedBy(systemUser);
+
+        do
     }
 
 
