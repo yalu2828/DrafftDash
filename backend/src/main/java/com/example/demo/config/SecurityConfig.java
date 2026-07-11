@@ -25,7 +25,7 @@ public class SecurityConfig {
     
             .authorizeHttpRequests(auth -> auth
                 .anyRequest().permitAll()
-            );
+            ).formLogin();
     
         return http.build();
     }
