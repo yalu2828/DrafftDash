@@ -71,6 +71,10 @@ public class DocumentController {
         return ResponseEntity.status(200).body(dto);
     }
 
-    @DeleteMapping
+    @DeleteMapping("{id}")
+    public ResponseEntity<String> deleteDocument(@PathVariable Long id)
+    {
+        
+    }
 
 }
