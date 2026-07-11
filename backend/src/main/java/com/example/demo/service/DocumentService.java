@@ -6,6 +6,7 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.example.demo.dto.DocumentRequestDto;
 import com.example.demo.dto.DocumentResponseDto;
 import com.example.demo.entity.Document;
 import com.example.demo.entity.DocumentStatus;
@@ -116,4 +117,13 @@ public class DocumentService {
 
          return documentResponseDto;
     }
+    
+    public DocumentResponseDto updateDocument(Long docId,DocumentRequestDto dto,String username)
+    {
+        
+         
+    }
+
+
+
 }
