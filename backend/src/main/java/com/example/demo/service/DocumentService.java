@@ -87,7 +87,7 @@ public class DocumentService {
         return dto;
     }
 
-    public DocumentResponseDto createDocument(DocumentResponseDto dto,String username) throws ResourceNotFoundException
+    public DocumentResponseDto createDocument(DocumentRequestDto dto,String username) throws ResourceNotFoundException
     {
          Workspace workspace=workspaceRepository.findById(dto.getWorkspaceId()).orElseThrow(()-> new ResourceNotFoundException("Workspace not found"));
 
