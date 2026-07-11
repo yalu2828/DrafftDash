@@ -153,7 +153,9 @@ public class DocumentService {
 
     public DocumentResponseDto submitForReview(Long docId,String username)
     {
-        
+        Document document=documentRepository.findById(docId).orElse(()->new ResourceNotFoundException("Document Not found"));
+
+        if(document.getCurrentStatus())
     }
 
 
