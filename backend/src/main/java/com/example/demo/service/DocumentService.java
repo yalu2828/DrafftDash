@@ -102,6 +102,11 @@ public class DocumentService {
 
          documentRepository.save(document);
 
-         Doc
+         DocumentResponseDto documentResponseDto=new DocumentResponseDto();
+
+         documentResponseDto.setId(document.getId());
+         documentResponseDto.setCreatedAt(document.getCreatedAt());
+         documentResponseDto.setCreatedByUsername(systemUser.getUsername());
+         documentResponseDto.
     }
 }
