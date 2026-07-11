@@ -153,7 +153,7 @@ public class DocumentService {
 
     public DocumentResponseDto submitForReview(Long docId,String username) throws ResourceNotFoundException
     {
-        Document document=documentRepository.findById(docId).orElse(()->new ResourceNotFoundException("Document Not found"));
+        Document document=documentRepository.findById(docId).orElseThrow(()->new ResourceNotFoundException("Document Not found"));
 
         if(document.getCurrentStatus()!= DocumentStatus.DRAFT)
         {
@@ -181,9 +181,9 @@ public class DocumentService {
         }
 
         return dto;
-
-
     }
+
+    DocumentResponseDto 
 
 
 }
