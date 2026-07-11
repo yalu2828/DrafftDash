@@ -6,6 +6,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.example.demo.dto.DocumentResponseDto;
+import com.example.demo.entity.Workspace;
+import com.example.demo.exception.ResourceNotFoundException;
 import com.example.demo.repository.DocumentRepository;
 import com.example.demo.repository.DocumentVersionRepository;
 import com.example.demo.repository.SystemUserRepository;
@@ -28,6 +30,6 @@ public class DocumentService {
 
     List<DocumentResponseDto> getDocuments(Long workspaceId)
     {
-        
+        Workspace workspace=workspaceRepository.findById(workspaceId).orElseThrow(()->new ResourceNotFoundException("null"))
     }
 }
