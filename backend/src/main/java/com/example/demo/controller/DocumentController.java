@@ -59,6 +59,6 @@ public class DocumentController {
     @PostMapping("/{id}/submit")
     public ResponseEntity<DocumentResponseDto> submitForReview(@PathVariable Long id)
     {
-        
+        DocumentResponseDto dto=ser.submitForReview(id, )
     }
 }
