@@ -30,7 +30,7 @@ public class DocumentService {
     @Autowired
     WorkspaceRepository workspaceRepository;
 
-    List<DocumentResponseDto> getDocuments(Long workspaceId)
+    List<DocumentResponseDto> getDocuments(Long workspaceId) throws ResourceNotFoundException
     {
         Workspace workspace=workspaceRepository.findById(workspaceId).orElseThrow(()->new ResourceNotFoundException("Workspace not found"));
 
@@ -60,5 +60,14 @@ public class DocumentService {
         }
 
         return documentResponseDtos;
+    }
+
+    public DocumentResponseDto getById(Long docId)
+    {
+         Workspace workspace=workspaceRepository.findById(workspaceId).orElseThrow(()->new ResourceNotFoundException("Workspace not found"));
+
+        Document documents=documentRepository.findByWorkspace(workspace);
+
+        List<DocumentResponseDto> documentResponseDtos=new ArrayList<>();
     }
 }
