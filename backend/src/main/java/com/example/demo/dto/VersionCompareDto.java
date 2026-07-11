@@ -18,3 +18,4 @@ public class VersionCompareDto {
     private double changePercentage;
     
 }
+    
