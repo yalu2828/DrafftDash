@@ -78,4 +78,9 @@ public class DocumentController {
         return ResponseEntity.status(200).body("Document deleted successfully");
     }
 
+    @PostMapping("/{id}/archive")
+    public ResponseEntity<Void> archiveDocument(@PathVariable Long id)
+    {
+        
+    }
 }
