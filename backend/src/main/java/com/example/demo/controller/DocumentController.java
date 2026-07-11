@@ -57,5 +57,8 @@ public class DocumentController {
     }
 
     @PostMapping("/{id}/submit")
-    public ResponseEntity<Doc>
+    public ResponseEntity<DocumentResponseDto> submitForReview(@PathVariable Long id)
+    {
+        
+    }
 }
