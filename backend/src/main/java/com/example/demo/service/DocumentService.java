@@ -183,9 +183,37 @@ public class DocumentService {
         return dto;
     }
 
-    DocumentResponseDto retractSubmission(Long docId,String username)
+    DocumentResponseDto retractSubmission(Long docId,String username) throws ResourceNotFoundException
     {
         Document document=documentRepository.findById(docId).orElseThrow(()->new ResourceNotFoundException("Document not found"));
+
+        if(document.getCurrentStatus()!= DocumentStatus.IN_REVIEW)
+        {
+            throw new RuntimeException("Only reviewd document can be retracted");
+        }
+
+        document.setCurrentStatus(DocumentStatus.DRAFT);
+
+        documentRepository.save(document);
+
+        
+        DocumentResponseDto dto=new DocumentResponseDto();
+
+        dto.setId(document.getId());
+        dto.setWorkspaceName(document.getWorkspace().getName());
+        dto.setWorkspaceId(document.getWorkspace().getId());
+        dto.setTitle(document.getTitle());
+        dto.setCurrentStatus(document.getCurrentStatus());
+        dto.setCreatedAt(document.getCreatedAt());
+        dto.setUpdatedTime(document.getUpdatedAt());
+        dto.setCreatedByUsername(document.getCreatedBy().getUsername());
+        if(document.getLastModifiedBy()!=null)
+        {
+            dto.setCreatedByUsername(document.getLastModifiedBy().getUsername());
+        }
+
+        return dto;
+
     }
 
 
