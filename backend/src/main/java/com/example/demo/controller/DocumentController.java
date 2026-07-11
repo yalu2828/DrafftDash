@@ -45,7 +45,7 @@ public class DocumentController {
     {
         DocumentResponseDto dto1=ser.createDocument(dto1, "admin");
 
-        return ResponseEntity.status(0)
+        return ResponseEntity.status(201).body(dto1);
         
     }
 }
