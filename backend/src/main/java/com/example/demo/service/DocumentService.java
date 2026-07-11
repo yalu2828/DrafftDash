@@ -8,6 +8,8 @@ import org.springframework.stereotype.Service;
 import com.example.demo.dto.DocumentResponseDto;
 import com.example.demo.repository.DocumentRepository;
 import com.example.demo.repository.DocumentVersionRepository;
+import com.example.demo.repository.SystemUserRepository;
+import com.example.demo.repository.WorkspaceRepository;
 
 @Service
 public class DocumentService {
@@ -17,6 +19,14 @@ public class DocumentService {
 
     @Autowired
     DocumentVersionRepository documentVersionRepository;
+
+    @Autowired 
+    SystemUserRepository systemUserRepository;
+
+    @Autowired
+    WorkspaceRepository workspaceRepository;
+
+    
 
     // List<DocumentResponseDto> getDocuments(Long workspaceId)
     // {
