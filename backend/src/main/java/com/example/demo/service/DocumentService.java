@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 
 import com.example.demo.dto.DocumentResponseDto;
 import com.example.demo.entity.Document;
+import com.example.demo.entity.DocumentStatus;
 import com.example.demo.entity.SystemUser;
 import com.example.demo.entity.Workspace;
 import com.example.demo.exception.ResourceNotFoundException;
@@ -93,6 +94,14 @@ public class DocumentService {
 
          Document document=new Document();
 
-         document.setTitle();
+         document.setTitle(dto.getTitle());
+         document.setWorkspace(workspace);
+         document.setCreatedBy(systemUser);
+         document.setLastModifiedBy(systemUser);
+         document.setCurrentStatus(DocumentStatus.DRAFT);
+
+         documentRepository.save(document);
+
+         Doc
     }
 }
