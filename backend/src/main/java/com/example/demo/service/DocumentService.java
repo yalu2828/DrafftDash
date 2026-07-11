@@ -47,8 +47,13 @@ public class DocumentService {
             dto.setWorkspaceId(workspace.getId());
             dto.setTitle(document.getTitle());
             dto.setCurrentStatus(document.getCurrentStatus());
-            dto.setCreatedTime(document.getCreatedAt());
-            
+            dto.setCreatedAt(document.getCreatedAt());
+            dto.setUpdatedTime(document.getUpdatedAt());
+
+            if(document.getLastModifiedBy()!=null)
+            {
+                dto.setCreatedByUsername(document.g);
+            }
         }
     }
 }
