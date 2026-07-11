@@ -49,9 +49,9 @@ public class DocumentController {
         return ResponseEntity.status(201).body(dto1);     
     }
 
-    // @PutMapping("/{id}")
-    // public ResponseEntity<DocumentResponseDto> updateDocument(@PathVariable Long id)
-    // {
-    //     DocumentResponseDto dto=ser.updateDocument(id, null, null)
-    // }
+    @PutMapping("/{id}")
+    public ResponseEntity<DocumentResponseDto> updateDocument(@PathVariable Long id,@RequestBody @Valid DocumentRequestDto dto)
+    {
+        DocumentResponseDto dto1=ser.updateDocument(id, dto, null)
+    }
 }
