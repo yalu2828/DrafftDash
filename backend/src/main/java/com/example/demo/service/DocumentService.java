@@ -26,11 +26,8 @@ public class DocumentService {
     @Autowired
     WorkspaceRepository workspaceRepository;
 
-    
-
-    // List<DocumentResponseDto> getDocuments(Long workspaceId)
-    // {
+    List<DocumentResponseDto> getDocuments(Long workspaceId)
+    {
         
-    // }
-    
+    }
 }
