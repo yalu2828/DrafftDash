@@ -47,7 +47,12 @@ public class AuditLogService {
 
         for (AuditLog log:logs)
         {
-            AuditLogResponseDto
+            AuditLogResponseDto dto=new AuditLogResponseDto();
+
+            dto.setId(log.getId());
+            dto.setActionType(log.getActionType());
+            dto.setActorUsername(log.getActor().getUsername());
+            dto.setDescription(log.);
         }
     }
 
