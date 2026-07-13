@@ -65,7 +65,7 @@ public class AuditLogService {
 
     public List<AuditLogResponseDto> getRecentPlatformActivity()
     {
-         List<AuditLog> logs=auditLogRepository.findByTargetEntityAndTargetIdOrderByPerformedAtDesc("DOCUMENT", docId);
+         List<AuditLog> logs=auditLogRepository.findTop50ByOrderByPerformedAtDesc();
 
         List<AuditLogResponseDto> dtos=new ArrayList<>();
 
