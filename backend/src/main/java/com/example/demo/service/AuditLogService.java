@@ -17,21 +17,21 @@ public class AuditLogService {
     @Autowired
     AuditLogRepository repo;
 
-    // public void recordAction(Long actorId,AuditActionType actionType,String targetEntity,Long targetId,String description)
-    // {
-    //    AuditLog actor = repo.findById(actorId)
-    //         .orElseThrow(() -> new RuntimeException("Actor not found"));
+    public void recordAction(Long actorId,AuditActionType actionType,String targetEntity,Long targetId,String description)
+    {
+       AuditLog actor = repo.findById(actorId)
+            .orElseThrow(() -> new RuntimeException("Actor not found"));
 
 
-    //     AuditLog a=new AuditLog();
-    //     a.setActionType(actionType);
-    //     a.setId(actorId);
-    //     a.setTargetEntity(targetEntity);
-    //     a.setTargetId(targetId);
-    //     a.setDescription(description);
+        AuditLog a=new AuditLog();
+        a.setActionType(actionType);
+        a.setId(actorId);
+        a.setTargetEntity(targetEntity);
+        a.setTargetId(targetId);
+        a.setDescription(description);
 
-    //     repo.save(a);
-    // }
+        repo.save(a);
+    }
 
     public List<AuditLogResponseDto> getAuditTrailForDocument(Long docId)
     {
