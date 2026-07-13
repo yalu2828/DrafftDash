@@ -14,6 +14,7 @@ public class DocumentRequestDto {
     @NotNull(message = "Title is required")
     private String title;
     @NotNull(message = "Workspace ID is required")
+    @Not
     private Long workspaceId;
     
 }

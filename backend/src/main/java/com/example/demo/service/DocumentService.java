@@ -20,7 +20,6 @@ import com.example.demo.repository.SystemUserRepository;
 import com.example.demo.repository.WorkspaceRepository;
 
 @Service
-@Transactional
 public class DocumentService {
 
     @Autowired
@@ -34,7 +33,8 @@ public class DocumentService {
 
     @Autowired
     WorkspaceRepository workspaceRepository;
-
+    
+    @Transactional
     public List<DocumentResponseDto> getDocuments(Long workspaceId) throws ResourceNotFoundException
     {
         Workspace workspace=workspaceRepository.findById(workspaceId).orElseThrow(()->new ResourceNotFoundException("Workspace not found"));
