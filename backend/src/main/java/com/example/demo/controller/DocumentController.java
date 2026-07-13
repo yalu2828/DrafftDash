@@ -72,7 +72,7 @@ public class DocumentController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<String> deleteDocument(@PathVariable Long id) throws ResourceNotFoundException
+    public ResponseEntity<String> delete(@PathVariable Long id) throws ResourceNotFoundException
     {
         ser.deleteDocument(id,"admin");
         return ResponseEntity.status(200).body("Document deleted successfully");
