@@ -20,6 +20,9 @@ public class AuditController {
     @Autowired
     AuditLogService ser;
 
+    @PostMapping
+    public 
+
     @GetMapping("/document/{docId}")
     public ResponseEntity<List<AuditLogResponseDto>> getAuditTrailForDocument(@PathVariable Long docId)
     {
