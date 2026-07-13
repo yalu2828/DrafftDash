@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.example.demo.repository.AuditLogRepository;
+import com.example.demo.repository.SystemUserRepository;
 import com.example.demo.dto.AuditLogResponseDto;
 import com.example.demo.entity.AuditActionType;
 import com.example.demo.entity.AuditLog;
@@ -15,11 +16,14 @@ import com.example.demo.entity.SystemUser;;
 public class AuditLogService {
 
     @Autowired
-    AuditLogRepository repo;
+    AuditLogRepository auditLogRepository;
+
+    @Autowired
+    SystemUserRepository systemUserRepository;
 
     public void recordAction(Long actorId,AuditActionType actionType,String targetEntity,Long targetId,String description)
     {
-       AuditLog actor = repo.findById(actorId)
+       SystemUser actor=systemUserRepository.findById(actorId)
             .orElseThrow(() -> new RuntimeException("Actor not found"));
 
 
@@ -30,7 +34,7 @@ public class AuditLogService {
         a.setTargetId(targetId);
         a.setDescription(description);
 
-        repo.save(a);
+        auditLogRepository.save(a);
     }
 
     public List<AuditLogResponseDto> getAuditTrailForDocument(Long docId)
