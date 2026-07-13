@@ -1,6 +1,6 @@
 package com.example.demo.exception;
 
-public class ResourceNotFoundException extends Exception{
+public class ResourceNotFoundException extends RuntimeException{
     public ResourceNotFoundException(String e)
     {
         super(e);
