@@ -1,5 +1,6 @@
 package com.example.demo.service;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -40,7 +41,14 @@ public class AuditLogService {
 
     public List<AuditLogResponseDto> getAuditTrailForDocument(Long docId)
     {
-        List<AuditLog> logs=auditLogRepository.findByTargetEntityAndTargetIdOrderByPerformedAtDesc(null, docId)
+        List<AuditLog> logs=auditLogRepository.findByTargetEntityAndTargetIdOrderByPerformedAtDesc("DOCUMENT", docId);
+
+        List<AuditLogResponseDto> dtos=new ArrayList<>();
+
+        for (AuditLog log:logs)
+        {
+            AuditLogResponseDto
+        }
     }
 
     public List<AuditLogResponseDto> getRecentPlatformActivity()
