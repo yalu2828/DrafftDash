@@ -52,13 +52,39 @@ public class AuditLogService {
             dto.setId(log.getId());
             dto.setActionType(log.getActionType());
             dto.setActorUsername(log.getActor().getUsername());
-            dto.setDescription(log.);
+            dto.setDescription(log.getDescription());
+            dto.setPerformedAt(log.getPerformedAt());
+            dto.setTargetEntity(log.getTargetEntity());
+            dto.setTargetId(log.getTargetId());
+
+            dtos.add(dto);
         }
+
+        return dtos;
     }
 
     public List<AuditLogResponseDto> getRecentPlatformActivity()
     {
-        
+         List<AuditLog> logs=auditLogRepository.findByTargetEntityAndTargetIdOrderByPerformedAtDesc("DOCUMENT", docId);
+
+        List<AuditLogResponseDto> dtos=new ArrayList<>();
+
+        for (AuditLog log:logs)
+        {
+            AuditLogResponseDto dto=new AuditLogResponseDto();
+
+            dto.setId(log.getId());
+            dto.setActionType(log.getActionType());
+            dto.setActorUsername(log.getActor().getUsername());
+            dto.setDescription(log.getDescription());
+            dto.setPerformedAt(log.getPerformedAt());
+            dto.setTargetEntity(log.getTargetEntity());
+            dto.setTargetId(log.getTargetId());
+
+            dtos.add(dto);
+        }
+
+        return dtos;
     }
 
     
