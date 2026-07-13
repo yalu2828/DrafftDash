@@ -5,6 +5,7 @@ import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.example.demo.dto.DocumentRequestDto;
 import com.example.demo.dto.DocumentResponseDto;
@@ -19,6 +20,7 @@ import com.example.demo.repository.SystemUserRepository;
 import com.example.demo.repository.WorkspaceRepository;
 
 @Service
+@Transactional
 public class DocumentService {
 
     @Autowired
