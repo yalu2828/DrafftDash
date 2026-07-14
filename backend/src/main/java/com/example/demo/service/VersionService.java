@@ -128,7 +128,13 @@ public class VersionService {
     dto.setVersionStatus(version.getVersionStatus());
     dto.setAuthorUsername(version.getAuthor().getUsername());
     dto.setCreatedAt(version.getCreatedAt());
-    
+
+    reviewCycleRepository.findByVersion(version).ifPresent(review->{
+        dto.setReviewDecision(review.getDecision());
+        dto.setReviewerUsername(review.getAssignedReviewer().getUsername());
+    });
+
+    return dto;
    }
 
 
