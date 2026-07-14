@@ -100,7 +100,8 @@ public class VersionService {
         dto.setCreatedAt(version.getCreatedAt())
         
         reviewCycleRepository.findByVersion(version).ifPresent(review->{
-            dto.setCreatedAt(version.get)
+
+            dto.setReviewDecision(review.getDe)
         });
        }
 
