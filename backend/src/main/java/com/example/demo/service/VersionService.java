@@ -26,7 +26,7 @@ public class VersionService {
     @Autowired
     ReviewCycleRepository reviewCycleRepository;
 
-    public List<VersionResponseDto> getVersions(Long docum) 
+   
 
     
     
