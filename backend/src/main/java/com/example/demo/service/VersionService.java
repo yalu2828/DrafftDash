@@ -11,6 +11,7 @@ import com.example.demo.entity.Document;
 import com.example.demo.entity.DocumentStatus;
 import com.example.demo.entity.DocumentVersion;
 import com.example.demo.entity.SystemUser;
+import com.example.demo.entity.VersionStatus;
 import com.example.demo.exception.ResourceNotFoundException;
 import com.example.demo.repository.DocumentRepository;
 import com.example.demo.repository.DocumentVersionRepository;
@@ -49,7 +50,15 @@ public class VersionService {
 
        version.setDocument(document);
        version.setVersionNumber(versionNumber);
-       
+       version.setContentDelta(dto.getContentDelta());
+       version.setCommitMessage(dto.getCommitMessage());
+       version.setVersionStatus(VersionStatus.DRAFT);
+       version.setAuthor(user);
+
+       version=documentVersionRepository.save(version);
+
+       document.setLastModifiedBy(user);
+       documentRepository.sa
    }
 
     
