@@ -86,6 +86,16 @@ public class VersionService {
        List<VersionResponseDto> list=new ArrayList<>();
 
        for(DocumentVersion version:versions)
+       {
+        VersionResponseDto dto=new VersionResponseDto();
+
+        dto.setId(version.getId());
+        dto.setDocumentId(document.getId());
+        dto.setDocumentTitle(document.getTitle());
+        dto.setVersionNumber(version.getVersionNumber());
+        dto.setCommitMessage(version.getCommitMessage());
+        dto.se
+       }
 
    }
 
