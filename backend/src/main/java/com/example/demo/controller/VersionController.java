@@ -1,5 +1,7 @@
 package com.example.demo.controller;
 
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -42,7 +44,11 @@ public class VersionController {
     @GetMapping("/compare")
     public ResponseEntity<VersionCompareDto> compareVersions(@RequestParam Long docId,@RequestParam int v1,@RequestParam int v2) throws ResourceNotFoundException
     {
-
+        VersionCompareDto response=ser.compareVersions(docId, v1, v2);
+        return ResponseEntity.ok(response);
     }
     
+
+    @GetMapping("/document/{docId}")
+    public ResponseEntity<List<>>
 }
