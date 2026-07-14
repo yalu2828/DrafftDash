@@ -115,7 +115,12 @@ public class VersionService {
    public VersionResponseDto getVersionById(Long versionId) throws ResourceNotFoundException
    {
 
-    DocumentVersion version=documentVersionRepository.findById(versionId).orElseThrow(()-> new ResourceNotFoundException(null))
+    DocumentVersion version=documentVersionRepository.findById(versionId).orElseThrow(()-> new ResourceNotFoundException("Version new Found"));
+
+    VersionResponseDto dto=new VersionResponseDto();
+
+    dto.setId(version.getId());
+    dto.
    }
 
 
