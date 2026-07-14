@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.example.demo.dto.VersionRequestDto;
 import com.example.demo.dto.VersionResponseDto;
+import com.example.demo.exception.ResourceNotFoundException;
 import com.example.demo.service.VersionService;
 
 import io.swagger.v3.oas.annotations.parameters.RequestBody;
@@ -21,9 +22,12 @@ public class VersionController {
     VersionService ser;
 
     @PostMapping()
-    public ResponseEntity<VersionResponseDto> saveDraftVersion(@RequestBody @Valid VersionRequestDto dto)
+    public ResponseEntity<VersionResponseDto> saveDraftVersion(@RequestBody @Valid VersionRequestDto dto) throws ResourceNotFoundException
     {
-        VersionRe
+        VersionResponseDto responseDto=ser.saveDraftVersion(dto, "admin");
+        return ResponseEntity.status(201).body(responseDto);
     }
+
+    @
     
 }
