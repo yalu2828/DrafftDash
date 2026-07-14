@@ -150,7 +150,8 @@ public class VersionService {
       DocumentVersion versionA=versions.get(0);
       DocumentVersion versionB=versions.get(1);
 
-      int 
+      int wordCountA=versionA.getContentDelta().trim().split("\\s+").length();
+      int wordCountB=versionB.getContentDelta().trim().split("\\s+").length;
    }
 
 
