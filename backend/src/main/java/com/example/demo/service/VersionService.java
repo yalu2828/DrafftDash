@@ -140,7 +140,17 @@ public class VersionService {
 
    public VersionCompareDto compareVersions(Long docId,int v1,int v2) throws ResourceNotFoundException
    {
-      List<DocumentVersion> versions=documentVersionRepository.findTwoVersions(docId, v1, v2)
+      List<DocumentVersion> versions=documentVersionRepository.findTwoVersions(docId, v1, v2);
+
+      if(versions.size()!=2)
+      {
+        throw new ResourceNotFoundException("Versions not found");
+      }
+
+      DocumentVersion versionA=versions.get(0);
+      DocumentVersion versionB=versions.get(1);
+
+      int 
    }
 
 
