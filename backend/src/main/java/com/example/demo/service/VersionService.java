@@ -6,6 +6,7 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.example.demo.dto.VersionCompareDto;
 import com.example.demo.dto.VersionRequestDto;
 import com.example.demo.dto.VersionResponseDto;
 import com.example.demo.entity.Document;
@@ -135,6 +136,11 @@ public class VersionService {
     });
 
     return dto;
+   }
+
+   public VersionCompareDto compareVersions(Long docId,int v1,int v2) throws ResourceNotFoundException
+   {
+      List<DocumentVersion> versions=documentVersionRepository.findTwoVersions(docId, v1, v2)
    }
 
 
