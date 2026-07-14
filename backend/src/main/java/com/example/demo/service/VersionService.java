@@ -124,7 +124,11 @@ public class VersionService {
     dto.setDocumentTitle(version.getDocument().getTitle());
     dto.setVersionNumber(version.getVersionNumber());
     dto.setContentDelta(version.getContentDelta());
-    dto.set
+    dto.setCommitMessage(version.getCommitMessage());
+    dto.setVersionStatus(version.getVersionStatus());
+    dto.setAuthorUsername(version.getAuthor().getUsername());
+    dto.setCreatedAt(version.getCreatedAt());
+    
    }
 
 
