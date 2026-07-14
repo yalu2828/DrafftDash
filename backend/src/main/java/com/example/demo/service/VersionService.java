@@ -101,9 +101,14 @@ public class VersionService {
         
         reviewCycleRepository.findByVersion(version).ifPresent(review->{
 
-            dto.setReviewDecision(review.getDe)
+            dto.setReviewDecision(review.getDecision());
+            dto.setReviewerUsername(review.getAssignedReviewer().getUsername());
+
         });
+        list.add(dto);
+
        }
+       return list;
 
    }
 
