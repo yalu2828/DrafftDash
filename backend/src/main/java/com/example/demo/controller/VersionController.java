@@ -50,5 +50,9 @@ public class VersionController {
     
 
     @GetMapping("/document/{docId}")
-    public ResponseEntity<List<>>
+    public ResponseEntity<List<VersionResponseDto>> getVersionHistory(@PathVariable Long docId) throws ResourceNotFoundException
+    {
+        List<VersionResponseDto> responseDtos=ser.getVersionHistory(docId);
+        return ResponseEntity.ok(responseDtos);
+    }
 }
