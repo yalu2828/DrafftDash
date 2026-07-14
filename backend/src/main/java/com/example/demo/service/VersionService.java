@@ -76,7 +76,13 @@ public class VersionService {
 
    }
 
-   public List<VersionResponseDto> getA
+   public List<VersionResponseDto> getVersionHistory(Long docId) throws ResourceNotFoundException
+   {
+       Document document=documentRepository.findById(docId).orElseThrow(()-> new ResourceNotFoundException("Document Not Found"));
+
+       List<>
+   }
+
 
     
     
