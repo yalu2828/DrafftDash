@@ -9,6 +9,7 @@ import com.example.demo.dto.VersionRequestDto;
 import com.example.demo.dto.VersionResponseDto;
 import com.example.demo.entity.Document;
 import com.example.demo.entity.DocumentStatus;
+import com.example.demo.entity.DocumentVersion;
 import com.example.demo.entity.SystemUser;
 import com.example.demo.exception.ResourceNotFoundException;
 import com.example.demo.repository.DocumentRepository;
@@ -39,8 +40,16 @@ public class VersionService {
 
        if(!(document.getCurrentStatus()==DocumentStatus.DRAFT || document.getCurrentStatus()==DocumentStatus.REJECTED))
        {
-        throw new RuntimeException("Cannot ")
+        throw new RuntimeException("Cannot create version");
        }
+
+       int versionNumber=documentVersionRepository.countByDocument(document)+1;
+
+       DocumentVersion version=new DocumentVersion();
+
+       version.setDocument(document);
+       version.setVersionNumber(versionNumber);
+       
    }
 
     
