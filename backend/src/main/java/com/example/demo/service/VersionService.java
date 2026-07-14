@@ -157,7 +157,21 @@ public class VersionService {
        dtoA.setDocumentId(docId);
 
        dtoA.setContentDelta(versionA.getContentDelta());
-       dto\.set
+       dtoA.setCommitMessage(versionA.getCommitMessage());
+
+       VersionRequestDto dtoB= new VersionRequestDto();
+       dtoB.setDocumentId(docId);
+
+       dtoB.setContentDelta(versionB.getContentDelta());
+       dtoB.setCommitMessage(versionB.getCommitMessage());
+
+       VersionCompareDto response=new VersionCompareDto();
+
+       response.setVersionA(dtoA);
+       response.setVersionB(dtoB);
+       response.
+
+       
    }
 
 
