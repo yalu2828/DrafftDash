@@ -98,7 +98,7 @@ public class VersionService {
         dto.setContentDelta(version.getContentDelta());
         dto.setVersionStatus(version.getVersionStatus());
         dto.setAuthorUsername(version.getAuthor().getUsername());
-        dto.setCreatedAt(version.getCreatedAt())
+        dto.setCreatedAt(version.getCreatedAt());
         
         reviewCycleRepository.findByVersion(version).ifPresent(review->{
 
@@ -177,8 +177,10 @@ public class VersionService {
         response.setChangePercentage(0);
        }
        else{
-        response.setChangePercentage(Math.abs(wordCountA-wordCountB));
+        response.setChangePercentage(Math.abs(wordCountA-wordCountB)*100.0/wordCountA);
        }
+
+       return response;
 
        
    }
