@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 import com.example.demo.dto.VersionRequestDto;
 import com.example.demo.dto.VersionResponseDto;
 import com.example.demo.entity.Document;
+import com.example.demo.entity.SystemUser;
 import com.example.demo.exception.ResourceNotFoundException;
 import com.example.demo.repository.DocumentRepository;
 import com.example.demo.repository.DocumentVersionRepository;
@@ -29,9 +30,11 @@ public class VersionService {
     @Autowired
     ReviewCycleRepository reviewCycleRepository;
 
-   public VersionResponseDto saveDraftVersion(VersionRequestDto dto,String username)
+   public VersionResponseDto saveDraftVersion(VersionRequestDto dto,String username) throws ResourceNotFoundException
    {
-       Document document=documentRepository.findById(dto.getDocumentId()).orElseThrow(()-> new ResourceNotFoundException(""))
+       Document document=documentRepository.findById(dto.getDocumentId()).orElseThrow(()-> new ResourceNotFoundException("Document Not Found"));
+
+       SystemUser user=systemUserRepository.findByUsername(username).orElseThrow(()->new ResourceNotFoundException("User not found"));
    }
 
     
