@@ -6,8 +6,12 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.example.demo.dto.VersionRequestDto;
 import com.example.demo.dto.VersionResponseDto;
 import com.example.demo.service.VersionService;
+
+import io.swagger.v3.oas.annotations.parameters.RequestBody;
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping
@@ -17,6 +21,9 @@ public class VersionController {
     VersionService ser;
 
     @PostMapping()
-    public ResponseEntity<VersionResponseDto> saveDraftVersion
+    public ResponseEntity<VersionResponseDto> saveDraftVersion(@RequestBody @Valid VersionRequestDto dto)
+    {
+        VersionRe
+    }
     
 }
