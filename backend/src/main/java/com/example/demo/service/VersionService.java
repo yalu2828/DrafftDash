@@ -150,8 +150,14 @@ public class VersionService {
       DocumentVersion versionA=versions.get(0);
       DocumentVersion versionB=versions.get(1);
 
-      int wordCountA=versionA.getContentDelta().trim().split("\\s+").length();
+      int wordCountA=versionA.getContentDelta().trim().split("\\s+").length;
       int wordCountB=versionB.getContentDelta().trim().split("\\s+").length;
+
+       VersionRequestDto dtoA= new VersionRequestDto();
+       dtoA.setDocumentId(docId);
+
+       dtoA.setContentDelta(versionA.getContentDelta());
+       dto\.set
    }
 
 
