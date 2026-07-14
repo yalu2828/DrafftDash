@@ -120,7 +120,11 @@ public class VersionService {
     VersionResponseDto dto=new VersionResponseDto();
 
     dto.setId(version.getId());
-    dto.
+    dto.setDocumentId(version.getDocument().getId());
+    dto.setDocumentTitle(version.getDocument().getTitle());
+    dto.setVersionNumber(version.getVersionNumber());
+    dto.setContentDelta(version.getContentDelta());
+    dto.set
    }
 
 
