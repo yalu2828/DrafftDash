@@ -6,8 +6,10 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.example.demo.dto.VersionCompareDto;
 import com.example.demo.dto.VersionRequestDto;
 import com.example.demo.dto.VersionResponseDto;
 import com.example.demo.exception.ResourceNotFoundException;
@@ -35,6 +37,12 @@ public class VersionController {
     {
         VersionResponseDto responseDto=ser.getVersionById(id);
         return ResponseEntity.ok(responseDto);
+    }
+
+    @GetMapping("/compare")
+    public ResponseEntity<VersionCompareDto> compareVersions(@RequestParam Long docId,@RequestParam int v1,@RequestParam int v2) throws ResourceNotFoundException
+    {
+
     }
     
 }
