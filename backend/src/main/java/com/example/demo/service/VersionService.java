@@ -5,7 +5,10 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.example.demo.dto.VersionRequestDto;
 import com.example.demo.dto.VersionResponseDto;
+import com.example.demo.entity.Document;
+import com.example.demo.exception.ResourceNotFoundException;
 import com.example.demo.repository.DocumentRepository;
 import com.example.demo.repository.DocumentVersionRepository;
 import com.example.demo.repository.ReviewCycleRepository;
@@ -26,7 +29,10 @@ public class VersionService {
     @Autowired
     ReviewCycleRepository reviewCycleRepository;
 
-   VersionResponseDto saveDraftVersion(Ves)
+   public VersionResponseDto saveDraftVersion(VersionRequestDto dto,String username)
+   {
+       Document document=documentRepository.findById(dto.getDocumentId()).orElseThrow(()-> new ResourceNotFoundException(""))
+   }
 
     
     
