@@ -169,7 +169,16 @@ public class VersionService {
 
        response.setVersionA(dtoA);
        response.setVersionB(dtoB);
-       response.
+       response.setWordCountA(wordCountA);
+       response.setWordCountB(wordCountB);
+
+       response.setWordCountDelta(Math.abs(wordCountA-wordCountB));
+       if(wordCountA==0){
+        response.setChangePercentage(0);
+       }
+       else{
+        response.setChangePercentage(Math.abs(wordCountA-wordCountB));
+       }
 
        
    }
