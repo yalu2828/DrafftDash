@@ -58,7 +58,13 @@ public class VersionService {
        version=documentVersionRepository.save(version);
 
        document.setLastModifiedBy(user);
-       documentRepository.sa
+       documentRepository.save(document);
+
+       VersionResponseDto response=new VersionResponseDto();
+
+       response.setId(version.getId());
+       response.setDocumentId(document.getId());
+       response.setDocumentTitle(username);
    }
 
     
