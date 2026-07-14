@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.example.demo.dto.VersionResponseDto;
 import com.example.demo.repository.DocumentRepository;
 import com.example.demo.repository.DocumentVersionRepository;
 import com.example.demo.repository.ReviewCycleRepository;
@@ -25,7 +26,7 @@ public class VersionService {
     @Autowired
     ReviewCycleRepository reviewCycleRepository;
 
-    public List<VersionResponseDto> 
+    public List<VersionResponseDto> getVersions(Long docum) 
 
     
     
