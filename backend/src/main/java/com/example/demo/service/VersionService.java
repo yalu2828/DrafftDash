@@ -1,5 +1,6 @@
 package com.example.demo.service;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -82,7 +83,10 @@ public class VersionService {
 
        List<DocumentVersion> versions=documentVersionRepository.findByDocumentOrderByVersionNumberDesc(document);
 
-       List<Version>
+       List<VersionResponseDto> list=new ArrayList<>();
+
+       for(DocumentVersion version:versions)
+
    }
 
 
