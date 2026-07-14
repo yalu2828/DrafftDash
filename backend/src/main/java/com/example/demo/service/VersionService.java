@@ -80,7 +80,9 @@ public class VersionService {
    {
        Document document=documentRepository.findById(docId).orElseThrow(()-> new ResourceNotFoundException("Document Not Found"));
 
-       List<>
+       List<DocumentVersion> versions=documentVersionRepository.findByDocumentOrderByVersionNumberDesc(document);
+
+       List<Version>
    }
 
 
