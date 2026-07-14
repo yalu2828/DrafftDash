@@ -69,8 +69,14 @@ public class VersionService {
        response.setContentDelta(version.getContentDelta());
        response.setCommitMessage(version.getCommitMessage());
        response.setVersionStatus(version.getVersionStatus());
-       response.setAuthorUsername(username);
+       response.setAuthorUsername(user.getUsername());
+       response.setCreatedAt(version.getCreatedAt());
+
+       return response;
+
    }
+
+   public List<VersionResponseDto> getA
 
     
     
