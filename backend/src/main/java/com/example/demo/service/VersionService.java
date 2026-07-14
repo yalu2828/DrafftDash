@@ -64,7 +64,12 @@ public class VersionService {
 
        response.setId(version.getId());
        response.setDocumentId(document.getId());
-       response.setDocumentTitle(username);
+       response.setDocumentTitle(document.getTitle());
+       response.setVersionNumber(version.getVersionNumber());
+       response.setContentDelta(version.getContentDelta());
+       response.setCommitMessage(version.getCommitMessage());
+       response.setVersionStatus(version.getVersionStatus());
+       response.setAuthorUsername(username);
    }
 
     
