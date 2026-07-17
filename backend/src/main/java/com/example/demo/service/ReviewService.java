@@ -35,7 +35,12 @@ public class ReviewService {
 
          List<ReviewCycleResponseDto> dtos=new ArrayList<>();
 
-         for(ReviewCycle re)
+         for(ReviewCycle reviewCycle:reviewCycles)
+         {
+            ReviewCycleResponseDto dto=new ReviewCycleResponseDto();
+
+            
+         }
 
          
     }
