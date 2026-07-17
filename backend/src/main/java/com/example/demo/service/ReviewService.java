@@ -120,7 +120,10 @@ public class ReviewService {
 
         SystemUser reviewer=systemUserRepository.findByUsername(username).orElseThrow(()-> new ResourceNotFoundException("User not found"));
 
-        
+        if(!review.getAssignedReviewer().getId().equals(reviewer.getId()))
+        {
+            thro
+        }
     }
     
 }
