@@ -42,7 +42,10 @@ public class ReviewService {
             dto.setClosedAt(reviewCycle.getClosedAt());
             dto.setDecision(reviewCycle.getDecision());
             dto.setDocumentId(reviewCycle.getId());
-            dto.set
+            dto.setDocumentTitle(reviewCycle.getVersion().getDocument().getTitle());
+            dto.setFeedbackNotes(reviewCycle.getFeedbackNotes());
+            dto.setOpenedAt(reviewCycle.getOpenedAt());
+            dto.setReviewerUsername(username);
          }
 
          
