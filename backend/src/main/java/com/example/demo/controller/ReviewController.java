@@ -5,6 +5,7 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -28,7 +29,14 @@ public class ReviewController {
     }
 
     @GetMapping("/all-pending")
-    public ResponseEntity<List<ReviewCycleResponseDto>> get
+    public ResponseEntity<List<ReviewCycleResponseDto>> getAllPendingReviews()
+    {
+         List<ReviewCycleResponseDto>  dtos=ser.getAllPendingReviews();
+        return ResponseEntity.ok().body(dtos);
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<ReviewCycleResponseDto> getReviewById(@PathVariable )
     
 
     
