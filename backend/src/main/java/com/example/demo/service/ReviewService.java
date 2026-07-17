@@ -173,7 +173,24 @@ public class ReviewService {
             throw new RuntimeException("Only Pending can  be escalated");
         }
 
-        review=r
+        review=reviewCycleRepository.save(review);
+
+         ReviewCycleResponseDto  dto1=new ReviewCycleResponseDto();
+        
+         dto1.setId(review.getId());
+         dto1.setDocumentId(review.getVersion().getDocument().getId());
+         dto1.setDocumentTitle(review.getVersion().getDocument().getTitle());
+         dto1.setVersionId(review.getVersion().getId());
+         dto1.setVersionNumber(review.getVersion().getVersionNumber());
+         dto1.setReviewerUsername(review.getAssignedReviewer().getUsername());
+         dto1.setDecision(review.getDecision());
+         dto1.setFeedbackNotes(review.getFeedbackNotes());
+         dto1.setOpenedAt(review.getOpenedAt());
+         dto1.setClosedAt(review.getClosedAt());
+        
+         return dto1;
+
+
 
     }
     
