@@ -87,5 +87,10 @@ public class ReviewService {
          return dtos;
          
     }
+
+    ReviewCycleResponseDto getReviewById(Long reviewId) throws ResourceNotFoundException
+    {
+        
+    }
     
 }
