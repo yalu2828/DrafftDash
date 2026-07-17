@@ -39,17 +39,25 @@ public class ReviewService {
          {
             ReviewCycleResponseDto dto=new ReviewCycleResponseDto();
 
+             dto.setId(review.getId());
+             dto.setDocumentId(review.getVersion().getDocument().getId());
+             dto.setDocumentTitle(review.getVersion().getDocument().getTitle());
+             dto.setVersionId(review.getVersion().getId());
+             dto.setVersionNumber(review.getVersion().getVersionNumber());
+             dto.setReviewerUsername(review.getAssignedReviewer().getUsername());
+             dto.setDecision(review.getDecision());
+             dto.setFeedbackNotes(review.getFeedbackNotes());
+             dto.setOpenedAt(review.getOpenedAt());
+             dto.setClosedAt(review.getClosedAt());
             
-            dto.setReviewId(review.getId());
-            dto.setVersionId(review.getVersion().getId());
-            dto.setDocumentTitle(review.getVersion().getDocument().getTitle());
-            dto.setReviewerUsername(review.getAssignedReviewer().getUsername());
-            dto.setDecision(review.getDecision());
-            dto.setReviewerComments(review.getReviewerComments());
-            dto.setReviewedAt(review.getReviewedAt());
+             dtos.add(dto);
+
          }
 
+         return dtos;
          
     }
+
+    List<ReviewCycleResponseDto> 
     
 }
