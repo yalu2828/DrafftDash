@@ -14,7 +14,7 @@ public class ReviewController {
     @Autowired
     ReviewService ser;
 
-    @GetMapping()
+    @GetMapping("/pending")
 
     
     
