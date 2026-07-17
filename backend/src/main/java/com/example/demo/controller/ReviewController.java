@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.example.demo.dto.ReviewCycleResponseDto;
+import com.example.demo.dto.ReviewDecisionDto;
 import com.example.demo.exception.ResourceNotFoundException;
 import com.example.demo.service.ReviewService;
 
@@ -45,7 +46,14 @@ public class ReviewController {
     }
 
     @PostMapping("/{id}/decision")
-    public ResponseEntity<ReviewCycleResponseDto> finalizeReview(@PathVariable Long id,@RequestBody )
+    public ResponseEntity<ReviewCycleResponseDto> finalizeReview(@PathVariable Long id,@RequestBody ReviewDecisionDto dto)
+    {
+        ReviewCycleResponseDto dto2=ser.finalizeReview(id, dto, "admin");
+        return ResponseEntity.ok().body(dto2);
+    }
+
+    @PostMapping("/{id}/escalate")
+    public ResponseEntity<ReviewCycleResponseDto> 
     
 
     
