@@ -11,6 +11,7 @@ import com.example.demo.dto.ReviewDecisionDto;
 import com.example.demo.entity.ReviewCycle;
 import com.example.demo.entity.ReviewDecision;
 import com.example.demo.entity.SystemUser;
+import com.example.demo.entity.VersionStatus;
 import com.example.demo.exception.ResourceNotFoundException;
 import com.example.demo.repository.DocumentRepository;
 import com.example.demo.repository.DocumentVersionRepository;
@@ -122,8 +123,22 @@ public class ReviewService {
 
         if(!review.getAssignedReviewer().getId().equals(reviewer.getId()))
         {
-            thro
+            throw new RuntimeException("You are not assigned to any review");
         }
+
+         review.setDecision(dto.getDecision());
+         review.setFeedbackNotes(dto.getFeedbackNotes());
+         review.setClosedAt(java.time.LocalDateTime.now());
+     
+         if (dto.getDecision() == ReviewDecision.APPROVED) {
+             review.getVersion().setVersionStatus(VersionStatus.APPROVED);
+         } else if (dto.getDecision() == ReviewDecision.REJECTED) {
+             review.getVersion().setVersionStatus(VersionStatus.REJECTED);
+         }
+     
+         documentVersionRepository.save(review.getVersion());
+         review = reviewCycleRepository.save(review);
+
     }
     
 }
