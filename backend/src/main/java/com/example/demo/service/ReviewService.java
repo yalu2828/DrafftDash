@@ -39,7 +39,10 @@ public class ReviewService {
          {
             ReviewCycleResponseDto dto=new ReviewCycleResponseDto();
 
-            
+            dto.setClosedAt(reviewCycle.getClosedAt());
+            dto.setDecision(reviewCycle.getDecision());
+            dto.setDocumentId(reviewCycle.getId());
+            dto.set
          }
 
          
