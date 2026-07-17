@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.example.demo.dto.ReviewCycleResponseDto;
+import com.example.demo.entity.ReviewCycle;
 import com.example.demo.entity.SystemUser;
 import com.example.demo.exception.ResourceNotFoundException;
 import com.example.demo.repository.DocumentRepository;
@@ -24,9 +25,11 @@ public class ReviewService {
     @Autowired 
     DocumentRepository documentRepository;
 
-    List<ReviewCycleResponseDto> getPendingReview(String username) throws
+    List<ReviewCycleResponseDto> getPendingReview(String username) throws ResourceNotFoundException
     {
          SystemUser user=systemUserRepository.findByUsername(username).orElseThrow(()->new ResourceNotFoundException("Username not found."));
+
+         List<ReviewCycle> reviewCycles=
     }
     
 }
