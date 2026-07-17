@@ -1,8 +1,11 @@
 package com.example.demo.service;
 
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.example.demo.dto.ReviewCycleResponseDto;
 import com.example.demo.repository.DocumentRepository;
 import com.example.demo.repository.ReviewCycleRepository;
 import com.example.demo.repository.SystemUserRepository;
@@ -19,6 +22,6 @@ public class ReviewService {
     @Autowired 
     DocumentRepository documentRepository;
 
-    
+    List<ReviewCycleResponseDto> getPending
     
 }
