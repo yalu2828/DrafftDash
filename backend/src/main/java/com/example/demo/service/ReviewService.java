@@ -22,6 +22,9 @@ public class ReviewService {
     @Autowired 
     DocumentRepository documentRepository;
 
-    List<ReviewCycleResponseDto> getPending
+    List<ReviewCycleResponseDto> getPendingReview(String username)
+    {
+        
+    }
     
 }
