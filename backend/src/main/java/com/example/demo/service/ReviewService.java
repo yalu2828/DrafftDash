@@ -58,6 +58,34 @@ public class ReviewService {
          
     }
 
-    List<ReviewCycleResponseDto> 
+    List<ReviewCycleResponseDto> getAllPendingReviews()
+    {
+        
+         List<ReviewCycle> reviewCycles=reviewCycleRepository.findByDecisionOrderByOpenedAtDesc(ReviewDecision.PENDING);
+
+         List<ReviewCycleResponseDto> dtos=new ArrayList<>();
+
+         for(ReviewCycle review:reviewCycles)
+         {
+            ReviewCycleResponseDto dto=new ReviewCycleResponseDto();
+
+             dto.setId(review.getId());
+             dto.setDocumentId(review.getVersion().getDocument().getId());
+             dto.setDocumentTitle(review.getVersion().getDocument().getTitle());
+             dto.setVersionId(review.getVersion().getId());
+             dto.setVersionNumber(review.getVersion().getVersionNumber());
+             dto.setReviewerUsername(review.getAssignedReviewer().getUsername());
+             dto.setDecision(review.getDecision());
+             dto.setFeedbackNotes(review.getFeedbackNotes());
+             dto.setOpenedAt(review.getOpenedAt());
+             dto.setClosedAt(review.getClosedAt());
+            
+             dtos.add(dto);
+
+         }
+
+         return dtos;
+         
+    }
     
 }
