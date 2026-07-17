@@ -36,7 +36,11 @@ public class ReviewController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<ReviewCycleResponseDto> getReviewById(@PathVariable )
+    public ResponseEntity<ReviewCycleResponseDto> getReviewById(@PathVariable Long id) throws ResourceNotFoundException
+    {
+        ReviewCycleResponseDto dto=ser.getReviewById(id);
+        return ResponseEntity.ok().body(dto);
+    }
     
 
     
