@@ -53,7 +53,11 @@ public class ReviewController {
     }
 
     @PostMapping("/{id}/escalate")
-    public ResponseEntity<ReviewCycleResponseDto> 
+    public ResponseEntity<ReviewCycleResponseDto> escalateReview(@PathVariable Long id)
+    {
+        ReviewCycleResponseDto dto=ser.escalateReview(id, "Admin");
+        return ResponseEntity.ok().body(dto);
+    }
     
 
     
