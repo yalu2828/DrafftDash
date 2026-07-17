@@ -156,6 +156,20 @@ public class ReviewService {
 
     }
 
-    ReviewCycleResponseDto escalat
+    ReviewCycleResponseDto escalateReview(Long reviewId,String username) throws ResourceNotFoundException
+    {
+        
+        ReviewCycle review=reviewCycleRepository.findById(reviewId).orElseThrow(()->new ResourceNotFoundException("Review Not Found"));
+
+        SystemUser reviewer=systemUserRepository.findByUsername(username).orElseThrow(()-> new ResourceNotFoundException("User not found"));
+
+        if(!review.getAssignedReviewer().getId().equals(reviewer.getId()))
+        {
+            throw new RuntimeException("You are not assigned to any review");
+        }
+
+        if()
+
+    }
     
 }
