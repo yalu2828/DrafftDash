@@ -33,7 +33,7 @@ public class ReviewService {
     @Autowired 
     DocumentRepository documentRepository;
 
-    List<ReviewCycleResponseDto> getPendingReview(String username) throws ResourceNotFoundException
+    public List<ReviewCycleResponseDto> getPendingReview(String username) throws ResourceNotFoundException
     {
          SystemUser user=systemUserRepository.findByUsername(username).orElseThrow(()->new ResourceNotFoundException("Username not found."));
 
@@ -64,7 +64,7 @@ public class ReviewService {
          
     }
 
-    List<ReviewCycleResponseDto> getAllPendingReviews()
+    public List<ReviewCycleResponseDto> getAllPendingReviews()
     {
         
          List<ReviewCycle> reviewCycles=reviewCycleRepository.findByDecisionOrderByOpenedAtDesc(ReviewDecision.PENDING);
@@ -94,7 +94,7 @@ public class ReviewService {
          
     }
 
-    ReviewCycleResponseDto getReviewById(Long reviewId) throws ResourceNotFoundException
+    public ReviewCycleResponseDto getReviewById(Long reviewId) throws ResourceNotFoundException
     {
         ReviewCycle review=reviewCycleRepository.findById(reviewId).orElseThrow(()-> new ResourceNotFoundException("Review Not Found"));
 
@@ -114,7 +114,7 @@ public class ReviewService {
          return dto;
     }
 
-    ReviewCycleResponseDto finalizeReview(Long reviewId,ReviewDecisionDto dto,String username) throws ResourceNotFoundException
+    public ReviewCycleResponseDto finalizeReview(Long reviewId,ReviewDecisionDto dto,String username) throws ResourceNotFoundException
     {
 
         ReviewCycle review=reviewCycleRepository.findById(reviewId).orElseThrow(()->new ResourceNotFoundException("Review Not Found"));
@@ -156,7 +156,7 @@ public class ReviewService {
 
     }
 
-    ReviewCycleResponseDto escalateReview(Long reviewId,String username) throws ResourceNotFoundException
+    public ReviewCycleResponseDto escalateReview(Long reviewId,String username) throws ResourceNotFoundException
     {
         
         ReviewCycle review=reviewCycleRepository.findById(reviewId).orElseThrow(()->new ResourceNotFoundException("Review Not Found"));
