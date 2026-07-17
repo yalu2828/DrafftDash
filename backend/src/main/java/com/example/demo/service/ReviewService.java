@@ -116,6 +116,7 @@ public class ReviewService {
     ReviewCycleResponseDto finalizeReview(Long reviewId,ReviewDecisionDto dto,String username)
     {
 
+        ReviewCycle review=reviewCycleRepository.findById(reviewId).orElseThrow(()->new ResourceNotFoundException("R"))
     }
     
 }
