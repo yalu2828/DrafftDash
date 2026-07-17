@@ -90,7 +90,23 @@ public class ReviewService {
 
     ReviewCycleResponseDto getReviewById(Long reviewId) throws ResourceNotFoundException
     {
-        
+        ReviewCycle review=reviewCycleRepository.findById(reviewId).orElseThrow(()-> new ResourceNotFoundException("Review Not Found"));
+
+        ReviewCycleResponseDto  dto=new ReviewCycleResponseDto();
+           
+        ReviewCycleResponseDto dto=new ReviewCycleResponseDto();
+
+             dto.setId(review.getId());
+             dto.setDocumentId(review.getVersion().getDocument().getId());
+             dto.setDocumentTitle(review.getVersion().getDocument().getTitle());
+             dto.setVersionId(review.getVersion().getId());
+             dto.setVersionNumber(review.getVersion().getVersionNumber());
+             dto.setReviewerUsername(review.getAssignedReviewer().getUsername());
+             dto.setDecision(review.getDecision());
+             dto.setFeedbackNotes(review.getFeedbackNotes());
+             dto.setOpenedAt(review.getOpenedAt());
+             dto.setClosedAt(review.getClosedAt());
+
     }
     
 }
