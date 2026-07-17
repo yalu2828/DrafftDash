@@ -13,6 +13,7 @@ import com.example.demo.entity.ReviewDecision;
 import com.example.demo.entity.SystemUser;
 import com.example.demo.exception.ResourceNotFoundException;
 import com.example.demo.repository.DocumentRepository;
+import com.example.demo.repository.DocumentVersionRepository;
 import com.example.demo.repository.ReviewCycleRepository;
 import com.example.demo.repository.SystemUserRepository;
 
@@ -24,6 +25,9 @@ public class ReviewService {
 
     @Autowired
     SystemUserRepository systemUserRepository;
+
+    @Autowired
+    DocumentVersionRepository documentVersionRepository;
 
     @Autowired 
     DocumentRepository documentRepository;
@@ -111,7 +115,7 @@ public class ReviewService {
 
     ReviewCycleResponseDto finalizeReview(Long reviewId,ReviewDecisionDto dto,String username)
     {
-        
+
     }
     
 }
