@@ -168,7 +168,12 @@ public class ReviewService {
             throw new RuntimeException("You are not assigned to any review");
         }
 
-        if()
+        if(review.getDecision()!=ReviewDecision.PENDING)
+        {
+            throw new RuntimeException("Only Pending can  be escalated");
+        }
+
+        review=r
 
     }
     
