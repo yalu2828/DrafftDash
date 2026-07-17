@@ -113,10 +113,14 @@ public class ReviewService {
          return dto;
     }
 
-    ReviewCycleResponseDto finalizeReview(Long reviewId,ReviewDecisionDto dto,String username)
+    ReviewCycleResponseDto finalizeReview(Long reviewId,ReviewDecisionDto dto,String username) throws ResourceNotFoundException
     {
 
-        ReviewCycle review=reviewCycleRepository.findById(reviewId).orElseThrow(()->new ResourceNotFoundException("R"))
+        ReviewCycle review=reviewCycleRepository.findById(reviewId).orElseThrow(()->new ResourceNotFoundException("Review Not Found"));
+
+        SystemUser reviewer=systemUserRepository.findByUsername(username).orElseThrow(()-> new ResourceNotFoundException("User not found"));
+
+        
     }
     
 }
