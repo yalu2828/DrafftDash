@@ -23,7 +23,7 @@ public class ReviewController {
     @GetMapping("/pending")
     public ResponseEntity<List<ReviewCycleResponseDto>> getPendingReview(@RequestParam String username) throws ResourceNotFoundException
     {
-        
+        List<ReviewCycleResponseDto>  dtos=
     }
     
 
