@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.example.demo.dto.ReviewCycleResponseDto;
+import com.example.demo.dto.ReviewDecisionDto;
 import com.example.demo.entity.ReviewCycle;
 import com.example.demo.entity.ReviewDecision;
 import com.example.demo.entity.SystemUser;
@@ -93,20 +94,24 @@ public class ReviewService {
         ReviewCycle review=reviewCycleRepository.findById(reviewId).orElseThrow(()-> new ResourceNotFoundException("Review Not Found"));
 
         ReviewCycleResponseDto  dto=new ReviewCycleResponseDto();
-           
-        ReviewCycleResponseDto dto=new ReviewCycleResponseDto();
+        
+         dto.setId(review.getId());
+         dto.setDocumentId(review.getVersion().getDocument().getId());
+         dto.setDocumentTitle(review.getVersion().getDocument().getTitle());
+         dto.setVersionId(review.getVersion().getId());
+         dto.setVersionNumber(review.getVersion().getVersionNumber());
+         dto.setReviewerUsername(review.getAssignedReviewer().getUsername());
+         dto.setDecision(review.getDecision());
+         dto.setFeedbackNotes(review.getFeedbackNotes());
+         dto.setOpenedAt(review.getOpenedAt());
+         dto.setClosedAt(review.getClosedAt());
+        
+         return dto;
+    }
 
-             dto.setId(review.getId());
-             dto.setDocumentId(review.getVersion().getDocument().getId());
-             dto.setDocumentTitle(review.getVersion().getDocument().getTitle());
-             dto.setVersionId(review.getVersion().getId());
-             dto.setVersionNumber(review.getVersion().getVersionNumber());
-             dto.setReviewerUsername(review.getAssignedReviewer().getUsername());
-             dto.setDecision(review.getDecision());
-             dto.setFeedbackNotes(review.getFeedbackNotes());
-             dto.setOpenedAt(review.getOpenedAt());
-             dto.setClosedAt(review.getClosedAt());
-
+    ReviewCycleResponseDto finalizeReview(Long reviewId,ReviewDecisionDto dto,String username)
+    {
+        
     }
     
 }
