@@ -27,7 +27,10 @@ public class AuthService {
             throw new BusinessValidationException("Username already exists");
         }  
         
-        if
+        if(userRepository.existsByEmail(dto.getEmail()))
+        {
+            throw new BusinessValidationException("")
+        }
     }
 
 
