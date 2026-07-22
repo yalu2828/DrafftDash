@@ -6,6 +6,7 @@ import org.springframework.stereotype.Service;
 
 import com.example.demo.dto.AuthResponseDto;
 import com.example.demo.dto.RegisterDto;
+import com.example.demo.exception.BusinessValidationException;
 import com.example.demo.repository.SystemUserRepository;
 
 import lombok.RequiredArgsConstructor;
@@ -19,11 +20,17 @@ public class AuthService {
     private final JwtService jwtService;
     private final AuthenticationManager authenticationManager;
 
-    public AuthResponseDto register(RegisterDto dto)
+    public AuthResponseDto register(RegisterDto dto) throws BusinessValidationException
     {
         if(userRepository.existsByUsername(dto.getUsername()));
+        {
+            throw new BusinessValidationException("Username already exists");
+        }  
         
+        if
     }
+
+
 
     
     
