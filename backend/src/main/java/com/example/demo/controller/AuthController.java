@@ -1,8 +1,11 @@
 package com.example.demo.controller;
 
+import java.util.List;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -11,6 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.example.demo.dto.AuthRequestDto;
 import com.example.demo.dto.AuthResponseDto;
 import com.example.demo.dto.RegisterDto;
+import com.example.demo.entity.SystemUser;
 import com.example.demo.service.AuthService;
 
 import jakarta.validation.Valid;
@@ -33,8 +37,11 @@ public class AuthController {
     @PostMapping("/login")
     public ResponseEntity<AuthResponseDto> login(@Valid @RequestBody AuthRequestDto dto)
     {
-        return ResponseEntity.
+        return ResponseEntity.ok(authService.authenticate(dto));
     }
+
+    @GetMapping("/users")
+    public ResponseEntity<List<SystemUser>> getAllUsers()
 
 
     
