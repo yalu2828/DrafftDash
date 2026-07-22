@@ -11,21 +11,17 @@ import com.example.demo.dto.AuthResponseDto;
 import com.example.demo.dto.RegisterDto;
 import com.example.demo.service.AuthService;
 
+import lombok.RequiredArgsConstructor;
+
 @RestController
 @RequestMapping("/api/auth")
+@RequiredArgsConstructor
 public class AuthController {
 
-    @Autowired
-    AuthService ser;
+    private final AuthService authService;
 
-    // @PostMapping("/register")
-    // public ResponseEntity<AuthResponseDto> createRegisterDto(@RequestBody RegisterDto res)
-    // {
-        
-    // }
+    @PostMapping
+    public ResponseEntity<Auth>
 
-    
-
-    
     
 }
