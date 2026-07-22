@@ -11,6 +11,7 @@ import com.example.demo.dto.AuthResponseDto;
 import com.example.demo.dto.RegisterDto;
 import com.example.demo.service.AuthService;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
 @RestController
@@ -21,7 +22,10 @@ public class AuthController {
     private final AuthService authService;
 
     @PostMapping
-    public ResponseEntity<Auth>
+    public ResponseEntity<AuthResponseDto> register(@Valid @RequestBody RegisterDto dto)
+    {
+        Auth
+    }
 
     
 }
