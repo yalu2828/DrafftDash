@@ -6,6 +6,7 @@ import org.springframework.stereotype.Service;
 
 import com.example.demo.dto.AuthResponseDto;
 import com.example.demo.dto.RegisterDto;
+import com.example.demo.entity.SystemUser;
 import com.example.demo.exception.BusinessValidationException;
 import com.example.demo.repository.SystemUserRepository;
 
@@ -27,10 +28,12 @@ public class AuthService {
             throw new BusinessValidationException("Username already exists");
         }  
         
-        if(userRepository.existsByEmail(dto.getEmail()))
-        {
-            throw new BusinessValidationException("")
-        }
+        // if(userRepository.existsByEmail(dto.getEmail()))
+        // {
+        //     throw new BusinessValidationException("Email already exists");
+        // }
+
+        SystemUser user=new
     }
 
 
