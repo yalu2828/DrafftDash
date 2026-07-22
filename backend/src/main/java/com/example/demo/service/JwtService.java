@@ -1,8 +1,10 @@
 package com.example.demo.service;
 
+import java.util.HashMap;
 import java.util.function.Function;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 
 import io.jsonwebtoken.Claims;
@@ -24,7 +26,13 @@ public class JwtService {
 
     public <T> T extractClaim(String token,Function<Claims,T> claimsResolver)
     {
-        final Claims claims=extract
+        final Claims claims=extractAllClaims(token);
+        return claimsResolver.apply(claims);
+    }
+
+    public String generateToken(UserDetails userDetails)
+    {
+        return generateToken(new HashMap<>())
     }
 
     
