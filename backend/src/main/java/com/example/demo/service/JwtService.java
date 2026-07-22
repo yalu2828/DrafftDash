@@ -1,5 +1,7 @@
 package com.example.demo.service;
 
+import java.util.function.Function;
+
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -18,6 +20,11 @@ public class JwtService {
     public String extractUsername(String token)
     {
         return extractClaim(token,Claims::getSubject);
+    }
+
+    public <T> T extractClaim(String token,Function<Claims,T> claimsResolver)
+    {
+        final Claims claims=extract
     }
 
     
