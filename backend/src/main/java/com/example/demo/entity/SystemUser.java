@@ -48,8 +48,17 @@ public class SystemUser implements UserDetails{
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities()
     {
-        return List.of(new SimpleGrantedAuthority(email))
+        return List.of(new SimpleGrantedAuthority("ROLE_"+role.name()));
     }
+
+    @Override
+    public String getPassword()
+    {
+        return passwordHash;
+    }
+
+    @Override
+    public String get
    
     
 }
