@@ -24,7 +24,6 @@ public class AuthService {
     private final JwtService jwtService;
     private final AuthenticationManager authenticationManager;
 
-   
     public AuthResponseDto register(RegisterDto dto) {
 
         if (userRepository.existsByUsername(dto.getUsername())) {
@@ -35,13 +34,13 @@ public class AuthService {
             throw new BusinessValidationException("Email already exists");
         }
 
-        SystemUser user = new SystemUser();
-
-        user.setUsername(dto.getUsername());
-        user.setEmail(dto.getEmail());
-        user.setPasswordHash(passwordEncoder.encode(dto.getPassword()));
-        user.setRole(dto.getRole());
-        user.setActive(true);
+        SystemUser user = SystemUser.builder()
+                .username(dto.getUsername())
+                .email(dto.getEmail())
+                .passwordHash(passwordEncoder.encode(dto.getPassword()))
+                .role(dto.getRole())
+                .isActive(true)
+                .build();
 
         userRepository.save(user);
 
@@ -55,9 +54,6 @@ public class AuthService {
                 .build();
     }
 
-    /**
-     * Login
-     */
     public AuthResponseDto authenticate(AuthRequestDto dto) {
 
         authenticationManager.authenticate(
@@ -81,13 +77,11 @@ public class AuthService {
                 .build();
     }
 
-    
     public List<SystemUser> listAllUsers() {
         return userRepository.findAll();
     }
 
-   
-    public UserDetails loadUserByUsername(String username) {
+    public UserDetails loadUserByUsername(String username) throws BusinessValidationException {
 
         return userRepository.findByUsername(username)
                 .orElseThrow(() ->
