@@ -31,9 +31,10 @@ public class DocumentController {
     DocumentService ser;
 
     @GetMapping()
-    public ResponseEntity<List<DocumentResponseDto>> getAll(@RequestParam Long id) throws ResourceNotFoundException
+    public ResponseEntity<List<DocumentResponseDto>> getAll(
+            @RequestParam(required = false) Long id) throws ResourceNotFoundException
     {
-        List<DocumentResponseDto> dtos=ser.getDocuments(id);
+        List<DocumentResponseDto> dtos = ser.getDocuments(id);
         return ResponseEntity.status(200).body(dtos);
     }
 
