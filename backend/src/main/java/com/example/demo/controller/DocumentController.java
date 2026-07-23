@@ -46,23 +46,17 @@ public class DocumentController {
     
     @PostMapping()
     @PreAuthorize("hasRole('CONTENT_CREATOR')")
-    public ResponseEntity<DocumentResponseDto> create(@RequestBody @Valid DocumentRequestDto dto) throws ResourceNotFoundException
+    public ResponseEntity<DocumentResponseDto> create(@RequestBody @Valid DocumentRequestDto dto,Authentication authentication) throws ResourceNotFoundException
     {
-        DocumentResponseDto dto1;
-        try {
-            dto1 = ser.createDocument(dto, Authentication.getName());
-        } catch (ResourceNotFoundException e) {
-            // TODO Auto-generated catch block
-            e.printStackTrace();
-        }
+        DocumentResponseDto dto1=ser.createDocument(dto,authentication.getName());
 
         return ResponseEntity.status(201).body(dto1);     
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<DocumentResponseDto> update(@PathVariable Long id,@RequestBody @Valid DocumentRequestDto dto) throws ResourceNotFoundException
+    public ResponseEntity<DocumentResponseDto> update(@PathVariable Long id,@RequestBody @Valid DocumentRequestDto dto,A) throws ResourceNotFoundException
     {
-        DocumentResponseDto dto1=ser.updateDocument(id, dto, "admin");
+        DocumentResponseDto dto1=ser.updateDocument(id, dto, );
         return ResponseEntity.status(200).body(dto1);
     }
 
