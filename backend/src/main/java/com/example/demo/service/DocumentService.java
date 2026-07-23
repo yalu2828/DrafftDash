@@ -34,39 +34,54 @@ public class DocumentService {
     @Autowired
     WorkspaceRepository workspaceRepository;
     
+    // @Transactional
     @Transactional
-    public List<DocumentResponseDto> getDocuments(Long workspaceId) throws ResourceNotFoundException
-    {
-        Workspace workspace=workspaceRepository.findById(workspaceId).orElseThrow(()->new ResourceNotFoundException("Workspace not found"));
-
-        List<Document> documents=documentRepository.findByWorkspace(workspace);
-
-        List<DocumentResponseDto> documentResponseDtos=new ArrayList<>();
-
-        for(Document document:documents)
-        {
-            DocumentResponseDto dto=new DocumentResponseDto();
-
+    public List<DocumentResponseDto> getDocuments(Long workspaceId) throws ResourceNotFoundException {
+    
+        List<Document> documents;
+    
+        Workspace workspace = null;
+    
+        if (workspaceId != null) {
+            workspace = workspaceRepository.findById(workspaceId)
+                    .orElseThrow(() -> new ResourceNotFoundException("Workspace not found"));
+    
+            documents = documentRepository.findByWorkspace(workspace);
+        } else {
+            documents = documentRepository.findAll();
+        }
+    
+        List<DocumentResponseDto> documentResponseDtos = new ArrayList<>();
+    
+        for (Document document : documents) {
+    
+            DocumentResponseDto dto = new DocumentResponseDto();
+    
             dto.setId(document.getId());
-            dto.setWorkspaceName(workspace.getName());
-            dto.setWorkspaceId(workspace.getId());
             dto.setTitle(document.getTitle());
             dto.setCurrentStatus(document.getCurrentStatus());
             dto.setCreatedAt(document.getCreatedAt());
             dto.setUpdatedTime(document.getUpdatedAt());
-            dto.setCreatedByUsername(document.getCreatedBy().getUsername());
-
-            if(document.getLastModifiedBy()!=null)
-            {
+    
+            if (document.getWorkspace() != null) {
+                dto.setWorkspaceName(document.getWorkspace().getName());
+                dto.setWorkspaceId(document.getWorkspace().getId());
+            }
+    
+            if (document.getCreatedBy() != null) {
+                dto.setCreatedByUsername(document.getCreatedBy().getUsername());
+            }
+    
+            if (document.getLastModifiedBy() != null) {
                 dto.setCreatedByUsername(document.getLastModifiedBy().getUsername());
             }
-
+    
             documentResponseDtos.add(dto);
         }
-
+    
         return documentResponseDtos;
     }
-
+    
     public DocumentResponseDto getById(Long docId) throws ResourceNotFoundException
     {
         Document document=documentRepository.findById(docId).orElseThrow(()-> new ResourceNotFoundException(("Document Not found")));
