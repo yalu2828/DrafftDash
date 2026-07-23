@@ -16,6 +16,7 @@ import com.example.demo.dto.AuthRequestDto;
 import com.example.demo.dto.AuthResponseDto;
 import com.example.demo.dto.RegisterDto;
 import com.example.demo.entity.SystemUser;
+import com.example.demo.exception.BusinessValidationException;
 import com.example.demo.service.AuthService;
 
 import jakarta.validation.Valid;
@@ -29,14 +30,14 @@ public class AuthController {
     private final AuthService authService;
 
     @PostMapping("/register")
-    public ResponseEntity<AuthResponseDto> register(@Valid @RequestBody RegisterDto dto)
+    public ResponseEntity<AuthResponseDto> register(@Valid @RequestBody RegisterDto dto) throws BusinessValidationException
     {
         AuthResponseDto response=authService.register(dto);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     @PostMapping("/login")
-    public ResponseEntity<AuthResponseDto> login(@Valid @RequestBody AuthRequestDto dto)
+    public ResponseEntity<AuthResponseDto> login(@Valid @RequestBody AuthRequestDto dto) throws BusinessValidationException
     {
         return ResponseEntity.ok(authService.authenticate(dto));
     }

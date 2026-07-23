@@ -24,7 +24,7 @@ public class AuthService {
     private final JwtService jwtService;
     private final AuthenticationManager authenticationManager;
 
-    public AuthResponseDto register(RegisterDto dto) {
+    public AuthResponseDto register(RegisterDto dto) throws BusinessValidationException {
 
         if (userRepository.existsByUsername(dto.getUsername())) {
             throw new BusinessValidationException("Username already exists");
@@ -54,7 +54,7 @@ public class AuthService {
                 .build();
     }
 
-    public AuthResponseDto authenticate(AuthRequestDto dto) {
+    public AuthResponseDto authenticate(AuthRequestDto dto) throws BusinessValidationException {
 
         authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(
