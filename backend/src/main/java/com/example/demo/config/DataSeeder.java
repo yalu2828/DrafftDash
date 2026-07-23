@@ -1,13 +1,15 @@
 package com.example.demo.config;
 
-import com.example.demo.entity.SystemUser;
-import com.example.demo.entity.UserRole;
-import com.example.demo.repository.SystemUserRepository;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
+
+import com.example.demo.entity.SystemUser;
+import com.example.demo.entity.UserRole;
+import com.example.demo.repository.SystemUserRepository;
+
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 @Component
 @RequiredArgsConstructor
@@ -18,10 +20,10 @@ public class DataSeeder implements CommandLineRunner {
     private final PasswordEncoder passwordEncoder;
 
     @Override
-    public void run(String... args) {
+    public void run(String... args) throws Exception {
 
         if (userRepository.count() > 0) {
-            log.info("Users already exist. Skipping data seeding.");
+            log.info("Database already seeded.");
             return;
         }
 
@@ -53,7 +55,7 @@ public class DataSeeder implements CommandLineRunner {
                 UserRole.GUEST_OBSERVER
         );
 
-        log.info("Default users seeded successfully.");
+        log.info("Default users created successfully.");
     }
 
     private void createUser(
@@ -72,6 +74,6 @@ public class DataSeeder implements CommandLineRunner {
 
         userRepository.save(user);
 
-        log.info("{} created successfully.", username);
+        log.info("{} account created.", username);
     }
 }
