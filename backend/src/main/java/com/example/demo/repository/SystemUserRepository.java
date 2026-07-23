@@ -8,7 +8,6 @@ import org.springframework.stereotype.Repository;
 
 import com.example.demo.entity.SystemUser;
 import com.example.demo.entity.UserRole;
-import com.example.demo.entity.Workspace;
 
 @Repository
 public interface SystemUserRepository extends JpaRepository<SystemUser,Long>{
