@@ -7,6 +7,8 @@ import com.example.demo.entity.SystemUser;
 import com.example.demo.exception.BusinessValidationException;
 import com.example.demo.repository.SystemUserRepository;
 import lombok.RequiredArgsConstructor;
+
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -16,11 +18,13 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 
 @Service
-@RequiredArgsConstructor
 public class AuthService {
 
-    private final SystemUserRepository userRepository;
-    private final PasswordEncoder passwordEncoder;
+    @Autowired    
+    private SystemUserRepository userRepository;
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+    @Autowired
     private final JwtService jwtService;
     private final AuthenticationManager authenticationManager;
 
