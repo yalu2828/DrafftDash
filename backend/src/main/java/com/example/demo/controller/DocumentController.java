@@ -2,6 +2,7 @@ package com.example.demo.controller;
 
 import java.util.List;
 
+import org.springframework.security.core.Authentication;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -47,7 +48,13 @@ public class DocumentController {
     @PreAuthorize("hasRole('CONTENT_CREATOR')")
     public ResponseEntity<DocumentResponseDto> create(@RequestBody @Valid DocumentRequestDto dto) throws ResourceNotFoundException
     {
-        DocumentResponseDto dto1=ser.createDocument(dto, authentication.getUsername());
+        DocumentResponseDto dto1;
+        try {
+            dto1 = ser.createDocument(dto, Authentication.getName());
+        } catch (ResourceNotFoundException e) {
+            // TODO Auto-generated catch block
+            e.printStackTrace();
+        }
 
         return ResponseEntity.status(201).body(dto1);     
     }
