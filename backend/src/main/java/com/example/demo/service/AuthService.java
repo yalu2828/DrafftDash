@@ -25,8 +25,9 @@ public class AuthService {
     @Autowired
     private PasswordEncoder passwordEncoder;
     @Autowired
-    private final JwtService jwtService;
-    private final AuthenticationManager authenticationManager;
+    private JwtService jwtService;
+    @Autowired
+    private AuthenticationManager authenticationManager;
 
     public AuthResponseDto register(RegisterDto dto) throws BusinessValidationException {
 
