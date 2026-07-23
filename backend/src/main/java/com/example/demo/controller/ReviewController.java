@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -46,7 +47,7 @@ public class ReviewController {
     }
 
     @PostMapping("/{id}/decision")
-    public ResponseEntity<ReviewCycleResponseDto> finalizeReview(@PathVariable Long id,@RequestBody ReviewDecisionDto dto)
+    public ResponseEntity<ReviewCycleResponseDto> finalizeReview(@PathVariable Long id,@RequestBody ReviewDecisionDto dto,Authentication authentication)
     {
         ReviewCycleResponseDto dto2=ser.finalizeReview(id, dto, "admin");
         return ResponseEntity.ok().body(dto2);

@@ -61,28 +61,28 @@ public class DocumentController {
     }
 
     @PostMapping("/{id}/submit")
-    public ResponseEntity<DocumentResponseDto> submitForReview(@PathVariable Long id) throws ResourceNotFoundException
+    public ResponseEntity<DocumentResponseDto> submitForReview(@PathVariable Long id,Authentication authentication) throws ResourceNotFoundException
     {
-        DocumentResponseDto dto=ser.submitForReview(id, "admin");
+        DocumentResponseDto dto=ser.submitForReview(id, authentication.getName());
         return ResponseEntity.status(200).body(dto);
     }
     
     @PostMapping("/{id}/retract")
-    public ResponseEntity<DocumentResponseDto> retractSubmission(@PathVariable Long id) throws ResourceNotFoundException
+    public ResponseEntity<DocumentResponseDto> retractSubmission(@PathVariable Long id,Authentication authentication) throws ResourceNotFoundException
     {
-        DocumentResponseDto dto=ser.retractSubmission(id, "admin");
+        DocumentResponseDto dto=ser.retractSubmission(id, authentication.getName());
         return ResponseEntity.status(200).body(dto);
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<String> delete(@PathVariable Long id) throws ResourceNotFoundException
+    public ResponseEntity<String> delete(@PathVariable Long id,Authentication authentication) throws ResourceNotFoundException
     {
         ser.deleteDocument(id,"admin");
         return ResponseEntity.status(200).body("Document deleted successfully");
     }
 
     @PostMapping("/{id}/archive")
-    public ResponseEntity<Void> archiveDocument(@PathVariable Long id) throws ResourceNotFoundException
+    public ResponseEntity<Void> archiveDocument(@PathVariable Long id,Authentication authentication) throws ResourceNotFoundException
     {
         ser.archiveDocument(id, "admin");
         return ResponseEntity.noContent().build();
