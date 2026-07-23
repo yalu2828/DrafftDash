@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -28,9 +29,9 @@ public class VersionController {
     VersionService ser;
 
     @PostMapping()
-    public ResponseEntity<VersionResponseDto> saveDraftVersion(@RequestBody @Valid VersionRequestDto dto) throws ResourceNotFoundException
+    public ResponseEntity<VersionResponseDto> saveDraftVersion(@RequestBody @Valid VersionRequestDto dto,Authentication authentication) throws ResourceNotFoundException
     {
-        VersionResponseDto responseDto=ser.saveDraftVersion(dto, "admin");
+        VersionResponseDto responseDto=ser.saveDraftVersion(dto, authentication.getName());
         return ResponseEntity.status(201).body(responseDto);
     }
 

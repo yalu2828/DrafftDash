@@ -77,14 +77,14 @@ public class DocumentController {
     @DeleteMapping("/{id}")
     public ResponseEntity<String> delete(@PathVariable Long id,Authentication authentication) throws ResourceNotFoundException
     {
-        ser.deleteDocument(id,"admin");
+        ser.deleteDocument(id,authentication.getName());
         return ResponseEntity.status(200).body("Document deleted successfully");
     }
 
     @PostMapping("/{id}/archive")
     public ResponseEntity<Void> archiveDocument(@PathVariable Long id,Authentication authentication) throws ResourceNotFoundException
     {
-        ser.archiveDocument(id, "admin");
+        ser.archiveDocument(id, authentication.getName());
         return ResponseEntity.noContent().build();
     }
 }
