@@ -47,7 +47,7 @@ public class DocumentController {
     @PreAuthorize("hasRole('CONTENT_CREATOR')")
     public ResponseEntity<DocumentResponseDto> create(@RequestBody @Valid DocumentRequestDto dto) throws ResourceNotFoundException
     {
-        DocumentResponseDto dto1=ser.createDocument(dto, "admin");
+        DocumentResponseDto dto1=ser.createDocument(dto, authentication.getUsername());
 
         return ResponseEntity.status(201).body(dto1);     
     }
