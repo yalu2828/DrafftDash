@@ -54,9 +54,9 @@ public class DocumentController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<DocumentResponseDto> update(@PathVariable Long id,@RequestBody @Valid DocumentRequestDto dto,A) throws ResourceNotFoundException
+    public ResponseEntity<DocumentResponseDto> update(@PathVariable Long id,@RequestBody @Valid DocumentRequestDto dto,Authentication authentication) throws ResourceNotFoundException
     {
-        DocumentResponseDto dto1=ser.updateDocument(id, dto, );
+        DocumentResponseDto dto1=ser.updateDocument(id, dto,authentication.getName() );
         return ResponseEntity.status(200).body(dto1);
     }
 
