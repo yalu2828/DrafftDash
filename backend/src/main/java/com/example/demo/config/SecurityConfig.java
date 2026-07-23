@@ -44,7 +44,6 @@ public class SecurityConfig {
                                 "/api/auth/login",
                                 "/api/auth/register",
 
-                                // Swagger
                                 "/swagger-ui/**",
                                 "/swagger-ui.html",
                                 "/v3/api-docs/**"
