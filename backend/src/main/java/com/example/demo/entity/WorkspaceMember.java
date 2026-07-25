@@ -36,6 +36,7 @@ public class WorkspaceMember {
     private Long id;
     @ManyToOne(fetch=FetchType.LAZY)
     @JoinColumn(name = "workspace_id",nullable = false)
+    @JsonI
     private Workspace workspace;
     @ManyToOne(fetch=FetchType.LAZY)
     @JoinColumn(name = "user_id",nullable = false)
