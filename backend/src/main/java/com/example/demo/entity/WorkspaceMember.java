@@ -4,6 +4,7 @@ import java.time.LocalDateTime;
 
 import org.hibernate.annotations.CreationTimestamp;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
 import jakarta.persistence.Column;
@@ -36,10 +37,11 @@ public class WorkspaceMember {
     private Long id;
     @ManyToOne(fetch=FetchType.LAZY)
     @JoinColumn(name = "workspace_id",nullable = false)
-    @JsonI
+    @JsonIgnore
     private Workspace workspace;
     @ManyToOne(fetch=FetchType.LAZY)
     @JoinColumn(name = "user_id",nullable = false)
+    @JsonIgnore
     private SystemUser user;
     @Enumerated(EnumType.STRING)
     @Column(name = "member_role",nullable = false,length = 50)
