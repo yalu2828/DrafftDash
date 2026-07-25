@@ -42,7 +42,7 @@ public class DocumentService {
     WorkspaceRepository workspaceRepository;
 
     @Autowired
-    WorkspaceMemberRepository wworkspaceMemberRepository;
+    WorkspaceMemberRepository workspaceMemberRepository;
 
     @Autowired 
     ReviewCycleRepository reviewCycleRepository;
@@ -201,25 +201,24 @@ DocumentVersion latestVersion = documentVersionRepository
                 new ResourceNotFoundException("No version found for this document"));
 
 // Find the reviewer in the workspace
-List<WorkspaceMember> reviewers = workspaceMemberRepository
-        .findByWorkspaceAndMemberRole(document.getWorkspace(), MemberRole.REVIEWER);
-
-if (reviewers.isEmpty()) {
-    throw new ResourceNotFoundException("No reviewer assigned to this workspace");
-}
-
-// Take the first reviewer
-SystemUser reviewer = reviewers.get(0).getUser();
-
-// Create ReviewCycle
-ReviewCycle review = new ReviewCycle();
-
-review.setVersion(latestVersion);
-review.setAssignedReviewer(reviewer);
-review.setDecision(ReviewDecision.PENDING);
-
-reviewCycleRepository.save(review);
-
+        List<WorkspaceMember> reviewers = workspaceMemberRepository.findByWorkspaceAndMemberRole(document.getWorkspace(), MemberRole.REVIEWER);
+        
+        if (reviewers.isEmpty()) {
+            throw new ResourceNotFoundException("No reviewer assigned to this workspace");
+        }
+        
+        // Take the first reviewer
+        SystemUser reviewer = reviewers.get(0).getUser();
+        
+        // Create ReviewCycle
+        ReviewCycle review = new ReviewCycle();
+        
+        review.setVersion(latestVersion);
+        review.setAssignedReviewer(reviewer);
+        review.setDecision(ReviewDecision.PENDING);
+        
+        reviewCycleRepository.save(review);
+        
         
         DocumentResponseDto dto=new DocumentResponseDto();
 
