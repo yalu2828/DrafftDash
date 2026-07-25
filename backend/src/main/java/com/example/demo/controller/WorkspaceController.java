@@ -81,7 +81,7 @@ public class WorkspaceController {
     }
 
     @PostMapping("/{id}/members")
-    @PreAuthorize("hasRole('DIRECTOR')")
+    @PreAuthorize("hasRole('PROJECT_DIRECTOR')")
     public ResponseEntity<WorkspaceMember> inviteMember(@PathVariable Long id,@RequestBody MemberInviteDto member) throws ResourceNotFoundException
     {
         WorkspaceMember workspace=ser.inviteMember(id, member);
