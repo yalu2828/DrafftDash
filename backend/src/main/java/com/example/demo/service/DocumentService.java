@@ -11,12 +11,19 @@ import com.example.demo.dto.DocumentRequestDto;
 import com.example.demo.dto.DocumentResponseDto;
 import com.example.demo.entity.Document;
 import com.example.demo.entity.DocumentStatus;
+import com.example.demo.entity.DocumentVersion;
+import com.example.demo.entity.MemberRole;
+import com.example.demo.entity.ReviewCycle;
+import com.example.demo.entity.ReviewDecision;
 import com.example.demo.entity.SystemUser;
 import com.example.demo.entity.Workspace;
+import com.example.demo.entity.WorkspaceMember;
 import com.example.demo.exception.ResourceNotFoundException;
 import com.example.demo.repository.DocumentRepository;
 import com.example.demo.repository.DocumentVersionRepository;
+import com.example.demo.repository.ReviewCycleRepository;
 import com.example.demo.repository.SystemUserRepository;
+import com.example.demo.repository.WorkspaceMemberRepository;
 import com.example.demo.repository.WorkspaceRepository;
 
 @Service
@@ -33,6 +40,12 @@ public class DocumentService {
 
     @Autowired
     WorkspaceRepository workspaceRepository;
+
+    @Autowired
+    WorkspaceMemberRepository wworkspaceMemberRepository;
+
+    @Autowired 
+    ReviewCycleRepository reviewCycleRepository;
     
     // @Transactional
     @Transactional
@@ -180,6 +193,32 @@ public class DocumentService {
         document.setCurrentStatus(DocumentStatus.IN_REVIEW);
 
         document=documentRepository.save(document);
+
+        // Find the latest version of this document
+DocumentVersion latestVersion = documentVersionRepository
+        .findTopByDocumentOrderByVersionNumberDesc(document)
+        .orElseThrow(() ->
+                new ResourceNotFoundException("No version found for this document"));
+
+// Find the reviewer in the workspace
+List<WorkspaceMember> reviewers = workspaceMemberRepository
+        .findByWorkspaceAndMemberRole(document.getWorkspace(), MemberRole.REVIEWER);
+
+if (reviewers.isEmpty()) {
+    throw new ResourceNotFoundException("No reviewer assigned to this workspace");
+}
+
+// Take the first reviewer
+SystemUser reviewer = reviewers.get(0).getUser();
+
+// Create ReviewCycle
+ReviewCycle review = new ReviewCycle();
+
+review.setVersion(latestVersion);
+review.setAssignedReviewer(reviewer);
+review.setDecision(ReviewDecision.PENDING);
+
+reviewCycleRepository.save(review);
 
         
         DocumentResponseDto dto=new DocumentResponseDto();
