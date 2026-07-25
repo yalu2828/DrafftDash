@@ -23,20 +23,42 @@ public class AuditLogService {
     @Autowired
     SystemUserRepository systemUserRepository;
 
-    public void recordAction(Long actorId,AuditActionType actionType,String targetEntity,Long targetId,String description) throws ResourceNotFoundException
-    {
-       SystemUser actor=systemUserRepository.findById(actorId)
-            .orElseThrow(() -> new RuntimeException("Actor not found"));
+    // public void recordAction(Long actorId,AuditActionType actionType,String targetEntity,Long targetId,String description) throws ResourceNotFoundException
+    // {
+    //    SystemUser actor=systemUserRepository.findById(actorId)
+    //         .orElseThrow(() -> new RuntimeException("Actor not found"));
 
 
-        AuditLog a=new AuditLog();
-        a.setActionType(actionType);
-        a.setId(actorId);
-        a.setTargetEntity(targetEntity);
-        a.setTargetId(targetId);
-        a.setDescription(description);
+    //     AuditLog a=new AuditLog();
+    //     a.setActionType(actionType);
+    //     a.setId(actorId);
+    //     a.setTargetEntity(targetEntity);
+    //     a.setTargetId(targetId);
+    //     a.setDescription(description);
 
-        auditLogRepository.save(a);
+    //     auditLogRepository.save(a);
+    // }
+
+
+    public void recordAction(Long actorId,
+                             AuditActionType actionType,
+                             String targetEntity,
+                             Long targetId,
+                             String description)
+            throws ResourceNotFoundException {
+    
+        SystemUser actor = systemUserRepository.findById(actorId)
+                .orElseThrow(() -> new ResourceNotFoundException("Actor not found"));
+    
+        AuditLog auditLog = new AuditLog();
+    
+        auditLog.setActor(actor);          // ✅ Correct
+        auditLog.setActionType(actionType);
+        auditLog.setTargetEntity(targetEntity);
+        auditLog.setTargetId(targetId);
+        auditLog.setDescription(description);
+    
+        auditLogRepository.save(auditLog);
     }
 
     public List<AuditLogResponseDto> getAuditTrailForDocument(Long docId)
