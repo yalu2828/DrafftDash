@@ -23,7 +23,7 @@ import com.example.demo.service.VersionService;
 import jakarta.validation.Valid;
 
 @RestController
-@RequestMapping
+@RequestMapping("/api/versions")
 public class VersionController {
 
     @Autowired
