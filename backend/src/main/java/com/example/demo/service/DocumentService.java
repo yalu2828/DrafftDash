@@ -216,6 +216,10 @@ DocumentVersion latestVersion = documentVersionRepository
         review.setVersion(latestVersion);
         review.setAssignedReviewer(reviewer);
         review.setDecision(ReviewDecision.PENDING);
+
+        if (reviewCycleRepository.findByVersion(latestVersion).isPresent()) {
+    throw new RuntimeException("Review already exists for this version");
+}
         
         reviewCycleRepository.save(review);
         
