@@ -1,83 +1,66 @@
-import React from "react";
-import { useSelector } from "react-redux";
+import React from 'react';
 
-const StatusDistributionBar = () => {
-  const { documents } = useSelector((state) => state.documents);
+const STATUS_CONFIG = {
+  DRAFT: { label: 'Draft', color: 'hsl(38, 92%, 50%)' },
+  IN_REVIEW: { label: 'In Review', color: 'hsl(215, 90%, 55%)' },
+  APPROVED: { label: 'Approved', color: 'hsl(145, 65%, 45%)' },
+  REJECTED: { label: 'Rejected', color: 'hsl(350, 80%, 55%)' },
+  ARCHIVED: { label: 'Archived', color: 'hsl(210, 15%, 50%)' }
+};
 
-  const total = documents.length;
-
-  const draft = documents.filter((doc) => doc.status === "DRAFT").length;
-  const review = documents.filter((doc) => doc.status === "IN_REVIEW").length;
-  const approved = documents.filter((doc) => doc.status === "APPROVED").length;
-  const rejected = documents.filter((doc) => doc.status === "REJECTED").length;
-
-  const percentage = (count) => {
-    if (total === 0) return 0;
-    return Math.round((count / total) * 100);
+const StatusDistributionBar = ({ documents = [] }) => {
+  const counts = {
+    DRAFT: 0,
+    IN_REVIEW: 0,
+    APPROVED: 0,
+    REJECTED: 0,
+    ARCHIVED: 0
   };
 
-  const statusData = [
-    {
-      label: "Draft",
-      count: draft,
-      percent: percentage(draft),
-      color: "secondary"
-    },
-    {
-      label: "In Review",
-      count: review,
-      percent: percentage(review),
-      color: "warning"
-    },
-    {
-      label: "Approved",
-      count: approved,
-      percent: percentage(approved),
-      color: "success"
-    },
-    {
-      label: "Rejected",
-      count: rejected,
-      percent: percentage(rejected),
-      color: "danger"
+  documents.forEach((d) => {
+    if (counts[d.currentStatus] !== undefined) {
+      counts[d.currentStatus] += 1;
     }
-  ];
+  });
+
+  const total = documents.length || 1;
 
   return (
-    <div className="card shadow-sm border-0">
-      <div className="card-header bg-white">
-        <h5 className="mb-0 fw-bold">Document Status Distribution</h5>
+    <div className="status-distribution-widget">
+      <div className="distribution-header">
+        <h4>Document Status Distribution</h4>
+        <span className="distribution-total">{documents.length} Total</span>
       </div>
 
-      <div className="card-body">
-        {statusData.map((status) => (
-          <div key={status.label} className="mb-4">
-            <div className="d-flex justify-content-between mb-2">
-              <span className="fw-medium">{status.label}</span>
+      <div className="distribution-bar-track">
+        {Object.entries(counts).map(([status, count]) => {
+          const percent = (count / total) * 100;
+          if (count === 0 && documents.length > 0) return null;
+          return (
+            <div
+              key={status}
+              className="distribution-bar-segment"
+              style={{
+                width: documents.length > 0 ? `${percent}%` : '20%',
+                backgroundColor: STATUS_CONFIG[status].color
+              }}
+              title={`${STATUS_CONFIG[status].label}: ${count} (${percent.toFixed(1)}%)`}
+            />
+          );
+        })}
+      </div>
 
-              <span>
-                {status.count} ({status.percent}%)
-              </span>
-            </div>
-
-            <div className="progress" style={{ height: "10px" }}>
-              <div
-                className={`progress-bar bg-${status.color}`}
-                role="progressbar"
-                style={{ width: `${status.percent}%` }}
-                aria-valuenow={status.percent}
-                aria-valuemin="0"
-                aria-valuemax="100"
-              />
-            </div>
+      <div className="distribution-legend">
+        {Object.entries(counts).map(([status, count]) => (
+          <div key={status} className="legend-item">
+            <span
+              className="legend-dot"
+              style={{ backgroundColor: STATUS_CONFIG[status].color }}
+            />
+            <span className="legend-label">{STATUS_CONFIG[status].label}:</span>
+            <span className="legend-count">{count}</span>
           </div>
         ))}
-
-        {total === 0 && (
-          <p className="text-center text-muted mb-0">
-            No document statistics available.
-          </p>
-        )}
       </div>
     </div>
   );

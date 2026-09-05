@@ -1,48 +1,57 @@
-import React from "react";
-import { useSelector } from "react-redux";
+import React from 'react';
+import { useSelector } from 'react-redux';
 
 const StatCards = () => {
-  const { workspaces } = useSelector((state) => state.workspaces);
-  const { documents } = useSelector((state) => state.documents);
-  const { pendingReviews } = useSelector((state) => state.reviews);
+  const workspaces = useSelector((state) => state.workspaces?.items || []);
+  const documents = useSelector((state) => state.documents?.items || []);
+  const reviews = useSelector((state) => state.reviews?.items || []);
 
-  const approvedDocuments = documents.filter(
-    (document) => document.status === "APPROVED"
-  ).length;
+  const activeWorkspacesCount = workspaces.filter((w) => w.status !== 'ARCHIVED').length;
+  const totalDocsCount = documents.length;
+  const draftDocsCount = documents.filter((d) => d.currentStatus === 'DRAFT').length;
+  const inReviewDocsCount = documents.filter((d) => d.currentStatus === 'IN_REVIEW').length;
+  const approvedDocsCount = documents.filter((d) => d.currentStatus === 'APPROVED').length;
+  const pendingReviewsCount = reviews.length;
 
   const cards = [
     {
-      title: "Total Workspaces",
-      value: workspaces.length,
-      color: "primary"
+      title: 'Active Workspaces',
+      count: activeWorkspacesCount,
+      accentClass: 'accent-card-blue'
     },
     {
-      title: "Total Documents",
-      value: documents.length,
-      color: "success"
+      title: 'Total Documents',
+      count: totalDocsCount,
+      accentClass: 'accent-card-indigo'
     },
     {
-      title: "Pending Reviews",
-      value: pendingReviews.length,
-      color: "warning"
+      title: 'Draft Documents',
+      count: draftDocsCount,
+      accentClass: 'accent-card-amber'
     },
     {
-      title: "Approved Documents",
-      value: approvedDocuments,
-      color: "info"
+      title: 'Under Review',
+      count: inReviewDocsCount,
+      accentClass: 'accent-card-purple'
+    },
+    {
+      title: 'Approved Documents',
+      count: approvedDocsCount,
+      accentClass: 'accent-card-emerald'
+    },
+    {
+      title: 'Pending Reviews',
+      count: pendingReviewsCount,
+      accentClass: 'accent-card-rose'
     }
   ];
 
   return (
-    <div className="row g-4 mb-4">
+    <div className="stat-cards-grid">
       {cards.map((card) => (
-        <div className="col-md-6 col-lg-3" key={card.title}>
-          <div className={`card border-0 shadow-sm bg-${card.color} text-white`}>
-            <div className="card-body text-center">
-              <h6 className="text-uppercase fw-semibold">{card.title}</h6>
-              <h2 className="fw-bold mb-0">{card.value}</h2>
-            </div>
-          </div>
+        <div key={card.title} className={`stat-card-widget ${card.accentClass}`}>
+          <span className="stat-card-title">{card.title}</span>
+          <span className="stat-card-number">{card.count}</span>
         </div>
       ))}
     </div>
