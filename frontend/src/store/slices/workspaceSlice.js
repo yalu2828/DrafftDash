@@ -3,14 +3,12 @@ import workspaceService from "../../services/workspaceService";
 
 export const fetchWorkspaces = createAsyncThunk(
   "workspaces/fetchWorkspaces",
-  async (_, { rejectWithValue }) => {
-    try {
-      return await workspaceService.getAll();
-    } catch (error) {
-      return rejectWithValue(
-        error.response?.data?.message || "Failed to fetch workspaces"
-      );
-    }
+  async (_, thunkAPI) => {
+    const username = thunkAPI.getState().auth.username;
+
+    const response = await workspaceService.getAll(username);
+
+    return response.data;
   }
 );
 
