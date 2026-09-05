@@ -46,7 +46,13 @@ function App() {
       <Routes>
         <Route
           path="/"
-          element={token ? <Navigate to="/dashboard" replace /> : <Login />}
+          element={
+            token ? (
+              <Navigate to="/dashboard" replace />
+            ) : (
+              <Navigate to="/login" replace />
+            )
+          }
         />
 
         <Route path="/login" element={<Login />} />
@@ -54,112 +60,90 @@ function App() {
         <Route
           path="/dashboard"
           element={
-            <ProtectedRoute>
+            token ? (
               <Dashboard />
-            </ProtectedRoute>
-          }
-        />
-
-        <Route
-          path="/workspaces"
-          element={
-            <ProtectedRoute>
-              <WorkspaceList />
-            </ProtectedRoute>
-          }
-        />
-
-        <Route
-          path="/workspaces/new"
-          element={
-            <ProtectedRoute>
-              <WorkspaceForm />
-            </ProtectedRoute>
-          }
-        />
-
-        <Route
-          path="/workspaces/:id"
-          element={
-            <ProtectedRoute>
-              <WorkspaceDetail />
-            </ProtectedRoute>
+            ) : (
+              <Navigate to="/login" replace />
+            )
           }
         />
 
         <Route
           path="/documents"
           element={
-            <ProtectedRoute>
+            token ? (
               <DocumentList />
-            </ProtectedRoute>
+            ) : (
+              <Navigate to="/login" replace />
+            )
           }
         />
 
         <Route
           path="/documents/new"
           element={
-            <ProtectedRoute>
+            token ? (
               <DocumentForm />
-            </ProtectedRoute>
+            ) : (
+              <Navigate to="/login" replace />
+            )
           }
         />
 
         <Route
-          path="/documents/:id/edit"
+          path="/workspaces"
           element={
-            <ProtectedRoute>
-              <DocumentEditor />
-            </ProtectedRoute>
+            token ? (
+              <WorkspaceList />
+            ) : (
+              <Navigate to="/login" replace />
+            )
           }
         />
 
         <Route
-          path="/documents/:documentId/versions"
+          path="/workspaces/new"
           element={
-            <ProtectedRoute>
-              <VersionList />
-            </ProtectedRoute>
+            token ? (
+              <WorkspaceForm />
+            ) : (
+              <Navigate to="/login" replace />
+            )
           }
         />
 
         <Route
-          path="/documents/:documentId/versions/new"
+          path="/workspaces/:id"
           element={
-            <ProtectedRoute>
-              <VersionForm />
-            </ProtectedRoute>
+            token ? (
+              <WorkspaceDetail />
+            ) : (
+              <Navigate to="/login" replace />
+            )
           }
         />
 
         <Route
           path="/reviews"
           element={
-            <ProtectedRoute>
+            token ? (
               <ReviewList />
-            </ProtectedRoute>
-          }
-        />
-
-        <Route
-          path="/reviews/:reviewId"
-          element={
-            <ProtectedRoute>
-              <ReviewForm />
-            </ProtectedRoute>
+            ) : (
+              <Navigate to="/login" replace />
+            )
           }
         />
 
         <Route
           path="/audit-logs"
           element={
-            <ProtectedRoute>
+            token ? (
               <AuditLogList />
-            </ProtectedRoute>
+            ) : (
+              <Navigate to="/login" replace />
+            )
           }
         />
-
-        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </div>
   );

@@ -4,11 +4,11 @@ function NotificationStack() {
   const [notifications, setNotifications] = useState([]);
 
   useEffect(() => {
-    const handleNotification = (event) => {
+    const handler = (event) => {
       const notification = {
         id: Date.now(),
-        type: event.detail?.type || "success",
-        message: event.detail?.message || "",
+        type: event.detail.type,
+        message: event.detail.message,
       };
 
       setNotifications((prev) => [...prev, notification]);
@@ -20,37 +20,35 @@ function NotificationStack() {
       }, 3000);
     };
 
-    window.addEventListener("draftdash-notification", handleNotification);
+    window.addEventListener("draftdash-notification", handler);
 
-    return () => {
+    return () =>
       window.removeEventListener(
         "draftdash-notification",
-        handleNotification
+        handler
       );
-    };
   }, []);
-
-  const removeNotification = (id) => {
-    setNotifications((prev) => prev.filter((item) => item.id !== id));
-  };
 
   return (
     <div
       className="position-fixed top-0 end-0 p-3"
-      style={{ zIndex: 1080, width: "360px" }}
+      style={{ zIndex: 1080 }}
     >
       {notifications.map((notification) => (
         <div
           key={notification.id}
-          className={`alert alert-${notification.type} alert-dismissible fade show shadow mb-2`}
-          role="alert"
+          className={`alert alert-${notification.type} alert-dismissible fade show`}
         >
           {notification.message}
+
           <button
-            type="button"
             className="btn-close"
-            onClick={() => removeNotification(notification.id)}
-          ></button>
+            onClick={() =>
+              setNotifications((prev) =>
+                prev.filter((item) => item.id !== notification.id)
+              )
+            }
+          />
         </div>
       ))}
     </div>
