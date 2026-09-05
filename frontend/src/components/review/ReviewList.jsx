@@ -1,146 +1,188 @@
-import React, { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
-import { useDispatch, useSelector } from "react-redux";
-import {
-  fetchPendingReviews,
-  fetchAllPendingReviews
-} from "../../store/slices/reviewSlice";
-import SearchFilterBar from "../common/SearchFilterBar";
-import EmptyState from "../common/EmptyState";
+import React, { useState, useEffect } from 'react';
+import { useSelector, useDispatch } from 'react-redux';
+import axios from 'axios';
+import { escalateReview } from '../../store/slices/reviewSlice';
+import ReviewForm from './ReviewForm';
+import EmptyState from '../common/EmptyState';
+import ErrorHandler from '../ErrorHandler';
+import { showNotification } from '../NotificationStack';
 
 const ReviewList = () => {
   const dispatch = useDispatch();
+  const { role, username } = useSelector((state) => state.auth || {});
 
-  const { pendingReviews, loading } = useSelector((state) => state.reviews);
-  const { role } = useSelector((state) => state.auth);
+  const [reviews, setReviews] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [selectedReview, setSelectedReview] = useState(null);
+  const [previewContent, setPreviewContent] = useState(null);
 
-  const [searchTerm, setSearchTerm] = useState("");
-  const [filterStatus, setFilterStatus] = useState("ALL");
+  const isDirector = role === 'PROJECT_DIRECTOR';
+
+  const loadReviews = async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const url = isDirector ? '/api/reviews/all-pending' : '/api/reviews/pending';
+      const res = await axios.get(url);
+      setReviews(Array.isArray(res.data) ? res.data : []);
+    } catch (err) {
+      setError(err.response?.data?.message || 'Failed to load pending reviews');
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
-    if (role === "PROJECT_DIRECTOR") {
-      dispatch(fetchAllPendingReviews());
-    } else {
-      dispatch(fetchPendingReviews());
+    loadReviews();
+  }, [role]);
+
+  const handleEscalate = async (id) => {
+    try {
+      await dispatch(escalateReview(id)).unwrap();
+      showNotification('Review cycle escalated to Project Director.', 'success');
+      loadReviews();
+    } catch (err) {
+      setError(err?.message || 'Failed to escalate review');
     }
-  }, [dispatch, role]);
+  };
 
-  const filteredReviews = useMemo(() => {
-    return pendingReviews.filter((review) => {
-      const matchesSearch =
-        (review.documentTitle || "")
-          .toLowerCase()
-          .includes(searchTerm.toLowerCase()) ||
-        (review.reviewerName || "")
-          .toLowerCase()
-          .includes(searchTerm.toLowerCase());
-
-      const matchesStatus =
-        filterStatus === "ALL" || review.status === filterStatus;
-
-      return matchesSearch && matchesStatus;
-    });
-  }, [pendingReviews, searchTerm, filterStatus]);
-
-  if (loading) {
-    return (
-      <div className="container py-5 text-center">
-        <div className="spinner-border text-primary" role="status"></div>
-        <p className="mt-3">Loading reviews...</p>
-      </div>
-    );
-  }
+  const handleViewPreview = async (versionId) => {
+    try {
+      const res = await axios.get(`/api/versions/${versionId}`);
+      setPreviewContent(res.data?.contentDelta || 'No content preview available.');
+    } catch (err) {
+      setPreviewContent('Could not fetch content preview.');
+    }
+  };
 
   return (
-    <div className="container py-4">
-      <div className="d-flex justify-content-between align-items-center mb-4">
+    <div className="review-list-container">
+      <div className="page-header">
         <div>
-          <h2 className="fw-bold text-primary">Pending Reviews</h2>
-
-          <p className="text-muted mb-0">
-            Review submitted documents awaiting approval.
+          <h1 className="page-title">Quality Reviews</h1>
+          <p className="page-subtitle">
+            {isDirector
+              ? 'Platform-wide pending quality audit cycles'
+              : `Pending audits assigned to @${username}`}
           </p>
         </div>
-
-        <span className="badge bg-primary fs-6">
-          {filteredReviews.length} Reviews
-        </span>
       </div>
 
-      <SearchFilterBar
-        searchValue={searchTerm}
-        onSearchChange={setSearchTerm}
-        filterValue={filterStatus}
-        onFilterChange={setFilterStatus}
-        placeholder="Search document or reviewer"
-      />
+      <ErrorHandler message={error} onDismiss={() => setError(null)} />
 
-      {filteredReviews.length === 0 ? (
+      {loading && (
+        <div className="loading-state">
+          <div className="spinner" />
+          <span>Loading reviews...</span>
+        </div>
+      )}
+
+      {!loading && reviews.length === 0 && (
         <EmptyState
           title="No pending reviews"
-          description="There are no reviews matching the selected filters."
+          description="All document version submissions have been processed."
         />
-      ) : (
-        <div className="row g-4">
-          {filteredReviews.map((review) => (
-            <div className="col-md-6 col-lg-4" key={review.id}>
-              <div className="card border-0 shadow-sm h-100">
-                <div className="card-body">
-                  <div className="d-flex justify-content-between align-items-start mb-3">
-                    <h5 className="fw-bold">{review.documentTitle}</h5>
+      )}
 
-                    <span
-                      className={`badge ${
-                        review.status === "PENDING"
-                          ? "bg-warning text-dark"
-                          : review.status === "APPROVED"
-                          ? "bg-success"
-                          : review.status === "REJECTED"
-                          ? "bg-danger"
-                          : "bg-secondary"
-                      }`}
-                    >
-                      {review.status}
-                    </span>
-                  </div>
+      {!loading && reviews.length > 0 && (
+        <div className="review-table-container">
+          <table className="data-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Document</th>
+                <th>Version</th>
+                <th>Assigned Reviewer</th>
+                <th>Opened</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {reviews.map((r) => (
+                <tr key={r.id}>
+                  <td>#{r.id}</td>
+                  <td>
+                    <strong>{r.documentTitle || `#${r.documentId}`}</strong>
+                  </td>
+                  <td>
+                    <span className="version-number-pill">v{r.versionNumber}</span>
+                  </td>
+                  <td>@{r.reviewerUsername || 'Unassigned'}</td>
+                  <td>{r.openedAt ? new Date(r.openedAt).toLocaleDateString() : 'Recent'}</td>
+                  <td>
+                    <div className="action-buttons-group">
+                      <button
+                        type="button"
+                        className="btn-secondary btn-sm"
+                        onClick={() => handleViewPreview(r.versionId)}
+                      >
+                        Preview
+                      </button>
 
-                  <div className="small text-secondary mb-3">
-                    <div>
-                      Submitted By: {review.authorName || review.createdBy}
+                      <button
+                        id={`decide-review-${r.id}`}
+                        type="button"
+                        className="btn-accent btn-sm"
+                        onClick={() => setSelectedReview(r)}
+                      >
+                        Decide
+                      </button>
+
+                      <button
+                        type="button"
+                        className="btn-warning btn-sm"
+                        onClick={() => handleEscalate(r.id)}
+                      >
+                        Escalate
+                      </button>
                     </div>
-
-                    <div>
-                      Reviewer: {review.reviewerName || "Not Assigned"}
-                    </div>
-
-                    <div>Workspace: {review.workspaceName}</div>
-
-                    <div>Submitted On: {review.submittedAt}</div>
-                  </div>
-
-                  <p className="text-muted">
-                    {review.summary || "No review summary available."}
-                  </p>
-
-                  <div className="d-grid">
-                    <Link
-                      to={`/reviews/${review.id}`}
-                      className="btn btn-outline-primary"
-                    >
-                      Open Review
-                    </Link>
-                  </div>
-                </div>
-
-                <div className="card-footer bg-white border-0">
-                  <small className="text-muted">
-                    Priority: {review.priority || "Normal"}
-                  </small>
-                </div>
-              </div>
-            </div>
-          ))}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
+      )}
+
+      {/* Content Delta Preview Modal */}
+      {previewContent !== null && (
+        <div className="modal-overlay" role="dialog" aria-modal="true">
+          <div className="modal-content">
+            <div className="modal-header">
+              <h2 className="modal-title">Version Content Delta</h2>
+              <button
+                type="button"
+                className="modal-close-btn"
+                aria-label="Close"
+                onClick={() => setPreviewContent(null)}
+              >
+                ×
+              </button>
+            </div>
+            <div className="preview-content-box">
+              <pre>{previewContent}</pre>
+            </div>
+            <div className="modal-footer">
+              <button
+                type="button"
+                className="btn-secondary"
+                onClick={() => setPreviewContent(null)}
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Decision Modal */}
+      {selectedReview && (
+        <ReviewForm
+          reviewCycle={selectedReview}
+          onClose={() => setSelectedReview(null)}
+          onDecided={loadReviews}
+        />
       )}
     </div>
   );
