@@ -1,224 +1,118 @@
-import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import workspaceService from "../../services/workspaceService";
+import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
+import workspaceService from '../../services/workspaceService';
 
 export const fetchWorkspaces = createAsyncThunk(
-  "workspaces/fetchWorkspaces",
-  async (_, thunkAPI) => {
-    const username = thunkAPI.getState().auth.username;
-
-    const response = await workspaceService.getAll(username);
-
-    return response.data;
-  }
-);
-
-export const fetchWorkspaceById = createAsyncThunk(
-  "workspaces/fetchWorkspaceById",
-  async (workspaceId, { rejectWithValue }) => {
+  'workspaces/fetchAll',
+  async (_, { rejectWithValue }) => {
     try {
-      return await workspaceService.getById(workspaceId);
-    } catch (error) {
-      return rejectWithValue(
-        error.response?.data?.message || "Workspace not found"
-      );
-    }
-  }
-);
-
-export const fetchWorkspaceSummary = createAsyncThunk(
-  "workspaces/fetchWorkspaceSummary",
-  async (workspaceId, { rejectWithValue }) => {
-    try {
-      return await workspaceService.getSummary(workspaceId);
-    } catch (error) {
-      return rejectWithValue(
-        error.response?.data?.message || "Summary unavailable"
-      );
+      const data = await workspaceService.getAll();
+      return data;
+    } catch (err) {
+      return rejectWithValue(err.response?.data?.message || err.message || 'Failed to fetch workspaces');
     }
   }
 );
 
 export const createWorkspace = createAsyncThunk(
-  "workspaces/createWorkspace",
-  async (workspaceData, { rejectWithValue }) => {
+  'workspaces/create',
+  async (dto, { rejectWithValue }) => {
     try {
-      return await workspaceService.create(workspaceData);
-    } catch (error) {
-      return rejectWithValue(
-        error.response?.data?.message || "Workspace creation failed"
-      );
+      const data = await workspaceService.create(dto);
+      return data;
+    } catch (err) {
+      return rejectWithValue(err.response?.data?.message || err.message || 'Failed to create workspace');
     }
   }
 );
 
-export const inviteWorkspaceMember = createAsyncThunk(
-  "workspaces/inviteWorkspaceMember",
-  async ({ workspaceId, member }, { rejectWithValue }) => {
+export const fetchWorkspaceSummary = createAsyncThunk(
+  'workspaces/fetchSummary',
+  async (id, { rejectWithValue }) => {
     try {
-      return await workspaceService.inviteMember(workspaceId, member);
-    } catch (error) {
-      return rejectWithValue(
-        error.response?.data?.message || "Member invitation failed"
-      );
+      const data = await workspaceService.getSummary(id);
+      return data;
+    } catch (err) {
+      return rejectWithValue(err.response?.data?.message || err.message || 'Failed to fetch workspace summary');
     }
   }
 );
 
 export const archiveWorkspace = createAsyncThunk(
-  "workspaces/archiveWorkspace",
-  async (workspaceId, { rejectWithValue }) => {
+  'workspaces/archive',
+  async (id, { rejectWithValue }) => {
     try {
-      await workspaceService.archive(workspaceId);
-      return workspaceId;
-    } catch (error) {
-      return rejectWithValue(
-        error.response?.data?.message || "Archive failed"
-      );
+      await workspaceService.archive(id);
+      return id;
+    } catch (err) {
+      return rejectWithValue(err.response?.data?.message || err.message || 'Failed to archive workspace');
     }
   }
 );
 
 const initialState = {
-  workspaces: [],
-  selectedWorkspace: null,
+  items: [],
+  selectedItem: null,
   summary: null,
-  searchTerm: "",
-  filterStatus: "ALL",
+  filterByStatus: '',
+  searchQuery: '',
   loading: false,
-  success: false,
   error: null
 };
 
 const workspaceSlice = createSlice({
-  name: "workspaces",
+  name: 'workspaces',
   initialState,
-
   reducers: {
-    setSearchTerm: (state, action) => {
-      state.searchTerm = action.payload;
+    setWorkspaceFilter: (state, action) => {
+      state.filterByStatus = action.payload;
     },
-
-    setFilterStatus: (state, action) => {
-      state.filterStatus = action.payload;
+    setWorkspaceSearch: (state, action) => {
+      state.searchQuery = action.payload;
     },
-
     clearWorkspaceError: (state) => {
       state.error = null;
     },
-
-    clearWorkspaceSuccess: (state) => {
-      state.success = false;
-    },
-
-    clearSelectedWorkspace: (state) => {
-      state.selectedWorkspace = null;
-      state.summary = null;
+    setSelectedWorkspace: (state, action) => {
+      state.selectedItem = action.payload;
     }
   },
-
   extraReducers: (builder) => {
     builder
-
+      // fetchWorkspaces
       .addCase(fetchWorkspaces.pending, (state) => {
         state.loading = true;
         state.error = null;
       })
-
       .addCase(fetchWorkspaces.fulfilled, (state, action) => {
         state.loading = false;
-        state.workspaces = action.payload;
+        state.items = action.payload || [];
       })
-
       .addCase(fetchWorkspaces.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.payload;
+        state.error = action.payload || 'Failed to fetch workspaces';
       })
-
-      .addCase(fetchWorkspaceById.pending, (state) => {
-        state.loading = true;
-        state.error = null;
+      // createWorkspace
+      .addCase(createWorkspace.fulfilled, (state, action) => {
+        if (action.payload) {
+          state.items.unshift(action.payload);
+        }
       })
-
-      .addCase(fetchWorkspaceById.fulfilled, (state, action) => {
-        state.loading = false;
-        state.selectedWorkspace = action.payload;
-      })
-
-      .addCase(fetchWorkspaceById.rejected, (state, action) => {
-        state.loading = false;
-        state.error = action.payload;
-      })
-
-      .addCase(fetchWorkspaceSummary.pending, (state) => {
-        state.loading = true;
-      })
-
+      // fetchWorkspaceSummary
       .addCase(fetchWorkspaceSummary.fulfilled, (state, action) => {
-        state.loading = false;
         state.summary = action.payload;
       })
-
-      .addCase(fetchWorkspaceSummary.rejected, (state, action) => {
-        state.loading = false;
-        state.error = action.payload;
-      })
-
-      .addCase(createWorkspace.pending, (state) => {
-        state.loading = true;
-        state.error = null;
-        state.success = false;
-      })
-
-      .addCase(createWorkspace.fulfilled, (state, action) => {
-        state.loading = false;
-        state.success = true;
-        state.workspaces.unshift(action.payload);
-      })
-
-      .addCase(createWorkspace.rejected, (state, action) => {
-        state.loading = false;
-        state.error = action.payload;
-      })
-
-      .addCase(inviteWorkspaceMember.pending, (state) => {
-        state.loading = true;
-      })
-
-      .addCase(inviteWorkspaceMember.fulfilled, (state) => {
-        state.loading = false;
-        state.success = true;
-      })
-
-      .addCase(inviteWorkspaceMember.rejected, (state, action) => {
-        state.loading = false;
-        state.error = action.payload;
-      })
-
-      .addCase(archiveWorkspace.pending, (state) => {
-        state.loading = true;
-      })
-
+      // archiveWorkspace
       .addCase(archiveWorkspace.fulfilled, (state, action) => {
-        state.loading = false;
-        state.success = true;
-        state.workspaces = state.workspaces.filter(
-          (workspace) => workspace.id !== action.payload
-        );
-      })
-
-      .addCase(archiveWorkspace.rejected, (state, action) => {
-        state.loading = false;
-        state.error = action.payload;
+        state.items = state.items.filter((ws) => ws.id !== action.payload);
       });
   }
 });
 
 export const {
-  setSearchTerm,
-  setFilterStatus,
+  setWorkspaceFilter,
+  setWorkspaceSearch,
   clearWorkspaceError,
-  clearWorkspaceSuccess,
-  clearSelectedWorkspace
+  setSelectedWorkspace
 } = workspaceSlice.actions;
 
 export default workspaceSlice.reducer;

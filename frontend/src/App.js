@@ -1,170 +1,50 @@
-import React from "react";
-import { useSelector } from "react-redux";
-import { Routes, Route, Navigate } from "react-router-dom";
+import React from 'react';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { useSelector } from 'react-redux';
+import Navbar from './components/layout/Navbar';
+import NotificationStack from './components/NotificationStack';
+import Login from './components/Login';
+import Dashboard from './components/dashboard/Dashboard';
+import WorkspaceList from './components/workspace/WorkspaceList';
+import WorkspaceDetail from './components/workspace/WorkspaceDetail';
+import DocumentList from './components/document/DocumentList';
+import DocumentEditor from './components/document/DocumentEditor';
+import VersionList from './components/version/VersionList';
+import ReviewList from './components/review/ReviewList';
+import AuditLogList from './components/audit/AuditLogList';
+import './App.css';
 
-import NotificationStack from "./components/NotificationStack";
-import Navbar from "./components/layout/Navbar";
-import Login from "./components/Login";
-
-import Dashboard from "./components/dashboard/Dashboard";
-
-import WorkspaceList from "./components/workspace/WorkspaceList";
-import WorkspaceForm from "./components/workspace/WorkspaceForm";
-import WorkspaceDetail from "./components/workspace/WorkspaceDetail";
-
-import DocumentList from "./components/document/DocumentList";
-import DocumentForm from "./components/document/DocumentForm";
-import DocumentEditor from "./components/document/DocumentEditor";
-
-import VersionList from "./components/version/VersionList";
-import VersionForm from "./components/version/VersionForm";
-
-import ReviewList from "./components/review/ReviewList";
-import ReviewForm from "./components/review/ReviewForm";
-
-import AuditLogList from "./components/audit/AuditLogList";
-
-function ProtectedRoute({ children }) {
-  const token = useSelector((state) => state.auth.token);
-
-  return token ? children : <Navigate to="/login" replace />;
-}
-
-function App() {
-  const token = useSelector((state) => state.auth.token);
+const App = () => {
+  const { token } = useSelector((state) => state.auth || {});
 
   return (
-    <div className="app-container min-vh-100 bg-light">
-      <NotificationStack />
+    <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      <div className="app-root">
+        <NotificationStack />
+        <Navbar />
 
-      {token && <Navbar />}
-
-      <Routes>
-        <Route
-          path="/"
-          element={
-            token ? (
-              <Navigate to="/dashboard" replace />
-            ) : (
-              <Navigate to="/login" replace />
-            )
-          }
-        />
-
-        <Route path="/login" element={<Login />} />
-
-        <Route
-          path="/dashboard"
-          element={
-            <ProtectedRoute>
-              <Dashboard />
-            </ProtectedRoute>
-          }
-        />
-
-        <Route
-          path="/workspaces"
-          element={
-            <ProtectedRoute>
-              <WorkspaceList />
-            </ProtectedRoute>
-          }
-        />
-
-        <Route
-          path="/workspaces/new"
-          element={
-            <ProtectedRoute>
-              <WorkspaceForm />
-            </ProtectedRoute>
-          }
-        />
-
-        <Route
-          path="/workspaces/:id"
-          element={
-            <ProtectedRoute>
-              <WorkspaceDetail />
-            </ProtectedRoute>
-          }
-        />
-
-        <Route
-          path="/documents"
-          element={
-            <ProtectedRoute>
-              <DocumentList />
-            </ProtectedRoute>
-          }
-        />
-
-        <Route
-          path="/documents/new"
-          element={
-            <ProtectedRoute>
-              <DocumentForm />
-            </ProtectedRoute>
-          }
-        />
-
-        <Route
-          path="/documents/:id/edit"
-          element={
-            <ProtectedRoute>
-              <DocumentEditor />
-            </ProtectedRoute>
-          }
-        />
-
-        <Route
-          path="/documents/:documentId/versions"
-          element={
-            <ProtectedRoute>
-              <VersionList />
-            </ProtectedRoute>
-          }
-        />
-
-        <Route
-          path="/documents/:documentId/versions/new"
-          element={
-            <ProtectedRoute>
-              <VersionForm />
-            </ProtectedRoute>
-          }
-        />
-
-        <Route
-          path="/reviews"
-          element={
-            <ProtectedRoute>
-              <ReviewList />
-            </ProtectedRoute>
-          }
-        />
-
-        <Route
-          path="/reviews/:reviewId"
-          element={
-            <ProtectedRoute>
-              <ReviewForm />
-            </ProtectedRoute>
-          }
-        />
-
-        <Route
-          path="/audit-logs"
-          element={
-            <ProtectedRoute>
-              <AuditLogList />
-            </ProtectedRoute>
-          }
-        />
-
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
-    </div>
+        <main className="main-content-area">
+          {!token ? (
+            <Routes>
+              <Route path="*" element={<Login />} />
+            </Routes>
+          ) : (
+            <Routes>
+              <Route path="/" element={<Dashboard />} />
+              <Route path="/workspaces" element={<WorkspaceList />} />
+              <Route path="/workspaces/:id" element={<WorkspaceDetail />} />
+              <Route path="/documents" element={<DocumentList />} />
+              <Route path="/documents/:id/edit" element={<DocumentEditor />} />
+              <Route path="/versions" element={<VersionList />} />
+              <Route path="/reviews" element={<ReviewList />} />
+              <Route path="/audit" element={<AuditLogList />} />
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          )}
+        </main>
+      </div>
+    </BrowserRouter>
   );
-}
+};
 
 export default App;
