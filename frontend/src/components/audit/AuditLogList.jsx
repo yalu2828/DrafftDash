@@ -1,42 +1,41 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { fetchAuditLogs } from "../../store/slices/auditSlice";
+import { fetchRecentActivity } from "../../store/slices/auditSlice";
 import SearchFilterBar from "../common/SearchFilterBar";
 import EmptyState from "../common/EmptyState";
 
 const AuditLogList = () => {
   const dispatch = useDispatch();
 
-  const { auditLogs, loading } = useSelector((state) => state.audit);
+  const { recentActivity, loading, error } = useSelector(
+    (state) => state.audit
+  );
 
   const [searchTerm, setSearchTerm] = useState("");
   const [filterAction, setFilterAction] = useState("ALL");
 
   useEffect(() => {
-    dispatch(fetchAuditLogs());
+    dispatch(fetchRecentActivity());
   }, [dispatch]);
 
   const filteredLogs = useMemo(() => {
-    return auditLogs.filter((log) => {
+    return recentActivity.filter((log) => {
+      const search = searchTerm.toLowerCase();
+
       const matchesSearch =
-        (log.username || "")
-          .toLowerCase()
-          .includes(searchTerm.toLowerCase()) ||
-        (log.documentTitle || "")
-          .toLowerCase()
-          .includes(searchTerm.toLowerCase()) ||
-        (log.workspaceName || "")
-          .toLowerCase()
-          .includes(searchTerm.toLowerCase());
+        (log.username || "").toLowerCase().includes(search) ||
+        (log.documentTitle || "").toLowerCase().includes(search) ||
+        (log.workspaceName || "").toLowerCase().includes(search) ||
+        (log.description || "").toLowerCase().includes(search);
 
       const matchesAction =
         filterAction === "ALL" || log.action === filterAction;
 
       return matchesSearch && matchesAction;
     });
-  }, [auditLogs, searchTerm, filterAction]);
+  }, [recentActivity, searchTerm, filterAction]);
 
-  const actionOptions = [
+  const activityOptions = [
     "ALL",
     "LOGIN",
     "LOGOUT",
@@ -67,12 +66,12 @@ const AuditLogList = () => {
       case "DELETE_DOCUMENT":
       case "ARCHIVE_WORKSPACE":
         return "danger";
+      case "SUBMIT_REVIEW":
+        return "warning";
       case "APPROVE_REVIEW":
         return "success";
       case "REJECT_REVIEW":
         return "danger";
-      case "SUBMIT_REVIEW":
-        return "warning";
       case "RESTORE_VERSION":
         return "dark";
       default:
@@ -93,10 +92,16 @@ const AuditLogList = () => {
     <div className="container py-4">
       <div className="mb-4">
         <h2 className="fw-bold text-primary">Audit Logs</h2>
-        <p className="text-muted mb-0">
-          Complete activity history of the DraftDash system.
+        <p className="text-muted">
+          Complete activity history across DraftDash workspaces and documents.
         </p>
       </div>
+
+      {error && (
+        <div className="alert alert-danger mb-3">
+          {error}
+        </div>
+      )}
 
       <div className="row g-3 mb-4">
         <div className="col-md-8">
@@ -116,9 +121,9 @@ const AuditLogList = () => {
             value={filterAction}
             onChange={(e) => setFilterAction(e.target.value)}
           >
-            {actionOptions.map((action) => (
-              <option key={action} value={action}>
-                {action === "ALL" ? "All Activities" : action}
+            {activityOptions.map((option) => (
+              <option key={option} value={option}>
+                {option === "ALL" ? "All Activities" : option}
               </option>
             ))}
           </select>
@@ -128,12 +133,12 @@ const AuditLogList = () => {
       {filteredLogs.length === 0 ? (
         <EmptyState
           title="No audit records found"
-          description="No activities match your current search or filter."
+          description="There are no audit logs matching your search."
         />
       ) : (
-        <div className="card border-0 shadow-sm">
+        <div className="card shadow-sm border-0">
           <div className="table-responsive">
-            <table className="table align-middle mb-0">
+            <table className="table table-hover align-middle mb-0">
               <thead className="table-light">
                 <tr>
                   <th>User</th>
@@ -148,8 +153,13 @@ const AuditLogList = () => {
                 {filteredLogs.map((log) => (
                   <tr key={log.id}>
                     <td>
-                      <div className="fw-semibold">{log.username}</div>
-                      <small className="text-muted">{log.userRole}</small>
+                      <div className="fw-semibold">
+                        {log.username || "Unknown User"}
+                      </div>
+
+                      <small className="text-muted">
+                        {log.userRole || "User"}
+                      </small>
                     </td>
 
                     <td>
@@ -171,6 +181,12 @@ const AuditLogList = () => {
                 ))}
               </tbody>
             </table>
+          </div>
+
+          <div className="card-footer bg-white">
+            <small className="text-muted">
+              Total Records: {filteredLogs.length}
+            </small>
           </div>
         </div>
       )}
