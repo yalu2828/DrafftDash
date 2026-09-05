@@ -1,51 +1,35 @@
-import api from "./api";
+import axios from './api';
 
 const documentService = {
-  
-  async getAll(workspaceId = null) {
-    const config = workspaceId
-      ? { params: { workspaceId } }
-      : {};
-
-    const response = await api.get("/api/documents", config);
-    return response.data;
+  getAll: async (workspaceId) => {
+    const config = workspaceId ? { params: { workspaceId } } : {};
+    const res = await axios.get('/api/documents', config);
+    return res.data;
   },
-
- 
-  async getById(id) {
-    const response = await api.get(`/api/documents/${id}`);
-    return response.data;
+  getById: async (id) => {
+    const res = await axios.get(`/api/documents/${id}`);
+    return res.data;
   },
-
-  async create(dto) {
-    const response = await api.post("/api/documents", dto);
-    return response.data;
+  create: async (dto) => {
+    const res = await axios.post('/api/documents', dto);
+    return res.data;
   },
-
-  async update(id, dto) {
-    const response = await api.put(`/api/documents/${id}`, dto);
-    return response.data;
+  update: async (id, dto) => {
+    const res = await axios.put(`/api/documents/${id}`, dto);
+    return res.data;
   },
-
-  async submit(id) {
-    const response = await api.post(`/api/documents/${id}/submit`);
-    return response.data;
+  submit: async (id) => {
+    const res = await axios.post(`/api/documents/${id}/submit`);
+    return res.data;
   },
-
-  async retract(id) {
-    const response = await api.post(`/api/documents/${id}/retract`);
-    return response.data;
+  retract: async (id) => {
+    const res = await axios.post(`/api/documents/${id}/retract`);
+    return res.data;
   },
-
-  async archive(id) {
-    const response = await api.post(`/api/documents/${id}/archive`);
-    return response.data;
-  },
-
-  async remove(id) {
-    const response = await api.delete(`/api/documents/${id}`);
-    return response.data;
-  },
+  archive: async (id) => {
+    const res = await axios.post(`/api/documents/${id}/archive`);
+    return res.data;
+  }
 };
 
 export default documentService;

@@ -1,24 +1,13 @@
-import api from "./api";
+import axios from './api';
 
 const auditService = {
-  async getDocumentAuditTrail(documentId) {
-    const response = await api.get(`/api/audit/document/${documentId}`);
-    return response.data;
+  getDocumentTrail: async (docId) => {
+    const res = await axios.get(`/api/audit/document/${docId}`);
+    return res.data;
   },
-
-  async getRecentActivity() {
-    const response = await api.get("/api/audit/recent");
-    return response.data;
-  },
-
-  async getActivityByWorkspace(workspaceId) {
-    const response = await api.get(`/api/audit/workspace/${workspaceId}`);
-    return response.data;
-  },
-
-  async getActivityByUser(userId) {
-    const response = await api.get(`/api/audit/user/${userId}`);
-    return response.data;
+  getRecentActivity: async () => {
+    const res = await axios.get('/api/audit/recent');
+    return res.data;
   }
 };
 

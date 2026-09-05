@@ -1,48 +1,26 @@
-import api from "./api";
+import axios from './api';
 
 const reviewService = {
-  
-  async getPendingReviews() {
-    const response = await api.get("/api/reviews/pending");
-    return response.data;
+  getPending: async () => {
+    const res = await axios.get('/api/reviews/pending');
+    return res.data;
   },
-
-  async getAllPendingReviews() {
-    const response = await api.get("/api/reviews/all-pending");
-    return response.data;
+  getAllPending: async () => {
+    const res = await axios.get('/api/reviews/all-pending');
+    return res.data;
   },
-
- 
-  async getReviewById(reviewId) {
-    const response = await api.get(`/api/reviews/${reviewId}`);
-    return response.data;
+  getById: async (id) => {
+    const res = await axios.get(`/api/reviews/${id}`);
+    return res.data;
   },
-
-  async submitReviewDecision(reviewId, decisionDTO) {
-    const response = await api.post(
-      `/api/reviews/${reviewId}/decision`,
-      decisionDTO
-    );
-
-    return response.data;
+  decide: async (id, dto) => {
+    const res = await axios.post(`/api/reviews/${id}/decision`, dto);
+    return res.data;
   },
-
-  async escalateReview(reviewId, escalationDTO) {
-    const response = await api.post(
-      `/api/reviews/${reviewId}/escalate`,
-      escalationDTO
-    );
-
-    return response.data;
-  },
-
-  async getReviewHistory(documentId) {
-    const response = await api.get(
-      `/api/reviews/document/${documentId}`
-    );
-
-    return response.data;
-  },
+  escalate: async (id) => {
+    const res = await axios.post(`/api/reviews/${id}/escalate`);
+    return res.data;
+  }
 };
 
 export default reviewService;

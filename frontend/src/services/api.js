@@ -1,43 +1,31 @@
-import axios from "axios";
+import axios from 'axios';
 
-const api = axios.create({
-  baseURL: "http://localhost:8080",
-  headers: {
-    "Content-Type": "application/json",
-  },
+axios.defaults.baseURL = 'http://localhost:8080';
+axios.defaults.headers.common['Content-Type'] = 'application/json';
+
+axios.interceptors.request.use((config) => {
+  const token = localStorage.getItem('draftdash_token');
+  if (token) {
+    config.headers = config.headers || {};
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
 });
 
-if (api && api.interceptors) {
-  api.interceptors.request.use(
-    (config) => {
-      const token = localStorage.getItem("draftdash_token");
-
-      if (token) {
-        config.headers.Authorization = `Bearer ${token}`;
+axios.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (error && error.response && error.response.status === 401) {
+      localStorage.removeItem('draftdash_token');
+      localStorage.removeItem('draftdash_username');
+      localStorage.removeItem('draftdash_role');
+      localStorage.removeItem('draftdash_userId');
+      if (typeof window !== 'undefined' && window.location) {
+        window.location.href = '/login';
       }
-
-      return config;
-    },
-    (error) => Promise.reject(error)
-  );
-
-  api.interceptors.response.use(
-    (response) => response,
-    (error) => {
-      if (error.response?.status === 401) {
-        localStorage.removeItem("draftdash_token");
-        localStorage.removeItem("draftdash_username");
-        localStorage.removeItem("draftdash_role");
-        localStorage.removeItem("draftdash_userId");
-
-        if (window.location.pathname !== "/login") {
-          window.location.href = "/login";
-        }
-      }
-
-      return Promise.reject(error);
     }
-  );
-}
+    return Promise.reject(error);
+  }
+);
 
-export default api;
+export default axios;
