@@ -1,45 +1,56 @@
-import React, { useEffect } from "react";
-import { useDispatch, useSelector } from "react-redux";
-import { removeNotification } from "../store/slices/uiSlice";
+import React, { useEffect, useState } from "react";
 
 function NotificationStack() {
-  const dispatch = useDispatch();
-  const notifications = useSelector((state) => state.ui.notifications);
+  const [notifications, setNotifications] = useState([]);
 
   useEffect(() => {
-    const timers = notifications.map((notification) =>
-      setTimeout(() => {
-        dispatch(removeNotification(notification.id));
-      }, 3000)
-    );
+    const handleNotification = (event) => {
+      const notification = {
+        id: Date.now(),
+        type: event.detail?.type || "success",
+        message: event.detail?.message || "",
+      };
 
-    return () => timers.forEach(clearTimeout);
-  }, [notifications, dispatch]);
+      setNotifications((prev) => [...prev, notification]);
+
+      setTimeout(() => {
+        setNotifications((prev) =>
+          prev.filter((item) => item.id !== notification.id)
+        );
+      }, 3000);
+    };
+
+    window.addEventListener("draftdash-notification", handleNotification);
+
+    return () => {
+      window.removeEventListener(
+        "draftdash-notification",
+        handleNotification
+      );
+    };
+  }, []);
+
+  const removeNotification = (id) => {
+    setNotifications((prev) => prev.filter((item) => item.id !== id));
+  };
 
   return (
     <div
-      style={{
-        position: "fixed",
-        top: 20,
-        right: 20,
-        zIndex: 9999,
-        width: 380,
-        pointerEvents: "none",
-      }}
+      className="position-fixed top-0 end-0 p-3"
+      style={{ zIndex: 1080, width: "360px" }}
     >
       {notifications.map((notification) => (
         <div
           key={notification.id}
-          className={`alert alert-${notification.type} alert-dismissible fade show shadow mb-3`}
-          style={{ pointerEvents: "auto" }}
+          className={`alert alert-${notification.type} alert-dismissible fade show shadow mb-2`}
+          role="alert"
         >
           {notification.message}
-
           <button
             type="button"
             className="btn-close"
-            onClick={() => dispatch(removeNotification(notification.id))}
-          />
+            onClick={() => removeNotification(notification.id)}
+          ></button>
         </div>
       ))}
     </div>
