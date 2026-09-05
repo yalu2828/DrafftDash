@@ -1,27 +1,22 @@
-import React from "react";
+import React from 'react';
 
 const EmptyState = ({
-  title = "No documents found",
-  description = "There are no items available right now.",
-  buttonText,
-  onAction
+  icon = '📂',
+  title = 'Nothing here yet',
+  description = '',
+  ctaLabel,
+  onCta
 }) => {
   return (
-    <div className="text-center py-5">
-      <div
-        className="mx-auto rounded-circle bg-light d-flex align-items-center justify-content-center mb-3"
-        style={{ width: "80px", height: "80px" }}
-      >
-        <span style={{ fontSize: "32px" }}>📄</span>
+    <div className="empty-state-container">
+      <div className="empty-state-icon" aria-hidden="true">
+        {icon}
       </div>
-
-      <h5 className="fw-bold">{title}</h5>
-
-      <p className="text-muted mb-4">{description}</p>
-
-      {buttonText && (
-        <button className="btn btn-primary" onClick={onAction}>
-          {buttonText}
+      <h3 className="empty-state-title">{title}</h3>
+      {description && <p className="empty-state-description">{description}</p>}
+      {ctaLabel && onCta && (
+        <button type="button" className="btn-primary" onClick={onCta}>
+          {ctaLabel}
         </button>
       )}
     </div>

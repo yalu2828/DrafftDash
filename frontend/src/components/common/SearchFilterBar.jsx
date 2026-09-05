@@ -1,42 +1,53 @@
-import React from "react";
+import React from 'react';
 
 const SearchFilterBar = ({
-  searchValue,
+  searchValue = '',
+  statusValue = '',
   onSearchChange,
-  filterValue,
-  onFilterChange,
-  placeholder = "Search by document title",
-  showStatusFilter = true
+  onStatusChange,
+  onClear,
+  searchPlaceholder = 'Search by document title'
 }) => {
+  const isFilterActive = Boolean(searchValue || statusValue);
+
   return (
-    <div className="row g-3 align-items-center mb-4">
-      <div className={showStatusFilter ? "col-md-8" : "col-md-12"}>
+    <div className="search-filter-bar">
+      <div className="search-input-wrapper">
         <input
-          id="search-input"
+          id="search-filter-input"
           type="text"
-          className="form-control"
-          placeholder={placeholder}
+          className="search-input"
+          placeholder={searchPlaceholder}
           value={searchValue}
-          onChange={(e) => onSearchChange(e.target.value)}
+          onChange={(e) => onSearchChange && onSearchChange(e.target.value)}
         />
       </div>
 
-      {showStatusFilter && (
-        <div className="col-md-4">
-          <select
-            id="status-filter"
-            className="form-select"
-            value={filterValue}
-            onChange={(e) => onFilterChange(e.target.value)}
-          >
-            <option value="ALL">All Statuses</option>
-            <option value="DRAFT">Draft</option>
-            <option value="IN_REVIEW">In Review</option>
-            <option value="APPROVED">Approved</option>
-            <option value="REJECTED">Rejected</option>
-            <option value="ARCHIVED">Archived</option>
-          </select>
-        </div>
+      <div className="status-select-wrapper">
+        <select
+          id="search-filter-status"
+          className="status-select"
+          value={statusValue}
+          onChange={(e) => onStatusChange && onStatusChange(e.target.value)}
+        >
+          <option value="">All Statuses</option>
+          <option value="DRAFT">DRAFT</option>
+          <option value="IN_REVIEW">IN_REVIEW</option>
+          <option value="APPROVED">APPROVED</option>
+          <option value="REJECTED">REJECTED</option>
+          <option value="ARCHIVED">ARCHIVED</option>
+        </select>
+      </div>
+
+      {isFilterActive && (
+        <button
+          id="search-filter-clear"
+          type="button"
+          className="btn-clear"
+          onClick={onClear}
+        >
+          Clear
+        </button>
       )}
     </div>
   );
