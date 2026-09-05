@@ -1,43 +1,22 @@
-import api from "./api";
-
+import axios from './api';
 
 const versionService = {
-  
-  async saveVersion(dto) {
-    const response = await api.post("/api/versions", dto);
-    return response.data;
+  save: async (dto) => {
+    const res = await axios.post('/api/versions', dto);
+    return res.data;
   },
-
- 
-  async getDocumentVersions(documentId) {
-    const response = await api.get(`/api/versions/document/${documentId}`);
-    return response.data;
+  getHistory: async (docId) => {
+    const res = await axios.get(`/api/versions/document/${docId}`);
+    return res.data;
   },
-
-  
-  async getVersionById(versionId) {
-    const response = await api.get(`/api/versions/${versionId}`);
-    return response.data;
+  getById: async (id) => {
+    const res = await axios.get(`/api/versions/${id}`);
+    return res.data;
   },
-
-  
-  async compareVersions(documentId, versionA, versionB) {
-    const response = await api.get("/api/versions/compare", {
-      params: {
-        documentId,
-        versionA,
-        versionB,
-      },
-    });
-
-    return response.data;
-  },
-
- 
-  async restoreVersion(versionId) {
-    const response = await api.post(`/api/versions/${versionId}/restore`);
-    return response.data;
-  },
+  compare: async (docId, v1, v2) => {
+    const res = await axios.get('/api/versions/compare', { params: { docId, v1, v2 } });
+    return res.data;
+  }
 };
 
 export default versionService;

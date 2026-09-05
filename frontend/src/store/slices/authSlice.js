@@ -1,146 +1,127 @@
-import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import authService from "../../services/authService";
+import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
+import authService from '../../services/authService';
 
 export const loginUser = createAsyncThunk(
-  "auth/loginUser",
-  async (credentials, { rejectWithValue }) => {
+  'auth/login',
+  async (dto, { rejectWithValue }) => {
     try {
-      return await authService.login(credentials);
-    } catch (error) {
-      return rejectWithValue(
-        error.response?.data?.message || "Login failed"
-      );
+      const data = await authService.login(dto);
+      return data;
+    } catch (err) {
+      return rejectWithValue(err.response?.data?.message || err.message || 'Login failed');
     }
   }
 );
 
 export const registerUser = createAsyncThunk(
-  "auth/registerUser",
-  async (userData, { rejectWithValue }) => {
+  'auth/register',
+  async (dto, { rejectWithValue }) => {
     try {
-      return await authService.register(userData);
-    } catch (error) {
-      return rejectWithValue(
-        error.response?.data?.message || "Registration failed"
-      );
+      const data = await authService.register(dto);
+      return data;
+    } catch (err) {
+      return rejectWithValue(err.response?.data?.message || err.message || 'Registration failed');
     }
   }
 );
 
 export const fetchAllUsers = createAsyncThunk(
-  "auth/fetchAllUsers",
+  'auth/fetchAllUsers',
   async (_, { rejectWithValue }) => {
     try {
-      return await authService.getAllUsers();
-    } catch (error) {
-      return rejectWithValue(
-        error.response?.data?.message || "Unable to fetch users"
-      );
+      const data = await authService.getAllUsers();
+      return data;
+    } catch (err) {
+      return rejectWithValue(err.response?.data?.message || err.message || 'Failed to fetch users');
     }
   }
 );
 
 const initialState = {
-  token: localStorage.getItem("draftdash_token"),
-  username: localStorage.getItem("draftdash_username"),
-  role: localStorage.getItem("draftdash_role"),
-  userId: localStorage.getItem("draftdash_userId"),
-  users: [],
+  token: typeof window !== 'undefined' && window.localStorage ? localStorage.getItem('draftdash_token') : null,
+  username: typeof window !== 'undefined' && window.localStorage ? localStorage.getItem('draftdash_username') : null,
+  role: typeof window !== 'undefined' && window.localStorage ? localStorage.getItem('draftdash_role') : null,
+  userId: typeof window !== 'undefined' && window.localStorage ? localStorage.getItem('draftdash_userId') : null,
+  allUsers: [],
   loading: false,
-  success: false,
-  error: null,
-  isAuthenticated: !!localStorage.getItem("draftdash_token")
+  error: null
 };
 
 const authSlice = createSlice({
-  name: "auth",
+  name: 'auth',
   initialState,
   reducers: {
     logout: (state) => {
-      authService.logout();
       state.token = null;
       state.username = null;
       state.role = null;
       state.userId = null;
-      state.users = [];
+      state.allUsers = [];
       state.loading = false;
-      state.success = false;
       state.error = null;
-      state.isAuthenticated = false;
+      if (typeof window !== 'undefined' && window.localStorage) {
+        localStorage.removeItem('draftdash_token');
+        localStorage.removeItem('draftdash_username');
+        localStorage.removeItem('draftdash_role');
+        localStorage.removeItem('draftdash_userId');
+      }
     },
-
     clearAuthError: (state) => {
       state.error = null;
-    },
-
-    clearAuthSuccess: (state) => {
-      state.success = false;
     }
   },
-
   extraReducers: (builder) => {
     builder
-
+      // loginUser
       .addCase(loginUser.pending, (state) => {
         state.loading = true;
         state.error = null;
-        state.success = false;
       })
-
       .addCase(loginUser.fulfilled, (state, action) => {
         state.loading = false;
-        state.success = true;
-        state.token = action.payload.token;
-        state.username = action.payload.username;
-        state.role = action.payload.role;
-        state.userId = action.payload.userId;
-        state.isAuthenticated = true;
+        state.token = action.payload.token || null;
+        state.username = action.payload.username || null;
+        state.role = action.payload.role || null;
+        state.userId = action.payload.userId || action.payload.userid || null;
+        if (typeof window !== 'undefined' && window.localStorage) {
+          if (action.payload.token) localStorage.setItem('draftdash_token', action.payload.token);
+          if (action.payload.username) localStorage.setItem('draftdash_username', action.payload.username);
+          if (action.payload.role) localStorage.setItem('draftdash_role', action.payload.role);
+          if (action.payload.userId) localStorage.setItem('draftdash_userId', action.payload.userId);
+        }
       })
-
       .addCase(loginUser.rejected, (state, action) => {
         state.loading = false;
-        state.success = false;
-        state.error = action.payload;
-        state.isAuthenticated = false;
+        state.error = action.payload || 'Login failed';
       })
-
+      // registerUser
       .addCase(registerUser.pending, (state) => {
         state.loading = true;
         state.error = null;
-        state.success = false;
       })
-
-      .addCase(registerUser.fulfilled, (state) => {
+      .addCase(registerUser.fulfilled, (state, action) => {
         state.loading = false;
-        state.success = true;
+        state.token = action.payload.token || null;
+        state.username = action.payload.username || null;
+        state.role = action.payload.role || null;
+        state.userId = action.payload.userId || action.payload.userid || null;
+        if (typeof window !== 'undefined' && window.localStorage) {
+          if (action.payload.token) localStorage.setItem('draftdash_token', action.payload.token);
+          if (action.payload.username) localStorage.setItem('draftdash_username', action.payload.username);
+          if (action.payload.role) localStorage.setItem('draftdash_role', action.payload.role);
+          if (action.payload.userId) localStorage.setItem('draftdash_userId', action.payload.userId);
+        }
       })
-
       .addCase(registerUser.rejected, (state, action) => {
         state.loading = false;
-        state.success = false;
-        state.error = action.payload;
+        state.error = action.payload || 'Registration failed';
       })
-
-      .addCase(fetchAllUsers.pending, (state) => {
-        state.loading = true;
-      })
-
+      // fetchAllUsers
       .addCase(fetchAllUsers.fulfilled, (state, action) => {
-        state.loading = false;
-        state.users = action.payload;
-      })
-
-      .addCase(fetchAllUsers.rejected, (state, action) => {
-        state.loading = false;
-        state.error = action.payload;
+        state.allUsers = action.payload || [];
       });
   }
 });
 
-export const {
-  logout,
-  clearAuthError,
-  clearAuthSuccess
-} = authSlice.actions;
-
+export const { logout, clearAuthError } = authSlice.actions;
 export default authSlice.reducer;

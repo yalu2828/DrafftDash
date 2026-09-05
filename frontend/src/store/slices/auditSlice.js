@@ -1,155 +1,76 @@
-import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import auditService from "../../services/auditService";
+import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
+import auditService from '../../services/auditService';
 
 export const fetchDocumentAuditTrail = createAsyncThunk(
-  "audit/fetchDocumentAuditTrail",
-  async (documentId, { rejectWithValue }) => {
+  'audit/fetchForDocument',
+  async (docId, { rejectWithValue }) => {
     try {
-      return await auditService.getDocumentAuditTrail(documentId);
-    } catch (error) {
-      return rejectWithValue(
-        error.response?.data?.message || "Failed to fetch audit trail"
-      );
+      const data = await auditService.getDocumentTrail(docId);
+      return data;
+    } catch (err) {
+      return rejectWithValue(err.response?.data?.message || err.message || 'Failed to fetch audit trail');
     }
   }
 );
 
 export const fetchRecentActivity = createAsyncThunk(
-  "audit/fetchRecentActivity",
+  'audit/fetchRecent',
   async (_, { rejectWithValue }) => {
     try {
-      return await auditService.getRecentActivity();
-    } catch (error) {
-      return rejectWithValue(
-        error.response?.data?.message || "Failed to fetch recent activity"
-      );
-    }
-  }
-);
-
-export const fetchWorkspaceActivity = createAsyncThunk(
-  "audit/fetchWorkspaceActivity",
-  async (workspaceId, { rejectWithValue }) => {
-    try {
-      return await auditService.getActivityByWorkspace(workspaceId);
-    } catch (error) {
-      return rejectWithValue(
-        error.response?.data?.message || "Failed to fetch workspace activity"
-      );
-    }
-  }
-);
-
-export const fetchUserActivity = createAsyncThunk(
-  "audit/fetchUserActivity",
-  async (userId, { rejectWithValue }) => {
-    try {
-      return await auditService.getActivityByUser(userId);
-    } catch (error) {
-      return rejectWithValue(
-        error.response?.data?.message || "Failed to fetch user activity"
-      );
+      const data = await auditService.getRecentActivity();
+      return data;
+    } catch (err) {
+      return rejectWithValue(err.response?.data?.message || err.message || 'Failed to fetch recent activity');
     }
   }
 );
 
 const initialState = {
-  auditTrail: [],
+  items: [],
   recentActivity: [],
-  workspaceActivity: [],
-  userActivity: [],
+  selectedItem: null,
   loading: false,
-  success: false,
   error: null
 };
 
 const auditSlice = createSlice({
-  name: "audit",
+  name: 'audit',
   initialState,
-
   reducers: {
     clearAuditError: (state) => {
       state.error = null;
-    },
-
-    clearAuditSuccess: (state) => {
-      state.success = false;
-    },
-
-    clearAuditData: (state) => {
-      state.auditTrail = [];
-      state.recentActivity = [];
-      state.workspaceActivity = [];
-      state.userActivity = [];
     }
   },
-
   extraReducers: (builder) => {
     builder
-
+      // fetchDocumentAuditTrail
       .addCase(fetchDocumentAuditTrail.pending, (state) => {
         state.loading = true;
         state.error = null;
       })
-
       .addCase(fetchDocumentAuditTrail.fulfilled, (state, action) => {
         state.loading = false;
-        state.auditTrail = action.payload;
+        state.items = action.payload || [];
       })
-
       .addCase(fetchDocumentAuditTrail.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.payload;
+        state.error = action.payload || 'Failed to fetch audit trail';
       })
-
+      // fetchRecentActivity
       .addCase(fetchRecentActivity.pending, (state) => {
         state.loading = true;
+        state.error = null;
       })
-
       .addCase(fetchRecentActivity.fulfilled, (state, action) => {
         state.loading = false;
-        state.recentActivity = action.payload;
+        state.recentActivity = action.payload || [];
       })
-
       .addCase(fetchRecentActivity.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.payload;
-      })
-
-      .addCase(fetchWorkspaceActivity.pending, (state) => {
-        state.loading = true;
-      })
-
-      .addCase(fetchWorkspaceActivity.fulfilled, (state, action) => {
-        state.loading = false;
-        state.workspaceActivity = action.payload;
-      })
-
-      .addCase(fetchWorkspaceActivity.rejected, (state, action) => {
-        state.loading = false;
-        state.error = action.payload;
-      })
-
-      .addCase(fetchUserActivity.pending, (state) => {
-        state.loading = true;
-      })
-
-      .addCase(fetchUserActivity.fulfilled, (state, action) => {
-        state.loading = false;
-        state.userActivity = action.payload;
-      })
-
-      .addCase(fetchUserActivity.rejected, (state, action) => {
-        state.loading = false;
-        state.error = action.payload;
+        state.error = action.payload || 'Failed to fetch recent activity';
       });
   }
 });
 
-export const {
-  clearAuditError,
-  clearAuditSuccess,
-  clearAuditData
-} = auditSlice.actions;
-
+export const { clearAuditError } = auditSlice.actions;
 export default auditSlice.reducer;

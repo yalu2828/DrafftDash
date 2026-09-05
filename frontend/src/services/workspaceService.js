@@ -1,30 +1,29 @@
-import api from "./api";
+import axios from './api';
 
 const workspaceService = {
-  getAll(username) {
-    return api.get("/api/workspaces", {
-      params: { username }
-    });
+  getAll: async () => {
+    const res = await axios.get('/api/workspaces');
+    return res.data;
   },
-
-  getById(id) {
-    return api.get(`/api/workspaces/${id}`);
+  getById: async (id) => {
+    const res = await axios.get(`/api/workspaces/${id}`);
+    return res.data;
   },
-
-  getSummary(id) {
-    return api.get(`/api/workspaces/${id}/summary`);
+  getSummary: async (id) => {
+    const res = await axios.get(`/api/workspaces/${id}/summary`);
+    return res.data;
   },
-
-  create(dto) {
-    return api.post("/api/workspaces", dto);
+  create: async (dto) => {
+    const res = await axios.post('/api/workspaces', dto);
+    return res.data;
   },
-
-  inviteMember(workspaceId, dto) {
-    return api.post(`/api/workspaces/${workspaceId}/members`, dto);
+  inviteMember: async (workspaceId, dto) => {
+    const res = await axios.post(`/api/workspaces/${workspaceId}/members`, dto);
+    return res.data;
   },
-
-  archive(id) {
-    return api.delete(`/api/workspaces/${id}/archive`);
+  archive: async (id) => {
+    const res = await axios.delete(`/api/workspaces/${id}/archive`);
+    return res.data;
   }
 };
 

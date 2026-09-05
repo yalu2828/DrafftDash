@@ -1,263 +1,172 @@
-import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import documentService from "../../services/documentService";
+import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
+import documentService from '../../services/documentService';
 
 export const fetchDocuments = createAsyncThunk(
-  "documents/fetchDocuments",
+  'documents/fetchAll',
   async (workspaceId, { rejectWithValue }) => {
     try {
-      return await documentService.getAll(workspaceId);
-    } catch (error) {
-      return rejectWithValue(
-        error.response?.data?.message || "Failed to fetch documents"
-      );
-    }
-  }
-);
-
-export const fetchDocumentById = createAsyncThunk(
-  "documents/fetchDocumentById",
-  async (documentId, { rejectWithValue }) => {
-    try {
-      return await documentService.getById(documentId);
-    } catch (error) {
-      return rejectWithValue(
-        error.response?.data?.message || "Document not found"
-      );
+      const data = await documentService.getAll(workspaceId);
+      return data;
+    } catch (err) {
+      return rejectWithValue(err.response?.data?.message || err.message || 'Failed to fetch documents');
     }
   }
 );
 
 export const createDocument = createAsyncThunk(
-  "documents/createDocument",
-  async (documentData, { rejectWithValue }) => {
+  'documents/create',
+  async (dto, { rejectWithValue }) => {
     try {
-      return await documentService.create(documentData);
-    } catch (error) {
-      return rejectWithValue(
-        error.response?.data?.message || "Document creation failed"
-      );
+      const data = await documentService.create(dto);
+      return data;
+    } catch (err) {
+      return rejectWithValue(err.response?.data?.message || err.message || 'Failed to create document');
     }
   }
 );
 
 export const updateDocument = createAsyncThunk(
-  "documents/updateDocument",
-  async ({ id, documentData }, { rejectWithValue }) => {
+  'documents/update',
+  async ({ id, dto }, { rejectWithValue }) => {
     try {
-      return await documentService.update(id, documentData);
-    } catch (error) {
-      return rejectWithValue(
-        error.response?.data?.message || "Document update failed"
-      );
+      const data = await documentService.update(id, dto);
+      return data;
+    } catch (err) {
+      return rejectWithValue(err.response?.data?.message || err.message || 'Failed to update document');
     }
   }
 );
 
 export const submitDocument = createAsyncThunk(
-  "documents/submitDocument",
-  async (documentId, { rejectWithValue }) => {
+  'documents/submit',
+  async (id, { rejectWithValue }) => {
     try {
-      return await documentService.submit(documentId);
-    } catch (error) {
-      return rejectWithValue(
-        error.response?.data?.message || "Submission failed"
-      );
+      const data = await documentService.submit(id);
+      return data;
+    } catch (err) {
+      return rejectWithValue(err.response?.data?.message || err.message || 'Failed to submit document');
     }
   }
 );
 
 export const retractDocument = createAsyncThunk(
-  "documents/retractDocument",
-  async (documentId, { rejectWithValue }) => {
+  'documents/retract',
+  async (id, { rejectWithValue }) => {
     try {
-      return await documentService.retract(documentId);
-    } catch (error) {
-      return rejectWithValue(
-        error.response?.data?.message || "Retraction failed"
-      );
+      const data = await documentService.retract(id);
+      return data;
+    } catch (err) {
+      return rejectWithValue(err.response?.data?.message || err.message || 'Failed to retract document');
     }
   }
 );
 
 export const archiveDocument = createAsyncThunk(
-  "documents/archiveDocument",
-  async (documentId, { rejectWithValue }) => {
+  'documents/archive',
+  async (id, { rejectWithValue }) => {
     try {
-      await documentService.archive(documentId);
-      return documentId;
-    } catch (error) {
-      return rejectWithValue(
-        error.response?.data?.message || "Archive failed"
-      );
+      await documentService.archive(id);
+      return id;
+    } catch (err) {
+      return rejectWithValue(err.response?.data?.message || err.message || 'Failed to archive document');
     }
   }
 );
 
 const initialState = {
-  documents: [],
-  selectedDocument: null,
-  searchTerm: "",
-  filterStatus: "ALL",
+  items: [],
+  selectedItem: null,
+  filterByStatus: '',
+  searchQuery: '',
   loading: false,
-  success: false,
   error: null
 };
 
 const documentSlice = createSlice({
-  name: "documents",
+  name: 'documents',
   initialState,
   reducers: {
-    setDocumentSearchTerm: (state, action) => {
-      state.searchTerm = action.payload;
+    setDocumentFilter: (state, action) => {
+      state.filterByStatus = action.payload;
     },
-
-    setDocumentFilterStatus: (state, action) => {
-      state.filterStatus = action.payload;
+    setDocumentSearch: (state, action) => {
+      state.searchQuery = action.payload;
     },
-
     clearDocumentError: (state) => {
       state.error = null;
     },
-
-    clearDocumentSuccess: (state) => {
-      state.success = false;
-    },
-
-    clearSelectedDocument: (state) => {
-      state.selectedDocument = null;
+    setSelectedDocument: (state, action) => {
+      state.selectedItem = action.payload;
     }
   },
-
   extraReducers: (builder) => {
     builder
-
+      // fetchDocuments
       .addCase(fetchDocuments.pending, (state) => {
         state.loading = true;
         state.error = null;
       })
-
       .addCase(fetchDocuments.fulfilled, (state, action) => {
         state.loading = false;
-        state.documents = action.payload;
+        state.items = action.payload || [];
       })
-
       .addCase(fetchDocuments.rejected, (state, action) => {
         state.loading = false;
-        state.error = action.payload;
+        state.error = action.payload || 'Failed to fetch documents';
       })
-
-      .addCase(fetchDocumentById.pending, (state) => {
-        state.loading = true;
-        state.error = null;
-      })
-
-      .addCase(fetchDocumentById.fulfilled, (state, action) => {
-        state.loading = false;
-        state.selectedDocument = action.payload;
-      })
-
-      .addCase(fetchDocumentById.rejected, (state, action) => {
-        state.loading = false;
-        state.error = action.payload;
-      })
-
-      .addCase(createDocument.pending, (state) => {
-        state.loading = true;
-        state.error = null;
-        state.success = false;
-      })
-
+      // createDocument
       .addCase(createDocument.fulfilled, (state, action) => {
-        state.loading = false;
-        state.success = true;
-        state.documents.unshift(action.payload);
+        if (action.payload) {
+          state.items.unshift(action.payload);
+        }
       })
-
-      .addCase(createDocument.rejected, (state, action) => {
-        state.loading = false;
-        state.error = action.payload;
-      })
-
-      .addCase(updateDocument.pending, (state) => {
-        state.loading = true;
-      })
-
+      // updateDocument
       .addCase(updateDocument.fulfilled, (state, action) => {
-        state.loading = false;
-        state.success = true;
-
-        state.documents = state.documents.map((document) =>
-          document.id === action.payload.id ? action.payload : document
-        );
-
-        state.selectedDocument = action.payload;
+        const updated = action.payload;
+        if (updated) {
+          const idx = state.items.findIndex((d) => d.id === updated.id);
+          if (idx !== -1) state.items[idx] = updated;
+          if (state.selectedItem && state.selectedItem.id === updated.id) {
+            state.selectedItem = updated;
+          }
+        }
       })
-
-      .addCase(updateDocument.rejected, (state, action) => {
-        state.loading = false;
-        state.error = action.payload;
-      })
-
+      // submitDocument
       .addCase(submitDocument.fulfilled, (state, action) => {
-        state.success = true;
-
-        state.documents = state.documents.map((document) =>
-          document.id === action.payload.id ? action.payload : document
-        );
-
-        state.selectedDocument = action.payload;
+        const updated = action.payload;
+        const id = updated?.id || action.meta?.arg;
+        const idx = state.items.findIndex((d) => d.id === id);
+        if (idx !== -1) {
+          state.items[idx] = updated || { ...state.items[idx], currentStatus: 'IN_REVIEW' };
+        }
+        if (state.selectedItem && state.selectedItem.id === id) {
+          state.selectedItem = updated || { ...state.selectedItem, currentStatus: 'IN_REVIEW' };
+        }
       })
-
+      // retractDocument
       .addCase(retractDocument.fulfilled, (state, action) => {
-        state.success = true;
-
-        state.documents = state.documents.map((document) =>
-          document.id === action.payload.id ? action.payload : document
-        );
-
-        state.selectedDocument = action.payload;
+        const updated = action.payload;
+        const id = updated?.id || action.meta?.arg;
+        const idx = state.items.findIndex((d) => d.id === id);
+        if (idx !== -1) {
+          state.items[idx] = updated || { ...state.items[idx], currentStatus: 'DRAFT' };
+        }
+        if (state.selectedItem && state.selectedItem.id === id) {
+          state.selectedItem = updated || { ...state.selectedItem, currentStatus: 'DRAFT' };
+        }
       })
-
+      // archiveDocument
       .addCase(archiveDocument.fulfilled, (state, action) => {
-        state.success = true;
-
-        state.documents = state.documents.filter(
-          (document) => document.id !== action.payload
-        );
-
-        if (state.selectedDocument?.id === action.payload) {
-          state.selectedDocument = null;
-        }
-      })
-
-      .addMatcher(
-        (action) =>
-          action.type.startsWith("documents/") &&
-          action.type.endsWith("/pending"),
-        (state) => {
-          state.loading = true;
-          state.error = null;
-        }
-      )
-
-      .addMatcher(
-        (action) =>
-          action.type.startsWith("documents/") &&
-          action.type.endsWith("/rejected"),
-        (state, action) => {
-          state.loading = false;
-          state.error = action.payload;
-        }
-      );
+        state.items = state.items.filter((d) => d.id !== action.payload);
+      });
   }
 });
 
 export const {
-  setDocumentSearchTerm,
-  setDocumentFilterStatus,
+  setDocumentFilter,
+  setDocumentSearch,
   clearDocumentError,
-  clearDocumentSuccess,
-  clearSelectedDocument
+  setSelectedDocument
 } = documentSlice.actions;
 
 export default documentSlice.reducer;
