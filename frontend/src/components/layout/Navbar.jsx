@@ -1,124 +1,106 @@
-import React from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { useDispatch, useSelector } from "react-redux";
-import { logout } from "../../store/slices/authSlice";
+import React from 'react';
+import { NavLink, useNavigate } from 'react-router-dom';
+import { useDispatch, useSelector } from 'react-redux';
+import { logout } from '../../store/slices/authSlice';
 
 const Navbar = () => {
-  const navigate = useNavigate();
   const dispatch = useDispatch();
-
-  const { isAuthenticated, username, role } = useSelector(
-    (state) => state.auth
-  );
+  const navigate = useNavigate();
+  const { token, username, role } = useSelector((state) => state.auth || {});
 
   const handleLogout = () => {
     dispatch(logout());
-    navigate("/login");
+    navigate('/login');
   };
 
+  const isDirector = role === 'PROJECT_DIRECTOR';
+  const isCreator = role === 'CONTENT_CREATOR';
+  const isReviewer = role === 'QUALITY_REVIEWER';
+
   return (
-    <nav className="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm">
-      <div className="container-fluid">
-        <Link className="navbar-brand fw-bold d-flex align-items-center" to="/">
-          <div
-            className="rounded-circle bg-white text-primary fw-bold me-2 d-flex align-items-center justify-content-center"
-            style={{ width: "36px", height: "36px" }}
+    <header className="app-navbar">
+      <div className="navbar-container">
+        <div className="navbar-brand">
+          <NavLink to="/" className="brand-link">
+            <span className="brand-logo">DD</span>
+            <span className="brand-title">DraftDash</span>
+          </NavLink>
+        </div>
+
+        <nav className="navbar-links" aria-label="Main Navigation">
+          <NavLink
+            to="/"
+            end
+            className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
           >
-            DD
-          </div>
-          <span>DraftDash</span>
-        </Link>
+            Home
+          </NavLink>
 
-        <button
-          className="navbar-toggler"
-          type="button"
-          data-bs-toggle="collapse"
-          data-bs-target="#draftdash-navbar"
-        >
-          <span className="navbar-toggler-icon"></span>
-        </button>
+          <NavLink
+            to="/workspaces"
+            className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
+          >
+            Workspaces
+          </NavLink>
 
-        <div className="collapse navbar-collapse" id="draftdash-navbar">
-          <ul className="navbar-nav me-auto">
-            <li className="nav-item">
-              <Link className="nav-link" to="/">
-                Home
-              </Link>
-            </li>
+          <NavLink
+            to="/documents"
+            className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
+          >
+            Documents
+          </NavLink>
 
-            {isAuthenticated && (
-              <>
-                <li className="nav-item">
-                  <Link className="nav-link" to="/dashboard">
-                    Dashboard
-                  </Link>
-                </li>
+          {(isDirector || isCreator) && (
+            <NavLink
+              to="/versions"
+              className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
+            >
+              Versions
+            </NavLink>
+          )}
 
-                <li className="nav-item">
-                  <Link className="nav-link" to="/workspaces">
-                    Workspaces
-                  </Link>
-                </li>
+          {(isDirector || isReviewer) && (
+            <NavLink
+              to="/reviews"
+              className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
+            >
+              Reviews
+            </NavLink>
+          )}
 
-                <li className="nav-item">
-                  <Link className="nav-link" to="/documents">
-                    Documents
-                  </Link>
-                </li>
+          {isDirector && (
+            <NavLink
+              to="/audit"
+              className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
+            >
+              Audit Log
+            </NavLink>
+          )}
+        </nav>
 
-                <li className="nav-item">
-                  <Link className="nav-link" to="/reviews">
-                    Reviews
-                  </Link>
-                </li>
-
-                <li className="nav-item">
-                  <Link className="nav-link" to="/audit">
-                    Audit Trail
-                  </Link>
-                </li>
-
-                {role === "PROJECT_DIRECTOR" && (
-                  <li className="nav-item">
-                    <Link className="nav-link" to="/admin">
-                      Admin
-                    </Link>
-                  </li>
-                )}
-              </>
-            )}
-          </ul>
-
-          <div className="d-flex align-items-center">
-            {isAuthenticated ? (
-              <>
-                <span className="text-white me-3">
-                  {username} ({role})
-                </span>
-
-                <button
-                  className="btn btn-light btn-sm"
-                  id="logout-button"
-                  onClick={handleLogout}
-                >
-                  Logout
-                </button>
-              </>
-            ) : (
-              <>
-                <Link className="btn btn-outline-light btn-sm me-2" to="/login">
-                  Sign In
-                </Link>
-
-                <Link className="btn btn-light btn-sm" to="/register">
-                  Register
-                </Link>
-              </>
-            )}
-          </div>
+        <div className="navbar-actions">
+          {token ? (
+            <div className="user-profile">
+              <span className="welcome-text">
+                Welcome back, <strong>{username || 'User'}</strong>
+              </span>
+              {role && <span className="role-tag">{role}</span>}
+              <button
+                type="button"
+                className="btn-logout"
+                onClick={handleLogout}
+              >
+                Logout
+              </button>
+            </div>
+          ) : (
+            <NavLink to="/login" className="btn-login-nav">
+              Sign In
+            </NavLink>
+          )}
         </div>
       </div>
-    </nav>
+    </header>
   );
 };
 

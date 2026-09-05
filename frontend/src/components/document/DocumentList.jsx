@@ -1,122 +1,293 @@
-import React, { useEffect, useState } from "react";
-import { useDispatch, useSelector } from "react-redux";
-import { useNavigate, useSearchParams } from "react-router-dom";
-import { fetchDocuments } from "../../store/slices/documentSlice";
+import React, { useState, useEffect, useMemo } from 'react';
+import { useSelector, useDispatch } from 'react-redux';
+import { useLocation, useNavigate } from 'react-router-dom';
+import axios from 'axios';
+import SearchFilterBar from '../common/SearchFilterBar';
+import EmptyState from '../common/EmptyState';
+import ErrorHandler from '../ErrorHandler';
+import DocumentForm from './DocumentForm';
+import {
+  submitDocument,
+  retractDocument,
+  archiveDocument
+} from '../../store/slices/documentSlice';
+import { showNotification } from '../NotificationStack';
 
-function DocumentList() {
+const DocumentList = () => {
   const dispatch = useDispatch();
+  const location = useLocation();
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
+  const { role, username } = useSelector((state) => state.auth || {});
 
-  const workspaceId = searchParams.get("workspaceId") || "";
-  const documents = useSelector((state) => state.documents.documents || []);
-  const loading = useSelector((state) => state.documents.loading);
+  const [documents, setDocuments] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState('');
+  const [isFormOpen, setIsFormOpen] = useState(false);
+  const [editingDoc, setEditingDoc] = useState(null);
 
-  const [search, setSearch] = useState("");
-  const [statusFilter, setStatusFilter] = useState("ALL");
+  const query = new URLSearchParams(location.search);
+  const workspaceId = query.get('workspaceId');
 
   useEffect(() => {
-    dispatch(fetchDocuments(workspaceId));
-  }, [dispatch, workspaceId]);
+    let isMounted = true;
+    const fetchDocs = async () => {
+      setLoading(true);
+      setError(null);
+      try {
+        const url = workspaceId ? `/api/documents?workspaceId=${workspaceId}` : '/api/documents';
+        const res = await axios.get(url, {
+          params: workspaceId ? { workspaceId } : {}
+        });
+        if (isMounted) {
+          setDocuments(res.data || []);
+        }
+      } catch (err) {
+        if (isMounted) {
+          setError(err.response?.data?.message || err.message || 'Failed to load documents.');
+        }
+      } finally {
+        if (isMounted) {
+          setLoading(false);
+        }
+      }
+    };
 
-  const filteredDocuments = documents.filter((doc) => {
-    const title = (doc.title || "").toLowerCase();
-    const status = doc.status || "";
+    fetchDocs();
+    return () => {
+      isMounted = false;
+    };
+  }, [workspaceId]);
 
-    const matchesSearch = title.includes(search.toLowerCase());
-    const matchesStatus =
-      statusFilter === "ALL" || status === statusFilter;
+  const canCreate = role === 'CONTENT_CREATOR' || role === 'PROJECT_DIRECTOR';
+  const isCreator = role === 'CONTENT_CREATOR';
+  const isDirector = role === 'PROJECT_DIRECTOR';
 
-    return matchesSearch && matchesStatus;
-  });
+  const filteredDocs = useMemo(() => {
+    return documents.filter((doc) => {
+      const matchesSearch = !search || doc.title?.toLowerCase().includes(search.toLowerCase());
+      const matchesStatus = !statusFilter || doc.currentStatus === statusFilter;
+      return matchesSearch && matchesStatus;
+    });
+  }, [documents, search, statusFilter]);
+
+  const handleSubmitReview = async (id) => {
+    try {
+      await axios.post(`/api/documents/${id}/submit`);
+      dispatch(submitDocument(id));
+      showNotification('Document submitted for quality review.', 'success');
+      const res = await axios.get(workspaceId ? `/api/documents?workspaceId=${workspaceId}` : '/api/documents', {
+        params: workspaceId ? { workspaceId } : {}
+      });
+      setDocuments(res.data || []);
+    } catch (err) {
+      setError(err.response?.data?.message || 'Failed to submit document');
+    }
+  };
+
+  const handleRetract = async (id) => {
+    try {
+      await axios.post(`/api/documents/${id}/retract`);
+      dispatch(retractDocument(id));
+      showNotification('Review submission retracted.', 'success');
+      const res = await axios.get(workspaceId ? `/api/documents?workspaceId=${workspaceId}` : '/api/documents', {
+        params: workspaceId ? { workspaceId } : {}
+      });
+      setDocuments(res.data || []);
+    } catch (err) {
+      setError(err.response?.data?.message || 'Failed to retract submission');
+    }
+  };
+
+  const handleArchive = async (id) => {
+    if (window.confirm('Are you sure you want to archive this document?')) {
+      try {
+        await axios.post(`/api/documents/${id}/archive`);
+        dispatch(archiveDocument(id));
+        showNotification('Document archived.', 'success');
+        const res = await axios.get(workspaceId ? `/api/documents?workspaceId=${workspaceId}` : '/api/documents', {
+          params: workspaceId ? { workspaceId } : {}
+        });
+        setDocuments(res.data || []);
+      } catch (err) {
+        setError(err.response?.data?.message || 'Failed to archive document');
+      }
+    }
+  };
+
+  const reloadDocs = async () => {
+    try {
+      const res = await axios.get(workspaceId ? `/api/documents?workspaceId=${workspaceId}` : '/api/documents', {
+        params: workspaceId ? { workspaceId } : {}
+      });
+      setDocuments(res.data || []);
+    } catch {
+      // ignore
+    }
+  };
 
   return (
-    <div className="container mt-4">
-      <div className="d-flex justify-content-between align-items-center mb-4">
-        <h2>Documents</h2>
-
-        <button
-          className="btn btn-primary"
-          onClick={() => navigate("/documents/new")}
-        >
-          + New Document
-        </button>
-      </div>
-
-      <div className="row mb-3">
-        <div className="col-md-8">
-          <input
-            type="text"
-            className="form-control"
-            placeholder="Search documents..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
+    <div className="document-list-container">
+      <div className="page-header">
+        <div>
+          <h1 className="page-title">Documents</h1>
+          <p className="page-subtitle">
+            {workspaceId ? `Filtered by Workspace #${workspaceId}` : 'All repository documents'}
+          </p>
         </div>
 
-        <div className="col-md-4">
-          <select
-            className="form-select"
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
+        {canCreate && (
+          <button
+            type="button"
+            className="btn-primary"
+            onClick={() => {
+              setEditingDoc(null);
+              setIsFormOpen(true);
+            }}
           >
-            <option value="ALL">All Status</option>
-            <option value="DRAFT">Draft</option>
-            <option value="IN_REVIEW">In Review</option>
-            <option value="APPROVED">Approved</option>
-            <option value="REJECTED">Rejected</option>
-            <option value="ARCHIVED">Archived</option>
-          </select>
-        </div>
+            + New Document
+          </button>
+        )}
       </div>
 
-      {loading ? (
-        <div className="text-center">Loading documents...</div>
-      ) : filteredDocuments.length === 0 ? (
-        <div className="alert alert-secondary">
-          No documents available.
+      <ErrorHandler message={error} onDismiss={() => setError(null)} />
+
+      <SearchFilterBar
+        searchValue={search}
+        statusValue={statusFilter}
+        onSearchChange={setSearch}
+        onStatusChange={setStatusFilter}
+        onClear={() => {
+          setSearch('');
+          setStatusFilter('');
+        }}
+      />
+
+      {loading && (
+        <div className="loading-state">
+          <div className="spinner" />
+          <span>Loading documents...</span>
         </div>
-      ) : (
-        <table className="table table-bordered table-hover">
-          <thead>
-            <tr>
-              <th>Title</th>
-              <th>Status</th>
-              <th>Workspace</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
+      )}
 
-          <tbody>
-            {filteredDocuments.map((doc) => (
-              <tr key={doc.id}>
-                <td>{doc.title}</td>
-                <td>{doc.status}</td>
-                <td>{doc.workspaceName}</td>
-                <td>
-                  <button
-                    className="btn btn-sm btn-outline-primary me-2"
-                    onClick={() => navigate(`/documents/${doc.id}/edit`)}
-                  >
-                    Edit
-                  </button>
+      {!loading && filteredDocs.length === 0 && (
+        <EmptyState
+          title="No documents found"
+          description="There are no documents matching your criteria."
+          ctaLabel={canCreate ? '+ Create Document' : undefined}
+          onCta={canCreate ? () => setIsFormOpen(true) : undefined}
+        />
+      )}
 
+      {!loading && filteredDocs.length > 0 && (
+        <div className="document-grid">
+          {filteredDocs.map((doc) => (
+            <div key={doc.id} className="document-card">
+              <div className="doc-card-header">
+                <span className={`status-badge status-${doc.currentStatus?.toLowerCase()}`}>
+                  {doc.currentStatus}
+                </span>
+                <span className="doc-workspace-tag">
+                  {doc.workspaceName || `WS #${doc.workspaceId}`}
+                </span>
+              </div>
+
+              <h3 className="doc-title">{doc.title}</h3>
+              <p className="doc-meta">
+                Author: <strong>{doc.createdByUsername || 'Unknown'}</strong>
+              </p>
+
+              <div className="doc-actions">
+                <button
+                  type="button"
+                  className="btn-secondary btn-sm"
+                  onClick={() => navigate(`/versions?docId=${doc.id}`)}
+                >
+                  History
+                </button>
+
+                <button
+                  type="button"
+                  className="btn-secondary btn-sm"
+                  onClick={() => navigate(`/documents/${doc.id}/edit`)}
+                >
+                  Editor
+                </button>
+
+                {isCreator && (
+                  <>
+                    <button
+                      type="button"
+                      className="btn-secondary btn-sm"
+                      onClick={() => {
+                        setEditingDoc(doc);
+                        setIsFormOpen(true);
+                      }}
+                    >
+                      Edit
+                    </button>
+
+                    {doc.currentStatus === 'DRAFT' && (
+                      <button
+                        type="button"
+                        className="btn-accent btn-sm"
+                        onClick={() => handleSubmitReview(doc.id)}
+                      >
+                        Submit
+                      </button>
+                    )}
+
+                    {doc.currentStatus === 'IN_REVIEW' && (
+                      <button
+                        type="button"
+                        className="btn-warning btn-sm"
+                        onClick={() => handleRetract(doc.id)}
+                      >
+                        Retract
+                      </button>
+                    )}
+
+                    {(doc.currentStatus === 'APPROVED' || doc.currentStatus === 'REJECTED') && (
+                      <button
+                        type="button"
+                        className="btn-danger btn-sm"
+                        onClick={() => handleArchive(doc.id)}
+                      >
+                        Archive
+                      </button>
+                    )}
+                  </>
+                )}
+
+                {isDirector && (
                   <button
-                    className="btn btn-sm btn-outline-secondary"
-                    onClick={() =>
-                      navigate(`/documents/${doc.id}/versions`)
-                    }
+                    type="button"
+                    className="btn-danger btn-sm"
+                    onClick={() => handleArchive(doc.id)}
                   >
-                    History
+                    Archive
                   </button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {isFormOpen && (
+        <DocumentForm
+          initialData={editingDoc}
+          defaultWorkspaceId={workspaceId}
+          onClose={() => {
+            setIsFormOpen(false);
+            setEditingDoc(null);
+            reloadDocs();
+          }}
+        />
       )}
     </div>
   );
-}
+};
 
 export default DocumentList;
