@@ -1,45 +1,31 @@
 import api from "./api";
 
-
 const workspaceService = {
-  
-  async getAll() {
-    const response = await api.get("/api/workspaces");
-    return response.data;
+  getAll(username) {
+    return api.get("/api/workspaces", {
+      params: { username }
+    });
   },
 
-  async getById(id) {
-    const response = await api.get(`/api/workspaces/${id}`);
-    return response.data;
+  getById(id) {
+    return api.get(`/api/workspaces/${id}`);
   },
 
-  
-  async getSummary(id) {
-    const response = await api.get(`/api/workspaces/${id}/summary`);
-    return response.data;
+  getSummary(id) {
+    return api.get(`/api/workspaces/${id}/summary`);
   },
 
- 
-  async create(dto) {
-    const response = await api.post("/api/workspaces", dto);
-    return response.data;
+  create(dto) {
+    return api.post("/api/workspaces", dto);
   },
 
-  
-  async inviteMember(workspaceId, dto) {
-    const response = await api.post(
-      `/api/workspaces/${workspaceId}/members`,
-      dto
-    );
-
-    return response.data;
+  inviteMember(workspaceId, dto) {
+    return api.post(`/api/workspaces/${workspaceId}/members`, dto);
   },
 
-  
-  async archive(id) {
-    const response = await api.delete(`/api/workspaces/${id}/archive`);
-    return response.data;
-  },
+  archive(id) {
+    return api.delete(`/api/workspaces/${id}/archive`);
+  }
 };
 
 export default workspaceService;
