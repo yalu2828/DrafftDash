@@ -2,10 +2,10 @@ import React from "react";
 import { useSelector } from "react-redux";
 import { Navigate, Route, Routes } from "react-router-dom";
 
-import NotificationStack from "./components/NotificationStack";
 import Navbar from "./components/layout/Navbar";
-import Login from "./components/Login";
+import NotificationStack from "./components/NotificationStack";
 
+import Login from "./components/Login";
 import Dashboard from "./components/dashboard/Dashboard";
 
 import WorkspaceList from "./components/workspace/WorkspaceList";
@@ -38,7 +38,7 @@ function App() {
   const token = useSelector((state) => state.auth.token);
 
   return (
-    <div className="app-container min-vh-100 bg-light">
+    <div className="app-container">
       <NotificationStack />
 
       {token && <Navbar />}
