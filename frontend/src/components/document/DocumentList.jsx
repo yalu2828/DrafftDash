@@ -1,151 +1,122 @@
-import React, { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { fetchDocuments } from "../../store/slices/documentSlice";
-import SearchFilterBar from "../common/SearchFilterBar";
-import EmptyState from "../common/EmptyState";
-import documentService from "../../services/documentService";
 
-const DocumentList = () => {
+function DocumentList() {
   const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
 
-  const { documents, loading } = useSelector((state) => state.documents);
-  const { role, token } = useSelector((state) => state.auth);
+  const workspaceId = searchParams.get("workspaceId") || "";
+  const documents = useSelector((state) => state.documents.documents || []);
+  const loading = useSelector((state) => state.documents.loading);
 
-  const [searchTerm, setSearchTerm] = useState("");
-  const [filterStatus, setFilterStatus] = useState("ALL");
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("ALL");
 
   useEffect(() => {
-    dispatch(fetchDocuments());
+    dispatch(fetchDocuments(workspaceId));
+  }, [dispatch, workspaceId]);
 
-    documentService.getAll(undefined, token).catch(() => {});
-  }, [dispatch, token]);
+  const filteredDocuments = documents.filter((doc) => {
+    const title = (doc.title || "").toLowerCase();
+    const status = doc.status || "";
 
-  const filteredDocuments = useMemo(() => {
-    return documents.filter((document) => {
-      const matchesSearch = (document.title || "")
-        .toLowerCase()
-        .includes(searchTerm.toLowerCase());
+    const matchesSearch = title.includes(search.toLowerCase());
+    const matchesStatus =
+      statusFilter === "ALL" || status === statusFilter;
 
-      const matchesStatus =
-        filterStatus === "ALL" || document.status === filterStatus;
-
-      return matchesSearch && matchesStatus;
-    });
-  }, [documents, searchTerm, filterStatus]);
-
-  if (loading) {
-    return (
-      <div className="container py-5 text-center">
-        <div className="spinner-border text-primary" role="status"></div>
-
-        <p className="mt-3">Loading documents...</p>
-      </div>
-    );
-  }
+    return matchesSearch && matchesStatus;
+  });
 
   return (
-    <div className="container py-4">
+    <div className="container mt-4">
       <div className="d-flex justify-content-between align-items-center mb-4">
-        <div>
-          <h2 className="fw-bold text-primary">Documents</h2>
+        <h2>Documents</h2>
 
-          <p className="text-muted mb-0">
-            Manage secure documents inside DraftDash.
-          </p>
-        </div>
-
-        {role !== "GUEST_OBSERVER" && role !== "GUEST" && (
-          <Link
-            to="/documents/new"
-            className="btn btn-primary"
-            id="new-document-button"
-          >
-            New Document
-          </Link>
-        )}
+        <button
+          className="btn btn-primary"
+          onClick={() => navigate("/documents/new")}
+        >
+          + New Document
+        </button>
       </div>
 
-      <SearchFilterBar
-        searchValue={searchTerm}
-        onSearchChange={setSearchTerm}
-        filterValue={filterStatus}
-        onFilterChange={setFilterStatus}
-        placeholder="Search by document title"
-      />
-
-      {filteredDocuments.length === 0 ? (
-        <EmptyState
-          title="No documents found"
-          description="Create your first document or modify your search."
-        />
-      ) : (
-        <div className="row g-4">
-          {filteredDocuments.map((document) => (
-            <div className="col-md-6 col-lg-4" key={document.id}>
-              <div className="card border-0 shadow-sm h-100">
-                <div className="card-body">
-                  <div className="d-flex justify-content-between align-items-start mb-3">
-                    <h5 className="fw-bold">{document.title}</h5>
-
-                    <span
-                      className={`badge ${
-                        document.status === "APPROVED"
-                          ? "bg-success"
-                          : document.status === "IN_REVIEW"
-                          ? "bg-warning text-dark"
-                          : document.status === "REJECTED"
-                          ? "bg-danger"
-                          : "bg-secondary"
-                      }`}
-                    >
-                      {document.status}
-                    </span>
-                  </div>
-
-                  <p className="text-muted">
-                    {document.description || "No description available."}
-                  </p>
-
-                  <div className="small text-secondary mb-3">
-                    <div>Workspace: {document.workspaceName}</div>
-
-                    <div>Version: {document.version || "1.0"}</div>
-
-                    <div>Author: {document.authorName}</div>
-                  </div>
-
-                  <div className="d-grid gap-2">
-                    <Link
-                      to={`/documents/${document.id}`}
-                      className="btn btn-outline-primary btn-sm"
-                    >
-                      View Document
-                    </Link>
-
-                    {role !== "GUEST_OBSERVER" && role !== "GUEST" && (
-                      <Link
-                        to={`/documents/${document.id}/edit`}
-                        className="btn btn-outline-secondary btn-sm"
-                      >
-                        Edit Document
-                      </Link>
-                    )}
-                  </div>
-                </div>
-
-                <div className="card-footer bg-white border-0">
-                  <small className="text-muted">
-                    Last Updated: {document.updatedAt}
-                  </small>
-                </div>
-              </div>
-            </div>
-          ))}
+      <div className="row mb-3">
+        <div className="col-md-8">
+          <input
+            type="text"
+            className="form-control"
+            placeholder="Search documents..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
         </div>
+
+        <div className="col-md-4">
+          <select
+            className="form-select"
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+          >
+            <option value="ALL">All Status</option>
+            <option value="DRAFT">Draft</option>
+            <option value="IN_REVIEW">In Review</option>
+            <option value="APPROVED">Approved</option>
+            <option value="REJECTED">Rejected</option>
+            <option value="ARCHIVED">Archived</option>
+          </select>
+        </div>
+      </div>
+
+      {loading ? (
+        <div className="text-center">Loading documents...</div>
+      ) : filteredDocuments.length === 0 ? (
+        <div className="alert alert-secondary">
+          No documents available.
+        </div>
+      ) : (
+        <table className="table table-bordered table-hover">
+          <thead>
+            <tr>
+              <th>Title</th>
+              <th>Status</th>
+              <th>Workspace</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            {filteredDocuments.map((doc) => (
+              <tr key={doc.id}>
+                <td>{doc.title}</td>
+                <td>{doc.status}</td>
+                <td>{doc.workspaceName}</td>
+                <td>
+                  <button
+                    className="btn btn-sm btn-outline-primary me-2"
+                    onClick={() => navigate(`/documents/${doc.id}/edit`)}
+                  >
+                    Edit
+                  </button>
+
+                  <button
+                    className="btn btn-sm btn-outline-secondary"
+                    onClick={() =>
+                      navigate(`/documents/${doc.id}/versions`)
+                    }
+                  >
+                    History
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       )}
     </div>
   );
-};
+}
 
 export default DocumentList;
