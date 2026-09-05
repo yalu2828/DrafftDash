@@ -3,9 +3,11 @@ import { useDispatch, useSelector } from "react-redux";
 import { Link, useNavigate } from "react-router-dom";
 import { loginUser, clearAuthError } from "../store/slices/authSlice";
 
+
 const Login = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const [showPassword, setShowPassword] = useState(false);
 
   const { loading, error, isAuthenticated } = useSelector(
     (state) => state.auth
@@ -88,22 +90,29 @@ const Login = () => {
             />
           </div>
 
-          <div className="mb-4">
-            <label htmlFor="login-password" className="form-label">
-              Password
-            </label>
-
+        <div className="mb-3">
+          <label className="form-label">Password</label>
+        
+          <div className="input-group">
             <input
-              id="login-password"
-              name="password"
-              type="password"
+              id="password"
+              type={showPassword ? "text" : "password"}
               className="form-control"
-              placeholder="Minimum 8 characters"
-              value={formData.password}
-              onChange={handleChange}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Enter password"
               required
             />
+        
+            <button
+              type="button"
+              className="btn btn-outline-secondary"
+              onClick={() => setShowPassword(!showPassword)}
+            >
+              {showPassword ? "Hide" : "Show"}
+            </button>
           </div>
+        </div>
 
           <button
             id="login-submit"
