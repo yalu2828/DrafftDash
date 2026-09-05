@@ -9,10 +9,6 @@ const api = axios.create({
   timeout: 15000,
 });
 
-/* -------------------------------------------------------------------------- */
-/* Request Interceptor                                                        */
-/* -------------------------------------------------------------------------- */
-
 api.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem("draftdash_token");
@@ -26,22 +22,19 @@ api.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
-/* -------------------------------------------------------------------------- */
-/* Response Interceptor                                                       */
-/* -------------------------------------------------------------------------- */
 
 api.interceptors.response.use(
   (response) => response,
 
   (error) => {
     if (error.response?.status === 401) {
-      // Remove expired session
+      
       localStorage.removeItem("draftdash_token");
       localStorage.removeItem("draftdash_username");
       localStorage.removeItem("draftdash_role");
       localStorage.removeItem("draftdash_userId");
 
-      // Redirect to Login page
+      
       window.location.href = "/login";
     }
 
