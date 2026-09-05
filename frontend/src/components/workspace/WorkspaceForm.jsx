@@ -1,97 +1,132 @@
-import React, { useEffect, useState } from "react";
-import { useDispatch } from "react-redux";
-import { useNavigate } from "react-router-dom";
+import React, { useState } from 'react';
+import { useDispatch } from 'react-redux';
+import { createWorkspace } from '../../store/slices/workspaceSlice';
+import { showNotification } from '../NotificationStack';
 
-import {
-  createWorkspace,
-  fetchWorkspaces,
-} from "../../store/slices/workspaceSlice";
-
-function WorkspaceForm() {
+const WorkspaceForm = ({ onClose, onCreated }) => {
   const dispatch = useDispatch();
-  const navigate = useNavigate();
+  const [name, setName] = useState('');
+  const [description, setDescription] = useState('');
+  const [capacity, setCapacity] = useState(10);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState('');
 
-  const [formData, setFormData] = useState({
-    name: "",
-    description: "",
-    memberLimit: 10,
-  });
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!name.trim()) {
+      setError('Workspace name is required.');
+      return;
+    }
+    const cap = Number(capacity);
+    if (isNaN(cap) || cap < 1 || cap > 100) {
+      setError('Capacity limit must be between 1 and 100.');
+      return;
+    }
 
-  useEffect(() => {
-    dispatch(fetchWorkspaces());
-  }, [dispatch]);
+    setSubmitting(true);
+    setError('');
 
-  const handleChange = (event) => {
-    setFormData({
-      ...formData,
-      [event.target.name]: event.target.value,
-    });
-  };
+    try {
+      await dispatch(
+        createWorkspace({
+          name: name.trim(),
+          description: description.trim(),
+          capacityLimit: cap
+        })
+      ).unwrap();
 
-  const handleSubmit = (event) => {
-    event.preventDefault();
-
-    dispatch(createWorkspace(formData));
-    navigate("/workspaces");
+      showNotification('Workspace created successfully.', 'success');
+      if (onCreated) onCreated();
+      if (onClose) onClose();
+    } catch (err) {
+      setError(err?.message || 'Failed to create workspace.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
-    <div className="container mt-4">
-      <h2>Create Workspace</h2>
-
-      <form onSubmit={handleSubmit}>
-        <div className="mb-3">
-          <label htmlFor="name" className="form-label">
-            Workspace Name
-          </label>
-
-          <input
-            id="name"
-            name="name"
-            className="form-control"
-            value={formData.name}
-            onChange={handleChange}
-            required
-          />
+    <div className="modal-overlay" role="dialog" aria-modal="true">
+      <div className="modal-content">
+        <div className="modal-header">
+          <h2 className="modal-title">New Workspace</h2>
+          <button
+            type="button"
+            className="modal-close-btn"
+            aria-label="Close"
+            onClick={onClose}
+          >
+            ×
+          </button>
         </div>
 
-        <div className="mb-3">
-          <label htmlFor="description" className="form-label">
-            Description
-          </label>
+        {error && (
+          <div className="form-error-banner" role="alert">
+            <span>⚠️ {error}</span>
+          </div>
+        )}
 
-          <textarea
-            id="description"
-            name="description"
-            className="form-control"
-            rows="4"
-            value={formData.description}
-            onChange={handleChange}
-          />
-        </div>
+        <form onSubmit={handleSubmit} className="modal-form">
+          <div className="form-group">
+            <label htmlFor="ws-name">Workspace Name</label>
+            <input
+              id="ws-name"
+              type="text"
+              className="form-input"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="e.g. Platform Operations"
+              required
+            />
+          </div>
 
-        <div className="mb-4">
-          <label htmlFor="memberLimit" className="form-label">
-            Member Limit
-          </label>
+          <div className="form-group">
+            <label htmlFor="ws-description">Description</label>
+            <textarea
+              id="ws-description"
+              className="form-input"
+              rows="3"
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              placeholder="Brief description of the workspace's scope..."
+            />
+          </div>
 
-          <input
-            id="memberLimit"
-            name="memberLimit"
-            type="number"
-            className="form-control"
-            value={formData.memberLimit}
-            onChange={handleChange}
-            min="1"
-          />
-        </div>
+          <div className="form-group">
+            <label htmlFor="ws-capacity">Capacity Limit (1 - 100)</label>
+            <input
+              id="ws-capacity"
+              type="number"
+              min="1"
+              max="100"
+              className="form-input"
+              value={capacity}
+              onChange={(e) => setCapacity(e.target.value)}
+              required
+            />
+          </div>
 
-        <button type="submit" className="btn btn-success">
-          Create Workspace
-        </button>
-      </form>
+          <div className="modal-footer">
+            <button
+              type="button"
+              className="btn-secondary"
+              onClick={onClose}
+            >
+              Cancel
+            </button>
+            <button
+              id="ws-submit"
+              type="submit"
+              className="btn-primary"
+              disabled={submitting}
+            >
+              {submitting ? 'Creating...' : 'Create Workspace'}
+            </button>
+          </div>
+        </form>
+      </div>
     </div>
   );
-}
+};
 
 export default WorkspaceForm;

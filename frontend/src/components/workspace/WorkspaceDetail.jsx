@@ -1,226 +1,192 @@
-import React, { useEffect } from "react";
-import { useDispatch, useSelector } from "react-redux";
-import { useNavigate, useParams } from "react-router-dom";
-import CapacityBar from "../common/CapacityBar";
-import EmptyState from "../common/EmptyState";
-import {
-  fetchWorkspaceById,
-  fetchWorkspaceSummary,
-  archiveWorkspace
-} from "../../store/slices/workspaceSlice";
+import React, { useState, useEffect } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
+import { useSelector, useDispatch } from 'react-redux';
+import axios from 'axios';
+import { fetchWorkspaceSummary } from '../../store/slices/workspaceSlice';
+import { fetchAllUsers } from '../../store/slices/authSlice';
+import CapacityBar from '../common/CapacityBar';
+import ErrorHandler from '../ErrorHandler';
+import { showNotification } from '../NotificationStack';
 
 const WorkspaceDetail = () => {
   const { id } = useParams();
-  const dispatch = useDispatch();
   const navigate = useNavigate();
+  const dispatch = useDispatch();
+  const { role, allUsers } = useSelector((state) => state.auth || {});
+  const { summary } = useSelector((state) => state.workspaces || {});
 
-  const { selectedWorkspace, summary, loading } = useSelector(
-    (state) => state.workspaces
-  );
+  const [workspace, setWorkspace] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
-  const { role } = useSelector((state) => state.auth);
+  // Invite Member states
+  const [inviteUserId, setInviteUserId] = useState('');
+  const [inviteRole, setInviteRole] = useState('CREATOR');
+  const [inviting, setInviting] = useState(false);
+
+  const isDirector = role === 'PROJECT_DIRECTOR';
 
   useEffect(() => {
-    dispatch(fetchWorkspaceById(id));
-    dispatch(fetchWorkspaceSummary(id));
-  }, [dispatch, id]);
+    const loadData = async () => {
+      setLoading(true);
+      setError(null);
+      try {
+        const wsRes = await axios.get(`/api/workspaces/${id}`);
+        setWorkspace(wsRes.data);
+        dispatch(fetchWorkspaceSummary(id));
+        if (isDirector) {
+          dispatch(fetchAllUsers());
+        }
+      } catch (err) {
+        setError(err.response?.data?.message || 'Failed to load workspace');
+      } finally {
+        setLoading(false);
+      }
+    };
+    if (id) loadData();
+  }, [id, isDirector, dispatch]);
 
-  const handleArchive = () => {
-    dispatch(archiveWorkspace(id));
-    navigate("/workspaces");
+  const handleInvite = async (e) => {
+    e.preventDefault();
+    if (!inviteUserId) {
+      setError('Please select a user to invite.');
+      return;
+    }
+
+    setInviting(true);
+    setError(null);
+    try {
+      await axios.post(`/api/workspaces/${id}/members`, {
+        userId: Number(inviteUserId),
+        memberRole: inviteRole
+      });
+      showNotification('Member invited successfully.', 'success');
+      dispatch(fetchWorkspaceSummary(id));
+      setInviteUserId('');
+    } catch (err) {
+      setError(err.response?.data?.message || 'Failed to invite member');
+    } finally {
+      setInviting(false);
+    }
   };
 
   if (loading) {
     return (
-      <div className="container py-5 text-center">
-        <div className="spinner-border text-primary" role="status"></div>
-        <p className="mt-3">Loading workspace...</p>
-      </div>
-    );
-  }
-
-  if (!selectedWorkspace) {
-    return (
-      <div className="container py-5">
-        <EmptyState
-          title="Workspace not found"
-          description="The requested workspace does not exist."
-        />
+      <div className="loading-state">
+        <div className="spinner" />
+        <span>Loading workspace details...</span>
       </div>
     );
   }
 
   return (
-    <div className="container py-4">
-      <div className="d-flex justify-content-between align-items-start mb-4">
+    <div className="workspace-detail-container">
+      <div className="page-header">
         <div>
-          <h2 className="fw-bold text-primary">{selectedWorkspace.name}</h2>
-
-          <p className="text-muted mb-2">
-            {selectedWorkspace.description || "No description available."}
-          </p>
-
-          <span
-            className={`badge ${
-              selectedWorkspace.status === "ACTIVE"
-                ? "bg-success"
-                : "bg-secondary"
-            }`}
-          >
-            {selectedWorkspace.status}
-          </span>
-        </div>
-
-        {role === "PROJECT_DIRECTOR" && (
           <button
-            className="btn btn-outline-danger"
-            onClick={handleArchive}
+            type="button"
+            className="btn-link"
+            onClick={() => navigate('/workspaces')}
           >
-            Archive Workspace
+            ← Back to Workspaces
           </button>
-        )}
+          <h1 className="page-title">{workspace?.name || `Workspace #${id}`}</h1>
+          <p className="page-subtitle">{workspace?.description}</p>
+        </div>
+
+        <button
+          type="button"
+          className="btn-primary"
+          onClick={() => navigate(`/documents?workspaceId=${id}`)}
+        >
+          View Workspace Documents
+        </button>
       </div>
 
-      <div className="row g-4 mb-4">
-        <div className="col-md-3">
-          <div className="card shadow-sm border-0 text-center">
-            <div className="card-body">
-              <h3 className="text-primary fw-bold">
-                {summary?.memberCount ?? 0}
-              </h3>
-              <p className="text-muted mb-0">Members</p>
-            </div>
-          </div>
-        </div>
+      <ErrorHandler message={error} onDismiss={() => setError(null)} />
 
-        <div className="col-md-3">
-          <div className="card shadow-sm border-0 text-center">
-            <div className="card-body">
-              <h3 className="text-success fw-bold">
-                {summary?.documentCount ?? 0}
-              </h3>
-              <p className="text-muted mb-0">Documents</p>
-            </div>
-          </div>
+      {/* Summary Metrics */}
+      <div className="stats-row">
+        <div className="stat-card accent-indigo">
+          <span className="stat-title">Total Members</span>
+          <span className="stat-number">{summary?.memberCount ?? 1}</span>
         </div>
-
-        <div className="col-md-3">
-          <div className="card shadow-sm border-0 text-center">
-            <div className="card-body">
-              <h3 className="text-warning fw-bold">
-                {summary?.pendingReviewCount ?? 0}
-              </h3>
-              <p className="text-muted mb-0">Pending Reviews</p>
-            </div>
-          </div>
+        <div className="stat-card accent-blue">
+          <span className="stat-title">Total Documents</span>
+          <span className="stat-number">{summary?.totalDocuments ?? 0}</span>
         </div>
-
-        <div className="col-md-3">
-          <div className="card shadow-sm border-0 text-center">
-            <div className="card-body">
-              <h3 className="text-info fw-bold">
-                {summary?.approvedCount ?? 0}
-              </h3>
-              <p className="text-muted mb-0">Approved</p>
-            </div>
-          </div>
+        <div className="stat-card accent-amber">
+          <span className="stat-title">Drafts</span>
+          <span className="stat-number">{summary?.draftCount ?? 0}</span>
+        </div>
+        <div className="stat-card accent-purple">
+          <span className="stat-title">In Review</span>
+          <span className="stat-number">{summary?.inReviewCount ?? 0}</span>
+        </div>
+        <div className="stat-card accent-emerald">
+          <span className="stat-title">Approved</span>
+          <span className="stat-number">{summary?.approvedCount ?? 0}</span>
         </div>
       </div>
 
-      <div className="mb-4">
+      <div className="ws-capacity-section">
+        <h3>Member Capacity</h3>
         <CapacityBar
-          title="Workspace Capacity"
-          used={summary?.memberCount ?? 0}
-          total={summary?.memberLimit ?? selectedWorkspace.capacity ?? 0}
-          color="primary"
+          current={summary?.memberCount ?? 1}
+          limit={workspace?.capacityLimit || 10}
         />
       </div>
 
-      <div className="card shadow-sm border-0 mb-4">
-        <div className="card-header bg-white d-flex justify-content-between align-items-center">
-          <h5 className="mb-0 fw-bold">Workspace Members</h5>
+      {/* Member Invitation (Project Director only) */}
+      {isDirector && (
+        <div className="invite-member-card">
+          <h3>Invite New Member</h3>
+          <form onSubmit={handleInvite} className="invite-form-grid">
+            <div className="form-group">
+              <label htmlFor="invite-user">User</label>
+              <select
+                id="invite-user"
+                className="form-select"
+                value={inviteUserId}
+                onChange={(e) => setInviteUserId(e.target.value)}
+                required
+              >
+                <option value="">Select a user...</option>
+                {(allUsers || []).map((u) => (
+                  <option key={u.id} value={u.id}>
+                    {u.username} ({u.email || u.role})
+                  </option>
+                ))}
+              </select>
+            </div>
 
-          {role === "PROJECT_DIRECTOR" && (
-            <button className="btn btn-primary btn-sm">
-              Invite Member
-            </button>
-          )}
+            <div className="form-group">
+              <label htmlFor="invite-role">Role</label>
+              <select
+                id="invite-role"
+                className="form-select"
+                value={inviteRole}
+                onChange={(e) => setInviteRole(e.target.value)}
+              >
+                <option value="CREATOR">CREATOR</option>
+                <option value="REVIEWER">REVIEWER</option>
+                <option value="OBSERVER">OBSERVER</option>
+              </select>
+            </div>
+
+            <div className="form-action-align">
+              <button
+                id="invite-submit"
+                type="submit"
+                className="btn-accent"
+                disabled={inviting}
+              >
+                {inviting ? 'Inviting...' : 'Invite Member'}
+              </button>
+            </div>
+          </form>
         </div>
-
-        <div className="card-body">
-          {selectedWorkspace.members &&
-          selectedWorkspace.members.length > 0 ? (
-            <div className="table-responsive">
-              <table className="table align-middle">
-                <thead>
-                  <tr>
-                    <th>Name</th>
-                    <th>Username</th>
-                    <th>Role</th>
-                  </tr>
-                </thead>
-
-                <tbody>
-                  {selectedWorkspace.members.map((member) => (
-                    <tr key={member.id}>
-                      <td>{member.fullName}</td>
-                      <td>{member.username}</td>
-                      <td>
-                        <span className="badge bg-primary">
-                          {member.role}
-                        </span>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          ) : (
-            <EmptyState
-              title="No members available"
-              description="Invite users to collaborate in this workspace."
-            />
-          )}
-        </div>
-      </div>
-
-      <div className="card shadow-sm border-0">
-        <div className="card-header bg-white">
-          <h5 className="mb-0 fw-bold">Workspace Information</h5>
-        </div>
-
-        <div className="card-body">
-          <div className="row gy-3">
-            <div className="col-md-6">
-              <strong>Workspace Name</strong>
-              <p>{selectedWorkspace.name}</p>
-            </div>
-
-            <div className="col-md-6">
-              <strong>Status</strong>
-              <p>{selectedWorkspace.status}</p>
-            </div>
-
-            <div className="col-md-6">
-              <strong>Created By</strong>
-              <p>{selectedWorkspace.createdBy || "Unknown"}</p>
-            </div>
-
-            <div className="col-md-6">
-              <strong>Member Capacity</strong>
-              <p>{selectedWorkspace.capacity}</p>
-            </div>
-
-            <div className="col-12">
-              <strong>Description</strong>
-              <p>
-                {selectedWorkspace.description ||
-                  "No description provided."}
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
+      )}
     </div>
   );
 };

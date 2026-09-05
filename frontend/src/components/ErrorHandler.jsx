@@ -1,32 +1,24 @@
-import React from "react";
+import React from 'react';
 
-const ErrorHandler = ({
-  message,
-  type = "danger",
-  onDismiss
-}) => {
+const ErrorHandler = ({ message, onDismiss }) => {
   if (!message) return null;
 
-  const alertClass = {
-    success: "alert-success",
-    danger: "alert-danger",
-    warning: "alert-warning",
-    info: "alert-info"
-  };
-
   return (
-    <div
-      className={`alert ${alertClass[type] || "alert-danger"} d-flex justify-content-between align-items-center`}
-      role="alert"
-    >
-      <span>{message}</span>
-
-      <button
-        type="button"
-        aria-label="Close"
-        className="btn-close"
-        onClick={onDismiss}
-      />
+    <div className="error-banner" role="alert">
+      <div className="error-content">
+        <span className="error-emoji" aria-hidden="true">⚠️</span>
+        <span className="error-message">{message}</span>
+      </div>
+      {onDismiss && (
+        <button
+          type="button"
+          className="error-dismiss"
+          aria-label="Dismiss error"
+          onClick={onDismiss}
+        >
+          ×
+        </button>
+      )}
     </div>
   );
 };

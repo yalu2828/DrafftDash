@@ -1,58 +1,55 @@
-import React, { useEffect, useState } from "react";
+import React, { useState, useEffect } from 'react';
 
-function NotificationStack() {
+let addNotificationFn = null;
+
+export const showNotification = (message, type = 'success') => {
+  if (addNotificationFn) {
+    addNotificationFn(message, type);
+  }
+};
+
+const NotificationStack = () => {
   const [notifications, setNotifications] = useState([]);
 
   useEffect(() => {
-    const handler = (event) => {
-      const notification = {
-        id: Date.now(),
-        type: event.detail.type,
-        message: event.detail.message,
-      };
-
-      setNotifications((prev) => [...prev, notification]);
+    addNotificationFn = (message, type) => {
+      const id = Date.now() + Math.random();
+      setNotifications((prev) => [...prev, { id, message, type }]);
 
       setTimeout(() => {
-        setNotifications((prev) =>
-          prev.filter((item) => item.id !== notification.id)
-        );
-      }, 3000);
+        setNotifications((prev) => prev.filter((n) => n.id !== id));
+      }, 4000);
     };
 
-    window.addEventListener("draftdash-notification", handler);
-
-    return () =>
-      window.removeEventListener(
-        "draftdash-notification",
-        handler
-      );
+    return () => {
+      addNotificationFn = null;
+    };
   }, []);
 
-  return (
-    <div
-      className="position-fixed top-0 end-0 p-3"
-      style={{ zIndex: 1080 }}
-    >
-      {notifications.map((notification) => (
-        <div
-          key={notification.id}
-          className={`alert alert-${notification.type} alert-dismissible fade show`}
-        >
-          {notification.message}
+  const dismiss = (id) => {
+    setNotifications((prev) => prev.filter((n) => n.id !== id));
+  };
 
+  return (
+    <div className="notification-stack">
+      {notifications.map((n) => (
+        <div key={n.id} className={`notification-toast notification-${n.type}`}>
+          <span className="notification-icon">
+            {n.type === 'success' ? '✓' : '⚠️'}
+          </span>
+          <span className="notification-message">{n.message}</span>
           <button
-            className="btn-close"
-            onClick={() =>
-              setNotifications((prev) =>
-                prev.filter((item) => item.id !== notification.id)
-              )
-            }
-          />
+            type="button"
+            className="notification-close"
+            aria-label="Close notification"
+            onClick={() => dismiss(n.id)}
+          >
+            ×
+          </button>
         </div>
       ))}
     </div>
   );
-}
+};
 
 export default NotificationStack;
