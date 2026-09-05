@@ -35,10 +35,7 @@ const workspaceService = {
     return response.data;
   },
 
-  /**
-   * Archive workspace.
-   * DELETE /api/workspaces/{id}/archive
-   */
+  
   async archive(id) {
     const response = await api.delete(`/api/workspaces/${id}/archive`);
     return response.data;
