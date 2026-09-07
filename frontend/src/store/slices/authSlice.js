@@ -38,7 +38,7 @@ export const fetchAllUsers = createAsyncThunk(
 );
 
 const initialState = {
-  token: typeof window !== 'undefined' && window.localStorage ? localStorage.getItem('draftdash_token') : null,
+  token: typeof window !== 'undefined' && window.localStorage ? (localStorage.getItem('auth_token') || localStorage.getItem('draftdash_token')) : null,
   username: typeof window !== 'undefined' && window.localStorage ? localStorage.getItem('draftdash_username') : null,
   role: typeof window !== 'undefined' && window.localStorage ? localStorage.getItem('draftdash_role') : null,
   userId: typeof window !== 'undefined' && window.localStorage ? localStorage.getItem('draftdash_userId') : null,
@@ -60,6 +60,7 @@ const authSlice = createSlice({
       state.loading = false;
       state.error = null;
       if (typeof window !== 'undefined' && window.localStorage) {
+        localStorage.removeItem('auth_token');
         localStorage.removeItem('draftdash_token');
         localStorage.removeItem('draftdash_username');
         localStorage.removeItem('draftdash_role');
@@ -84,7 +85,10 @@ const authSlice = createSlice({
         state.role = action.payload.role || null;
         state.userId = action.payload.userId || action.payload.userid || null;
         if (typeof window !== 'undefined' && window.localStorage) {
-          if (action.payload.token) localStorage.setItem('draftdash_token', action.payload.token);
+          if (action.payload.token) {
+            localStorage.setItem('auth_token', action.payload.token);
+            localStorage.setItem('draftdash_token', action.payload.token);
+          }
           if (action.payload.username) localStorage.setItem('draftdash_username', action.payload.username);
           if (action.payload.role) localStorage.setItem('draftdash_role', action.payload.role);
           if (action.payload.userId) localStorage.setItem('draftdash_userId', action.payload.userId);
@@ -106,7 +110,10 @@ const authSlice = createSlice({
         state.role = action.payload.role || null;
         state.userId = action.payload.userId || action.payload.userid || null;
         if (typeof window !== 'undefined' && window.localStorage) {
-          if (action.payload.token) localStorage.setItem('draftdash_token', action.payload.token);
+          if (action.payload.token) {
+            localStorage.setItem('auth_token', action.payload.token);
+            localStorage.setItem('draftdash_token', action.payload.token);
+          }
           if (action.payload.username) localStorage.setItem('draftdash_username', action.payload.username);
           if (action.payload.role) localStorage.setItem('draftdash_role', action.payload.role);
           if (action.payload.userId) localStorage.setItem('draftdash_userId', action.payload.userId);
