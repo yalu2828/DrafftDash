@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
-import axios from 'axios';
+// import axios from 'axios';
+import axios from '../../services/api';
+import reviewService from '../../services/reviewService';
 import { escalateReview } from '../../store/slices/reviewSlice';
 import ReviewForm from './ReviewForm';
 import EmptyState from '../common/EmptyState';
@@ -22,12 +24,15 @@ const ReviewList = () => {
   const loadReviews = async () => {
     setLoading(true);
     setError(null);
+  
     try {
-      const url = isDirector ? '/api/reviews/all-pending' : '/api/reviews/pending';
-      const res = await axios.get(url);
-      setReviews(Array.isArray(res.data) ? res.data : []);
+      const data = isDirector
+        ? await reviewService.getAllPending()
+        : await reviewService.getPending(username);
+  
+      setReviews(Array.isArray(data) ? data : []);
     } catch (err) {
-      setError(err.response?.data?.message || 'Failed to load pending reviews');
+      setError(err.response?.data?.message || err.message || 'Failed to load pending reviews');
     } finally {
       setLoading(false);
     }
