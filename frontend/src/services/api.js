@@ -4,7 +4,7 @@ axios.defaults.baseURL = 'http://localhost:8080';
 axios.defaults.headers.common['Content-Type'] = 'application/json';
 
 axios.interceptors.request.use((config) => {
-  const token = localStorage.getItem('draftdash_token');
+  const token = localStorage.getItem('auth_token') || localStorage.getItem('draftdash_token');
   if (token) {
     config.headers = config.headers || {};
     config.headers.Authorization = `Bearer ${token}`;
@@ -16,6 +16,7 @@ axios.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error && error.response && error.response.status === 401) {
+      localStorage.removeItem('auth_token');
       localStorage.removeItem('draftdash_token');
       localStorage.removeItem('draftdash_username');
       localStorage.removeItem('draftdash_role');
