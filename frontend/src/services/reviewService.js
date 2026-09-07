@@ -1,4 +1,6 @@
-import axios from './api';
+// import axios from './api';
+import reviewService from '../../services/reviewService';
+import axios from '../../services/api'; // only keep this for version preview
 
 const reviewService = {
   getPending: async () => {
