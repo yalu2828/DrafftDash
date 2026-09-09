@@ -38,13 +38,14 @@ public class WorkspaceService {
     private DocumentRepository documentRepository;
 
     // =========================================================
-    // GET ALL ACTIVE WORKSPACES
+    // GET ALL WORKSPACES
+    // Creator + Reviewer + Director + Guest (Read Only)
     // =========================================================
     public List<Workspace> getAllWorkspaces() {
 
         List<Workspace> workspaces = repo.findAll();
 
-        // Hide archived workspaces from dashboard
+        // Hide archived workspaces from normal dashboard
         workspaces.removeIf(workspace ->
                 workspace.getStatus() == WorkspaceStatus.ARCHIVED);
 
@@ -53,6 +54,7 @@ public class WorkspaceService {
 
     // =========================================================
     // CREATE WORKSPACE
+    // PROJECT DIRECTOR ONLY
     // =========================================================
     public WorkspaceResponseDto createWorkspace(
             WorkspaceRequestDto dto,
@@ -79,25 +81,23 @@ public class WorkspaceService {
 
         workspace = repo.save(workspace);
 
-        // Add creator as workspace member
+        // Add owner as workspace creator
         WorkspaceMember member = new WorkspaceMember();
-
         member.setWorkspace(workspace);
         member.setUser(sys);
         member.setMemberRole(MemberRole.CREATOR);
 
         workspaceMemberRepository.save(member);
 
-        WorkspaceResponseDto res = new WorkspaceResponseDto();
+        WorkspaceResponseDto response = new WorkspaceResponseDto();
+        response.setId(workspace.getId());
+        response.setName(workspace.getName());
+        response.setDescription(workspace.getDescription());
+        response.setCapacityLimit(workspace.getCapacityLimit());
+        response.setStatus(workspace.getStatus());
+        response.setOwnerUsername(workspace.getOwner().getUsername());
 
-        res.setId(workspace.getId());
-        res.setName(workspace.getName());
-        res.setDescription(workspace.getDescription());
-        res.setCapacityLimit(workspace.getCapacityLimit());
-        res.setStatus(workspace.getStatus());
-        res.setOwnerUsername(workspace.getOwner().getUsername());
-
-        return res;
+        return response;
     }
 
     // =========================================================
@@ -110,20 +110,21 @@ public class WorkspaceService {
                 .orElseThrow(() ->
                         new ResourceNotFoundException("Workspace not found"));
 
-        WorkspaceResponseDto res = new WorkspaceResponseDto();
+        WorkspaceResponseDto response = new WorkspaceResponseDto();
 
-        res.setId(workspace.getId());
-        res.setName(workspace.getName());
-        res.setDescription(workspace.getDescription());
-        res.setCapacityLimit(workspace.getCapacityLimit());
-        res.setStatus(workspace.getStatus());
-        res.setOwnerUsername(workspace.getOwner().getUsername());
+        response.setId(workspace.getId());
+        response.setName(workspace.getName());
+        response.setDescription(workspace.getDescription());
+        response.setCapacityLimit(workspace.getCapacityLimit());
+        response.setStatus(workspace.getStatus());
+        response.setOwnerUsername(workspace.getOwner().getUsername());
 
-        return res;
+        return response;
     }
 
     // =========================================================
-    // INVITE MEMBER
+    // INVITE MEMBER TO WORKSPACE
+    // PROJECT DIRECTOR ONLY
     // =========================================================
     public WorkspaceMember inviteMember(
             Long workspaceId,
@@ -148,7 +149,6 @@ public class WorkspaceService {
         }
 
         WorkspaceMember member = new WorkspaceMember();
-
         member.setWorkspace(workspace);
         member.setUser(user);
         member.setMemberRole(dto.getMemberRole());
@@ -196,29 +196,39 @@ public class WorkspaceService {
                 (long) documentRepository.findByWorkspace(workspace).size());
 
         summary.setDraftCount(
-                (long) documentRepository.findByWorkspaceIdAndCurrentStatus(
-                        workspaceId,
-                        DocumentStatus.DRAFT).size());
+                (long) documentRepository
+                        .findByWorkspaceIdAndCurrentStatus(
+                                workspaceId,
+                                DocumentStatus.DRAFT)
+                        .size());
 
         summary.setInReviewCount(
-                (long) documentRepository.findByWorkspaceIdAndCurrentStatus(
-                        workspaceId,
-                        DocumentStatus.IN_REVIEW).size());
+                (long) documentRepository
+                        .findByWorkspaceIdAndCurrentStatus(
+                                workspaceId,
+                                DocumentStatus.IN_REVIEW)
+                        .size());
 
         summary.setApprovedCount(
-                (long) documentRepository.findByWorkspaceIdAndCurrentStatus(
-                        workspaceId,
-                        DocumentStatus.APPROVED).size());
+                (long) documentRepository
+                        .findByWorkspaceIdAndCurrentStatus(
+                                workspaceId,
+                                DocumentStatus.APPROVED)
+                        .size());
 
         summary.setRejectedCount(
-                (long) documentRepository.findByWorkspaceIdAndCurrentStatus(
-                        workspaceId,
-                        DocumentStatus.REJECTED).size());
+                (long) documentRepository
+                        .findByWorkspaceIdAndCurrentStatus(
+                                workspaceId,
+                                DocumentStatus.REJECTED)
+                        .size());
 
         summary.setArchivedCount(
-                (long) documentRepository.findByWorkspaceIdAndCurrentStatus(
-                        workspaceId,
-                        DocumentStatus.ARCHIVED).size());
+                (long) documentRepository
+                        .findByWorkspaceIdAndCurrentStatus(
+                                workspaceId,
+                                DocumentStatus.ARCHIVED)
+                        .size());
 
         return summary;
     }
