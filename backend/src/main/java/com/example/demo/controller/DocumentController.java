@@ -2,19 +2,11 @@ package com.example.demo.controller;
 
 import java.util.List;
 
-import org.springframework.security.core.Authentication;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.*;
 
 import com.example.demo.dto.DocumentRequestDto;
 import com.example.demo.dto.DocumentResponseDto;
@@ -28,64 +20,133 @@ import jakarta.validation.Valid;
 public class DocumentController {
 
     @Autowired
-    DocumentService ser;
+    private DocumentService ser;
 
-    @GetMapping()
+    // =========================================================
+    // View all documents
+    // Roles: Creator, Reviewer, Director
+    // =========================================================
+    @GetMapping
+    @PreAuthorize("hasAnyRole('CONTENT_CREATOR','QUALITY_REVIEWER','PROJECT_DIRECTOR')")
     public ResponseEntity<List<DocumentResponseDto>> getAll(
-            @RequestParam(required = false) Long id) throws ResourceNotFoundException
-    {
+            @RequestParam(required = false) Long id)
+            throws ResourceNotFoundException {
+
         List<DocumentResponseDto> dtos = ser.getDocuments(id);
-        return ResponseEntity.status(200).body(dtos);
+        return ResponseEntity.ok(dtos);
     }
 
+    // =========================================================
+    // View document by ID
+    // Roles: Creator, Reviewer, Director
+    // =========================================================
     @GetMapping("/{id}")
-    public ResponseEntity<DocumentResponseDto> getById(@PathVariable Long id) throws ResourceNotFoundException
-    {
-        DocumentResponseDto dto=ser.getById(id);
-        return ResponseEntity.status(200).body(dto);
+    @PreAuthorize("hasAnyRole('CONTENT_CREATOR','QUALITY_REVIEWER','PROJECT_DIRECTOR')")
+    public ResponseEntity<DocumentResponseDto> getById(@PathVariable Long id)
+            throws ResourceNotFoundException {
+
+        DocumentResponseDto dto = ser.getById(id);
+        return ResponseEntity.ok(dto);
     }
-    
-    @PostMapping()
+
+    // =========================================================
+    // Create new document
+    // Role: Content Creator ONLY
+    // =========================================================
+    @PostMapping
     @PreAuthorize("hasRole('CONTENT_CREATOR')")
-    public ResponseEntity<DocumentResponseDto> create(@RequestBody @Valid DocumentRequestDto dto,Authentication authentication) throws ResourceNotFoundException
-    {
-        DocumentResponseDto dto1=ser.createDocument(dto,authentication.getName());
+    public ResponseEntity<DocumentResponseDto> create(
+            @RequestBody @Valid DocumentRequestDto dto,
+            Authentication authentication)
+            throws ResourceNotFoundException {
 
-        return ResponseEntity.status(201).body(dto1);     
+        DocumentResponseDto response =
+                ser.createDocument(dto, authentication.getName());
+
+        return ResponseEntity.status(201).body(response);
     }
 
+    // =========================================================
+    // Update document
+    // Roles: Creator and Director
+    // =========================================================
     @PutMapping("/{id}")
-    public ResponseEntity<DocumentResponseDto> update(@PathVariable Long id,@RequestBody @Valid DocumentRequestDto dto,Authentication authentication) throws ResourceNotFoundException
-    {
-        DocumentResponseDto dto1=ser.updateDocument(id, dto,authentication.getName() );
-        return ResponseEntity.status(200).body(dto1);
+    @PreAuthorize("hasAnyRole('CONTENT_CREATOR','PROJECT_DIRECTOR')")
+    public ResponseEntity<DocumentResponseDto> update(
+            @PathVariable Long id,
+            @RequestBody @Valid DocumentRequestDto dto,
+            Authentication authentication)
+            throws ResourceNotFoundException {
+
+        DocumentResponseDto response =
+                ser.updateDocument(id, dto, authentication.getName());
+
+        return ResponseEntity.ok(response);
     }
 
+    // =========================================================
+    // Submit document for review
+    // Role: Content Creator ONLY
+    // =========================================================
     @PostMapping("/{id}/submit")
-    public ResponseEntity<DocumentResponseDto> submitForReview(@PathVariable Long id,Authentication authentication) throws ResourceNotFoundException
-    {
-        DocumentResponseDto dto=ser.submitForReview(id, authentication.getName());
-        return ResponseEntity.status(200).body(dto);
+    @PreAuthorize("hasRole('CONTENT_CREATOR')")
+    public ResponseEntity<DocumentResponseDto> submitForReview(
+            @PathVariable Long id,
+            Authentication authentication)
+            throws ResourceNotFoundException {
+
+        DocumentResponseDto response =
+                ser.submitForReview(id, authentication.getName());
+
+        return ResponseEntity.ok(response);
     }
-    
+
+    // =========================================================
+    // Retract submission
+    // Role: Content Creator ONLY
+    // =========================================================
     @PostMapping("/{id}/retract")
-    public ResponseEntity<DocumentResponseDto> retractSubmission(@PathVariable Long id,Authentication authentication) throws ResourceNotFoundException
-    {
-        DocumentResponseDto dto=ser.retractSubmission(id, authentication.getName());
-        return ResponseEntity.status(200).body(dto);
+    @PreAuthorize("hasRole('CONTENT_CREATOR')")
+    public ResponseEntity<DocumentResponseDto> retractSubmission(
+            @PathVariable Long id,
+            Authentication authentication)
+            throws ResourceNotFoundException {
+
+        DocumentResponseDto response =
+                ser.retractSubmission(id, authentication.getName());
+
+        return ResponseEntity.ok(response);
     }
 
+    // =========================================================
+    // Delete document
+    // Roles: Creator and Director
+    // =========================================================
     @DeleteMapping("/{id}")
-    public ResponseEntity<String> delete(@PathVariable Long id,Authentication authentication) throws ResourceNotFoundException
-    {
-        ser.deleteDocument(id,authentication.getName());
-        return ResponseEntity.status(200).body("Document deleted successfully");
+    @PreAuthorize("hasAnyRole('CONTENT_CREATOR','PROJECT_DIRECTOR')")
+    public ResponseEntity<String> delete(
+            @PathVariable Long id,
+            Authentication authentication)
+            throws ResourceNotFoundException {
+
+        ser.deleteDocument(id, authentication.getName());
+
+        return ResponseEntity.ok("Document deleted successfully");
     }
 
+    // =========================================================
+    // Archive document
+    // Role: Project Director ONLY
+    // =========================================================
     @PostMapping("/{id}/archive")
-    public ResponseEntity<Void> archiveDocument(@PathVariable Long id,Authentication authentication) throws ResourceNotFoundException
-    {
+    @PreAuthorize("hasRole('PROJECT_DIRECTOR')")
+    public ResponseEntity<Void> archiveDocument(
+            @PathVariable Long id,
+            Authentication authentication)
+            throws ResourceNotFoundException {
+
         ser.archiveDocument(id, authentication.getName());
+
         return ResponseEntity.noContent().build();
     }
 }
