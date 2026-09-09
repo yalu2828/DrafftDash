@@ -1071,12 +1071,6 @@ public DocumentResponseDto updateDocument(Long documentId,
 public DocumentResponseDto createDocument(DocumentRequestDto dto, String username)
         throws ResourceNotFoundException {
 
-    System.out.println("===== CREATE DOCUMENT API =====");
-    System.out.println("Username = " + username);
-    System.out.println("Title = " + dto.getTitle());
-    System.out.println("Description = " + dto.getDescription());
-    System.out.println("WorkspaceId = " + dto.getWorkspaceId());
-
     SystemUser creator = systemUserRepository.findByUsername(username)
             .orElseThrow(() -> new ResourceNotFoundException("User not found"));
 
@@ -1092,8 +1086,6 @@ public DocumentResponseDto createDocument(DocumentRequestDto dto, String usernam
 
     document = documentRepository.save(document);
 
-    System.out.println("Document Saved Successfully. ID = " + document.getId());
-
     DocumentVersion version = new DocumentVersion();
     version.setDocument(document);
     version.setVersionNumber(1);
@@ -1104,15 +1096,16 @@ public DocumentResponseDto createDocument(DocumentRequestDto dto, String usernam
 
     documentVersionRepository.save(version);
 
-    System.out.println("Version Saved Successfully.");
-
     DocumentResponseDto response = new DocumentResponseDto();
     response.setId(document.getId());
     response.setTitle(document.getTitle());
     response.setWorkspaceId(workspace.getId());
     response.setWorkspaceName(workspace.getName());
     response.setCurrentStatus(document.getCurrentStatus());
+    response.setCreatedAt(document.getCreatedAt());
+    response.setUpdatedTime(document.getUpdatedAt());
     response.setCreatedByUsername(creator.getUsername());
+    response.setLastModifiedByUsername(creator.getUsername());
 
     return response;
 }
