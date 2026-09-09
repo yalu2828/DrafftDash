@@ -1,7 +1,6 @@
 package com.example.demo.service;
 
 import java.util.List;
-import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -13,6 +12,7 @@ import com.example.demo.dto.WorkspaceSummaryDto;
 import com.example.demo.entity.DocumentStatus;
 import com.example.demo.entity.MemberRole;
 import com.example.demo.entity.SystemUser;
+import com.example.demo.entity.UserRole;
 import com.example.demo.entity.Workspace;
 import com.example.demo.entity.WorkspaceMember;
 import com.example.demo.entity.WorkspaceStatus;
@@ -26,137 +26,200 @@ import com.example.demo.repository.WorkspaceRepository;
 public class WorkspaceService {
 
     @Autowired
-    WorkspaceRepository repo;
+    private WorkspaceRepository repo;
 
     @Autowired
-    SystemUserRepository systemUserRepository;
+    private SystemUserRepository systemUserRepository;
 
     @Autowired
-    WorkspaceMemberRepository workspaceMemberRepository; 
+    private WorkspaceMemberRepository workspaceMemberRepository;
 
     @Autowired
-    DocumentRepository documentRepository;
+    private DocumentRepository documentRepository;
 
-    public List<Workspace> getAllWorkspaces()
-    {
-        return repo.findAll();
+    // =========================================================
+    // GET ALL ACTIVE WORKSPACES
+    // =========================================================
+    public List<Workspace> getAllWorkspaces() {
+
+        List<Workspace> workspaces = repo.findAll();
+
+        // Hide archived workspaces from dashboard
+        workspaces.removeIf(workspace ->
+                workspace.getStatus() == WorkspaceStatus.ARCHIVED);
+
+        return workspaces;
     }
 
-    // public List<WorkspaceResponseDto> getMyWorkspaces(String username)
-    // {
-    //     return repo.findAllByUsername(username);
-    // }
+    // =========================================================
+    // CREATE WORKSPACE
+    // =========================================================
+    public WorkspaceResponseDto createWorkspace(
+            WorkspaceRequestDto dto,
+            String username)
+            throws ResourceNotFoundException {
 
-    public WorkspaceResponseDto createWorkspace(WorkspaceRequestDto dto,String username) throws ResourceNotFoundException
-    {
-        SystemUser sys=systemUserRepository.findByUsername(username).orElseThrow(()->new ResourceNotFoundException("Username not found"));
+        SystemUser sys = systemUserRepository.findByUsername(username)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Username not found"));
 
-        Workspace workspace=new Workspace();
+        // RBAC validation
+        if (sys.getRole() != UserRole.PROJECT_DIRECTOR) {
+            throw new RuntimeException(
+                    "Only Project Director can create a workspace.");
+        }
 
+        Workspace workspace = new Workspace();
+
+        workspace.setName(dto.getName());
         workspace.setDescription(dto.getDescription());
         workspace.setCapacityLimit(dto.getCapacityLimit());
-        workspace.setName(dto.getName());
         workspace.setOwner(sys);
         workspace.setStatus(WorkspaceStatus.ACTIVE);
 
-        workspace=repo.save(workspace);
-        
+        workspace = repo.save(workspace);
+
+        // Add creator as workspace member
         WorkspaceMember member = new WorkspaceMember();
 
         member.setWorkspace(workspace);
         member.setUser(sys);
         member.setMemberRole(MemberRole.CREATOR);
-        
+
         workspaceMemberRepository.save(member);
 
-        WorkspaceResponseDto res=new WorkspaceResponseDto();
+        WorkspaceResponseDto res = new WorkspaceResponseDto();
 
-        res.setCapacityLimit(workspace.getCapacityLimit());
-        res.setDescription(workspace.getDescription());
         res.setId(workspace.getId());
         res.setName(workspace.getName());
-        res.setStatus(workspace.getStatus());
-        res.setOwnerUsername(workspace.getOwner().getUsername());
-
-
-        return res;
-
-    }
-
-
-    public WorkspaceResponseDto getById(Long id) throws ResourceNotFoundException
-    {
-        Workspace workspace=repo.findById(id).orElseThrow(()->new ResourceNotFoundException("Id not Found"));
-
-        WorkspaceResponseDto res=new WorkspaceResponseDto();
-
-        res.setCapacityLimit(workspace.getCapacityLimit());
         res.setDescription(workspace.getDescription());
-        res.setId(workspace.getId());
-        res.setName(workspace.getName());
+        res.setCapacityLimit(workspace.getCapacityLimit());
         res.setStatus(workspace.getStatus());
         res.setOwnerUsername(workspace.getOwner().getUsername());
 
         return res;
-        
     }
 
-    public WorkspaceMember inviteMember(Long workspaceId,MemberInviteDto dto) throws ResourceNotFoundException
-    {
-       Workspace workspace=repo.findById(workspaceId).orElseThrow(()->new ResourceNotFoundException("Id not found"));
+    // =========================================================
+    // GET WORKSPACE BY ID
+    // =========================================================
+    public WorkspaceResponseDto getById(Long id)
+            throws ResourceNotFoundException {
 
-       SystemUser user=systemUserRepository.findById(dto.getUserId()).orElseThrow(()->new ResourceNotFoundException("User not found"));
+        Workspace workspace = repo.findById(id)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Workspace not found"));
 
-       if(workspaceMemberRepository.existsByWorkspaceAndUser(workspace, user))
-       {
-         throw new RuntimeException("User already exists");
-       }
-       
-       WorkspaceMember member=new WorkspaceMember();
+        WorkspaceResponseDto res = new WorkspaceResponseDto();
 
-       member.setUser(user);
-       member.setMemberRole(dto.getMemberRole());
-       member.setWorkspace(workspace);
+        res.setId(workspace.getId());
+        res.setName(workspace.getName());
+        res.setDescription(workspace.getDescription());
+        res.setCapacityLimit(workspace.getCapacityLimit());
+        res.setStatus(workspace.getStatus());
+        res.setOwnerUsername(workspace.getOwner().getUsername());
 
-       workspaceMemberRepository.save(member);
-
-       return member;
-
+        return res;
     }
 
-    public void archiveWorkspace(Long workspaceId) throws ResourceNotFoundException
-    {
-        Workspace workspace=repo.findById(workspaceId).orElseThrow(()->new ResourceNotFoundException("Id not found"));
-        
-        if(workspace.getStatus()==WorkspaceStatus.ACTIVE)
-        {
-            workspace.setStatus(WorkspaceStatus.ARCHIVED);
-            repo.save(workspace);
+    // =========================================================
+    // INVITE MEMBER
+    // =========================================================
+    public WorkspaceMember inviteMember(
+            Long workspaceId,
+            MemberInviteDto dto)
+            throws ResourceNotFoundException {
+
+        Workspace workspace = repo.findById(workspaceId)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Workspace not found"));
+
+        if (workspace.getStatus() == WorkspaceStatus.ARCHIVED) {
+            throw new RuntimeException(
+                    "Cannot invite members to an archived workspace.");
         }
+
+        SystemUser user = systemUserRepository.findById(dto.getUserId())
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("User not found"));
+
+        if (workspaceMemberRepository.existsByWorkspaceAndUser(workspace, user)) {
+            throw new RuntimeException("User is already a member of this workspace.");
+        }
+
+        WorkspaceMember member = new WorkspaceMember();
+
+        member.setWorkspace(workspace);
+        member.setUser(user);
+        member.setMemberRole(dto.getMemberRole());
+
+        return workspaceMemberRepository.save(member);
     }
 
-    public WorkspaceSummaryDto getWorkspaceSummary(Long workspaceId) throws ResourceNotFoundException
-    {
-       Workspace workspace=repo.findById(workspaceId).orElseThrow(()->new ResourceNotFoundException("Id not found"));
+    // =========================================================
+    // ARCHIVE WORKSPACE
+    // =========================================================
+    public void archiveWorkspace(Long workspaceId)
+            throws ResourceNotFoundException {
 
-       WorkspaceSummaryDto workspaceSummaryDto=new WorkspaceSummaryDto();
+        Workspace workspace = repo.findById(workspaceId)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Workspace not found"));
 
-       workspaceSummaryDto.setWorkspaceId(workspace.getId());
-       workspaceSummaryDto.setName(workspace.getName());
-       workspaceSummaryDto.setMemberCount(workspaceMemberRepository.countByWorkspace(workspace));
-       workspaceSummaryDto.setTotalDocuments((long) documentRepository.findByWorkspace(workspace).size());
-       workspaceSummaryDto.setApprovedCount((long) documentRepository.findByWorkspaceIdAndCurrentStatus(workspaceId,DocumentStatus.APPROVED).size());
-       workspaceSummaryDto.setArchivedCount((long)documentRepository.findByWorkspaceIdAndCurrentStatus(workspaceId, DocumentStatus.ARCHIVED).size());
-       workspaceSummaryDto.setDraftCount((long)documentRepository.findByWorkspaceIdAndCurrentStatus(workspaceId, DocumentStatus.DRAFT).size());
-       workspaceSummaryDto.setInReviewCount((long)documentRepository.findByWorkspaceIdAndCurrentStatus(workspaceId,DocumentStatus.IN_REVIEW).size());
-       workspaceSummaryDto.setRejectedCount((long)documentRepository.findByWorkspaceIdAndCurrentStatus(workspaceId, DocumentStatus.REJECTED).size());
-       
+        if (workspace.getStatus() == WorkspaceStatus.ARCHIVED) {
+            throw new RuntimeException("Workspace is already archived.");
+        }
 
-       return workspaceSummaryDto;
-       
+        workspace.setStatus(WorkspaceStatus.ARCHIVED);
+        repo.save(workspace);
     }
 
+    // =========================================================
+    // WORKSPACE SUMMARY
+    // =========================================================
+    public WorkspaceSummaryDto getWorkspaceSummary(Long workspaceId)
+            throws ResourceNotFoundException {
 
-    
-    
+        Workspace workspace = repo.findById(workspaceId)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Workspace not found"));
+
+        WorkspaceSummaryDto summary = new WorkspaceSummaryDto();
+
+        summary.setWorkspaceId(workspace.getId());
+        summary.setName(workspace.getName());
+
+        summary.setMemberCount(
+                workspaceMemberRepository.countByWorkspace(workspace));
+
+        summary.setTotalDocuments(
+                (long) documentRepository.findByWorkspace(workspace).size());
+
+        summary.setDraftCount(
+                (long) documentRepository.findByWorkspaceIdAndCurrentStatus(
+                        workspaceId,
+                        DocumentStatus.DRAFT).size());
+
+        summary.setInReviewCount(
+                (long) documentRepository.findByWorkspaceIdAndCurrentStatus(
+                        workspaceId,
+                        DocumentStatus.IN_REVIEW).size());
+
+        summary.setApprovedCount(
+                (long) documentRepository.findByWorkspaceIdAndCurrentStatus(
+                        workspaceId,
+                        DocumentStatus.APPROVED).size());
+
+        summary.setRejectedCount(
+                (long) documentRepository.findByWorkspaceIdAndCurrentStatus(
+                        workspaceId,
+                        DocumentStatus.REJECTED).size());
+
+        summary.setArchivedCount(
+                (long) documentRepository.findByWorkspaceIdAndCurrentStatus(
+                        workspaceId,
+                        DocumentStatus.ARCHIVED).size());
+
+        return summary;
+    }
 }
