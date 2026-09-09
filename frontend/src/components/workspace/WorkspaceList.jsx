@@ -22,7 +22,7 @@ const WorkspaceList = () => {
   const [statusFilter, setStatusFilter] = useState('');
   const [isFormOpen, setIsFormOpen] = useState(false);
 
-  const canCreate = role === 'PROJECT_DIRECTOR' || role === 'CONTENT_CREATOR';
+  const canCreate = role === 'PROJECT_DIRECTOR';
   const isDirector = role === 'PROJECT_DIRECTOR';
 
   const loadWorkspaces = async () => {

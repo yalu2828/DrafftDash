@@ -149,13 +149,15 @@ const ReviewList = () => {
                         <Scale size={14} /> Decide
                       </button>
 
-                      <button
-                        type="button"
-                        className="btn-warning btn-sm"
-                        onClick={() => handleEscalate(r.id)}
-                      >
-                        <ArrowUpRight size={14} /> Escalate
-                      </button>
+                      {role === 'QUALITY_REVIEWER' && (
+                        <button
+                          type="button"
+                          className="btn-warning btn-sm"
+                          onClick={() => handleEscalate(r.id)}
+                        >
+                          <ArrowUpRight size={14} /> Escalate
+                        </button>
+                      )}
                     </div>
                   </td>
                 </tr>

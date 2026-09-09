@@ -28,7 +28,7 @@ const VersionList = () => {
   const [comparison, setComparison] = useState(null);
   const [comparing, setComparing] = useState(false);
 
-  const isCreator = role === 'CONTENT_CREATOR' || role === 'PROJECT_DIRECTOR';
+  const isCreator = role === 'CONTENT_CREATOR';
 
   const loadVersions = async () => {
     if (!docId) {
