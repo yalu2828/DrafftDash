@@ -577,7 +577,40 @@ public DocumentResponseDto retractSubmission(Long docId, String username)
 
     // }
 
-    @Transactional
+//     @Transactional
+// public DocumentResponseDto archiveDocument(Long docId, String username)
+//         throws ResourceNotFoundException {
+
+//     Document document = documentRepository.findById(docId)
+//             .orElseThrow(() -> new ResourceNotFoundException("Document not found"));
+
+//     SystemUser director = systemUserRepository.findByUsername(username)
+//             .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+
+//     document.setCurrentStatus(DocumentStatus.ARCHIVED);
+//     document.setLastModifiedBy(director);
+
+//     documentRepository.save(document);
+
+//     DocumentResponseDto dto = new DocumentResponseDto();
+
+//     dto.setId(document.getId());
+//     dto.setTitle(document.getTitle());
+
+//     dto.setWorkspaceId(document.getWorkspace().getId());
+//     dto.setWorkspaceName(document.getWorkspace().getName());
+
+//     dto.setCurrentStatus(DocumentStatus.ARCHIVED);
+
+//     dto.setCreatedAt(document.getCreatedAt());
+//     dto.setUpdatedTime(document.getUpdatedAt());
+
+//     dto.setCreatedByUsername(document.getCreatedBy().getUsername());
+//     dto.setLastModifiedByUsername(director.getUsername());
+
+//     return dto;
+// }
+
 public DocumentResponseDto archiveDocument(Long docId, String username)
         throws ResourceNotFoundException {
 
@@ -593,18 +626,13 @@ public DocumentResponseDto archiveDocument(Long docId, String username)
     documentRepository.save(document);
 
     DocumentResponseDto dto = new DocumentResponseDto();
-
     dto.setId(document.getId());
     dto.setTitle(document.getTitle());
-
     dto.setWorkspaceId(document.getWorkspace().getId());
     dto.setWorkspaceName(document.getWorkspace().getName());
-
-    dto.setCurrentStatus(DocumentStatus.ARCHIVED);
-
+    dto.setCurrentStatus(document.getCurrentStatus());
     dto.setCreatedAt(document.getCreatedAt());
     dto.setUpdatedTime(document.getUpdatedAt());
-
     dto.setCreatedByUsername(document.getCreatedBy().getUsername());
     dto.setLastModifiedByUsername(director.getUsername());
 
