@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 
 const StatCards = () => {
+  const { role } = useSelector((state) => state.auth || {});
   const workspaces = useSelector((state) => state.workspaces?.items || []);
   const documents = useSelector((state) => state.documents?.items || []);
   const reviews = useSelector((state) => state.reviews?.items || []);
@@ -60,9 +61,13 @@ const StatCards = () => {
     }
   ];
 
+  const visibleCards = role === 'CONTENT_CREATOR'
+    ? cards.filter((card) => card.title !== 'Pending Reviews')
+    : cards;
+
   return (
     <div className="stat-cards-grid">
-      {cards.map((card) => (
+      {visibleCards.map((card) => (
         <div key={card.title} className={`stat-card-widget ${card.accentClass}`}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <span className="stat-card-title">{card.title}</span>

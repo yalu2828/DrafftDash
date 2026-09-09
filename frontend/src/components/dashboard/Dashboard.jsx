@@ -60,23 +60,23 @@ const Dashboard = () => {
         </div>
 
         <div className="quick-actions-row">
-          {(isDirector || isCreator) && (
-            <>
-              <button
-                type="button"
-                className="btn-secondary"
-                onClick={() => setIsWsFormOpen(true)}
-              >
-                + New Workspace
-              </button>
-              <button
-                type="button"
-                className="btn-primary"
-                onClick={() => setIsDocFormOpen(true)}
-              >
-                + New Document
-              </button>
-            </>
+          {isDirector && (
+            <button
+              type="button"
+              className="btn-primary"
+              onClick={() => setIsWsFormOpen(true)}
+            >
+              + New Workspace
+            </button>
+          )}
+          {isCreator && (
+            <button
+              type="button"
+              className="btn-primary"
+              onClick={() => setIsDocFormOpen(true)}
+            >
+              + New Document
+            </button>
           )}
         </div>
       </div>
