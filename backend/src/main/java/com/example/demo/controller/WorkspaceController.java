@@ -27,10 +27,10 @@ public class WorkspaceController {
 
     // =========================================================
     // View all workspaces
-    // Creator + Reviewer + Director
+    // Roles: Guest, Creator, Reviewer, Director
     // =========================================================
     @GetMapping
-    @PreAuthorize("hasAnyRole('CONTENT_CREATOR','QUALITY_REVIEWER','PROJECT_DIRECTOR')")
+    @PreAuthorize("hasAnyRole('GUEST_OBSERVER','CONTENT_CREATOR','QUALITY_REVIEWER','PROJECT_DIRECTOR')")
     public ResponseEntity<List<WorkspaceResponseDto>> getAllWorkspaces() {
 
         List<Workspace> workspaces = ser.getAllWorkspaces();
@@ -54,10 +54,10 @@ public class WorkspaceController {
 
     // =========================================================
     // View workspace by ID
-    // Creator + Reviewer + Director
+    // Roles: Guest, Creator, Reviewer, Director
     // =========================================================
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('CONTENT_CREATOR','QUALITY_REVIEWER','PROJECT_DIRECTOR')")
+    @PreAuthorize("hasAnyRole('GUEST_OBSERVER','CONTENT_CREATOR','QUALITY_REVIEWER','PROJECT_DIRECTOR')")
     public ResponseEntity<WorkspaceResponseDto> getById(@PathVariable Long id)
             throws ResourceNotFoundException {
 
@@ -67,10 +67,10 @@ public class WorkspaceController {
 
     // =========================================================
     // Workspace summary
-    // Creator + Reviewer + Director
+    // Roles: Guest, Creator, Reviewer, Director
     // =========================================================
     @GetMapping("/{id}/summary")
-    @PreAuthorize("hasAnyRole('CONTENT_CREATOR','QUALITY_REVIEWER','PROJECT_DIRECTOR')")
+    @PreAuthorize("hasAnyRole('GUEST_OBSERVER','CONTENT_CREATOR','QUALITY_REVIEWER','PROJECT_DIRECTOR')")
     public ResponseEntity<WorkspaceSummaryDto> getWorkspaceSummary(@PathVariable Long id)
             throws ResourceNotFoundException {
 
@@ -80,7 +80,7 @@ public class WorkspaceController {
 
     // =========================================================
     // Create Workspace
-    // PROJECT DIRECTOR ONLY
+    // Role: PROJECT DIRECTOR ONLY
     // =========================================================
     @PostMapping
     @PreAuthorize("hasRole('PROJECT_DIRECTOR')")
@@ -96,8 +96,8 @@ public class WorkspaceController {
     }
 
     // =========================================================
-    // Invite Workspace Member
-    // PROJECT DIRECTOR ONLY
+    // Invite Member to Workspace
+    // Role: PROJECT DIRECTOR ONLY
     // =========================================================
     @PostMapping("/{id}/members")
     @PreAuthorize("hasRole('PROJECT_DIRECTOR')")
@@ -106,14 +106,15 @@ public class WorkspaceController {
             @RequestBody MemberInviteDto member)
             throws ResourceNotFoundException {
 
-        WorkspaceMember workspace = ser.inviteMember(id, member);
+        WorkspaceMember workspace =
+                ser.inviteMember(id, member);
 
         return ResponseEntity.status(201).body(workspace);
     }
 
     // =========================================================
     // Archive Workspace
-    // PROJECT DIRECTOR ONLY
+    // Role: PROJECT DIRECTOR ONLY
     // =========================================================
     @DeleteMapping("/{id}/archive")
     @PreAuthorize("hasRole('PROJECT_DIRECTOR')")
@@ -121,6 +122,7 @@ public class WorkspaceController {
             throws ResourceNotFoundException {
 
         ser.archiveWorkspace(id);
+
         return ResponseEntity.noContent().build();
     }
 }

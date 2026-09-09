@@ -21,29 +21,35 @@ public class ReviewController {
     private ReviewService ser;
 
     // =========================================================
-    // Pending reviews for assigned reviewer
+    // Pending reviews assigned to the logged-in reviewer
     // QUALITY REVIEWER ONLY
     // =========================================================
     @GetMapping("/pending")
     @PreAuthorize("hasRole('QUALITY_REVIEWER')")
     public ResponseEntity<List<ReviewCycleResponseDto>> getPendingReview(
-            @RequestParam String username)
+            Authentication authentication)
             throws ResourceNotFoundException {
 
-        List<ReviewCycleResponseDto> dtos = ser.getPendingReview(username);
-        return ResponseEntity.ok(dtos);
+        String username = authentication.getName();
+
+        List<ReviewCycleResponseDto> reviews =
+                ser.getPendingReview(username);
+
+        return ResponseEntity.ok(reviews);
     }
 
     // =========================================================
-    // All pending reviews
+    // View all pending reviews
     // PROJECT DIRECTOR ONLY
     // =========================================================
     @GetMapping("/all-pending")
     @PreAuthorize("hasRole('PROJECT_DIRECTOR')")
     public ResponseEntity<List<ReviewCycleResponseDto>> getAllPendingReviews() {
 
-        List<ReviewCycleResponseDto> dtos = ser.getAllPendingReviews();
-        return ResponseEntity.ok(dtos);
+        List<ReviewCycleResponseDto> reviews =
+                ser.getAllPendingReviews();
+
+        return ResponseEntity.ok(reviews);
     }
 
     // =========================================================
@@ -52,11 +58,14 @@ public class ReviewController {
     // =========================================================
     @GetMapping("/{id}")
     @PreAuthorize("hasAnyRole('QUALITY_REVIEWER','PROJECT_DIRECTOR')")
-    public ResponseEntity<ReviewCycleResponseDto> getReviewById(@PathVariable Long id)
+    public ResponseEntity<ReviewCycleResponseDto> getReviewById(
+            @PathVariable Long id)
             throws ResourceNotFoundException {
 
-        ReviewCycleResponseDto dto = ser.getReviewById(id);
-        return ResponseEntity.ok(dto);
+        ReviewCycleResponseDto review =
+                ser.getReviewById(id);
+
+        return ResponseEntity.ok(review);
     }
 
     // =========================================================
@@ -68,27 +77,29 @@ public class ReviewController {
     public ResponseEntity<ReviewCycleResponseDto> finalizeReview(
             @PathVariable Long id,
             @RequestBody ReviewDecisionDto dto,
-            Authentication authentication) {
+            Authentication authentication)
+            throws ResourceNotFoundException {
 
-        ReviewCycleResponseDto response =
+        ReviewCycleResponseDto review =
                 ser.finalizeReview(id, dto, authentication.getName());
 
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(review);
     }
 
     // =========================================================
-    // Escalate Review
+    // Escalate Review to Project Director
     // QUALITY REVIEWER ONLY
     // =========================================================
     @PostMapping("/{id}/escalate")
     @PreAuthorize("hasRole('QUALITY_REVIEWER')")
     public ResponseEntity<ReviewCycleResponseDto> escalateReview(
             @PathVariable Long id,
-            Authentication authentication) {
+            Authentication authentication)
+            throws ResourceNotFoundException {
 
-        ReviewCycleResponseDto dto =
+        ReviewCycleResponseDto review =
                 ser.escalateReview(id, authentication.getName());
 
-        return ResponseEntity.ok(dto);
+        return ResponseEntity.ok(review);
     }
 }
