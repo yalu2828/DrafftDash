@@ -22,37 +22,26 @@ public class DocumentController {
     @Autowired
     private DocumentService ser;
 
-    // =========================================================
     // View all documents
-    // Roles: Guest, Creator, Reviewer, Director
-    // =========================================================
     @GetMapping
     @PreAuthorize("hasAnyRole('GUEST_OBSERVER','CONTENT_CREATOR','QUALITY_REVIEWER','PROJECT_DIRECTOR')")
     public ResponseEntity<List<DocumentResponseDto>> getAll(
             @RequestParam(required = false) Long id)
             throws ResourceNotFoundException {
 
-        List<DocumentResponseDto> dtos = ser.getDocuments(id);
-        return ResponseEntity.ok(dtos);
+        return ResponseEntity.ok(ser.getDocuments(id));
     }
 
-    // =========================================================
-    // View document by ID
-    // Roles: Guest, Creator, Reviewer, Director
-    // =========================================================
+    // View one document
     @GetMapping("/{id}")
     @PreAuthorize("hasAnyRole('GUEST_OBSERVER','CONTENT_CREATOR','QUALITY_REVIEWER','PROJECT_DIRECTOR')")
     public ResponseEntity<DocumentResponseDto> getById(@PathVariable Long id)
             throws ResourceNotFoundException {
 
-        DocumentResponseDto dto = ser.getById(id);
-        return ResponseEntity.ok(dto);
+        return ResponseEntity.ok(ser.getById(id));
     }
 
-    // =========================================================
-    // Create new document
-    // Role: Content Creator ONLY
-    // =========================================================
+    // Create document
     @PostMapping
     @PreAuthorize("hasRole('CONTENT_CREATOR')")
     public ResponseEntity<DocumentResponseDto> create(
@@ -60,16 +49,11 @@ public class DocumentController {
             Authentication authentication)
             throws ResourceNotFoundException {
 
-        DocumentResponseDto response =
-                ser.createDocument(dto, authentication.getName());
-
-        return ResponseEntity.status(201).body(response);
+        return ResponseEntity.status(201)
+                .body(ser.createDocument(dto, authentication.getName()));
     }
 
-    // =========================================================
     // Update document
-    // Role: Content Creator ONLY
-    // =========================================================
     @PutMapping("/{id}")
     @PreAuthorize("hasRole('CONTENT_CREATOR')")
     public ResponseEntity<DocumentResponseDto> update(
@@ -78,51 +62,38 @@ public class DocumentController {
             Authentication authentication)
             throws ResourceNotFoundException {
 
-        DocumentResponseDto response =
-                ser.updateDocument(id, dto, authentication.getName());
-
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(
+                ser.updateDocument(id, dto, authentication.getName())
+        );
     }
 
-    // =========================================================
-    // Submit document for review
-    // Role: Content Creator ONLY
-    // =========================================================
+    // Submit document
     @PostMapping("/{id}/submit")
     @PreAuthorize("hasRole('CONTENT_CREATOR')")
-    public ResponseEntity<DocumentResponseDto> submitForReview(
+    public ResponseEntity<DocumentResponseDto> submit(
             @PathVariable Long id,
             Authentication authentication)
             throws ResourceNotFoundException {
 
-        DocumentResponseDto response =
-                ser.submitForReview(id, authentication.getName());
-
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(
+                ser.submitForReview(id, authentication.getName())
+        );
     }
 
-    // =========================================================
-    // Retract review submission
-    // Role: Content Creator ONLY
-    // =========================================================
+    // Retract
     @PostMapping("/{id}/retract")
     @PreAuthorize("hasRole('CONTENT_CREATOR')")
-    public ResponseEntity<DocumentResponseDto> retractSubmission(
+    public ResponseEntity<DocumentResponseDto> retract(
             @PathVariable Long id,
             Authentication authentication)
             throws ResourceNotFoundException {
 
-        DocumentResponseDto response =
-                ser.retractSubmission(id, authentication.getName());
-
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(
+                ser.retractSubmission(id, authentication.getName())
+        );
     }
 
-    // =========================================================
-    // Delete document
-    // Role: Content Creator ONLY
-    // Service checks ownership of the document.
-    // =========================================================
+    // Delete
     @DeleteMapping("/{id}")
     @PreAuthorize("hasRole('CONTENT_CREATOR')")
     public ResponseEntity<String> delete(
@@ -135,13 +106,10 @@ public class DocumentController {
         return ResponseEntity.ok("Document deleted successfully");
     }
 
-    // =========================================================
-    // Archive document
-    // Role: Project Director ONLY
-    // =========================================================
+    // Archive
     @PostMapping("/{id}/archive")
     @PreAuthorize("hasRole('PROJECT_DIRECTOR')")
-    public ResponseEntity<Void> archiveDocument(
+    public ResponseEntity<Void> archive(
             @PathVariable Long id,
             Authentication authentication)
             throws ResourceNotFoundException {
