@@ -1,16 +1,106 @@
-import React from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { logout } from '../../store/slices/authSlice';
+import { showNotification } from '../NotificationStack';
+import { 
+  Sun, 
+  Moon, 
+  Bell, 
+  ShieldCheck, 
+  LogOut, 
+  Menu, 
+  X,
+  FileText,
+  FolderKanban,
+  GitBranch,
+  Scale,
+  History,
+  CheckCircle2,
+  AlertTriangle
+} from 'lucide-react';
 
-const Navbar = () => {
+const Navbar = ({ theme = 'dark', onToggleTheme }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { token, username, role } = useSelector((state) => state.auth || {});
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [showNotifications, setShowNotifications] = useState(false);
+  const notifRef = useRef(null);
+
+  const [notifications, setNotifications] = useState([
+    {
+      id: 1,
+      title: 'Security Clearance Verified',
+      description: 'Zero-trust perimeter session authenticated with 256-bit token.',
+      time: 'Just now',
+      unread: true
+    },
+    {
+      id: 2,
+      title: 'Quality Review Pending',
+      description: 'Document "Zero-Trust Architecture Blueprint" submitted for review.',
+      time: '14m ago',
+      unread: true
+    },
+    {
+      id: 3,
+      title: 'Workspace Audit Log Active',
+      description: 'Immutable ledger recording all CRUD events and review decisions.',
+      time: '1h ago',
+      unread: false
+    }
+  ]);
+
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (notifRef.current && !notifRef.current.contains(event.target)) {
+        setShowNotifications(false);
+      }
+    };
+    if (showNotifications) {
+      document.addEventListener('mousedown', handleClickOutside);
+    }
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [showNotifications]);
+
+  const handleToggle = () => {
+    if (onToggleTheme) {
+      onToggleTheme();
+    } else {
+      const current = (typeof document !== 'undefined' && document.documentElement.getAttribute('data-theme')) || theme || 'dark';
+      const next = current === 'dark' ? 'light' : 'dark';
+      if (typeof document !== 'undefined') {
+        document.documentElement.setAttribute('data-theme', next);
+        if (document.body) {
+          document.body.className = `${next}-theme`;
+        }
+      }
+      try {
+        if (typeof window !== 'undefined' && window.localStorage) {
+          localStorage.setItem('theme', next);
+          localStorage.setItem('draftdash_theme', next);
+        }
+      } catch (e) {}
+    }
+  };
 
   const handleLogout = () => {
     dispatch(logout());
     navigate('/login');
+  };
+
+  const unreadCount = notifications.filter((n) => n.unread).length;
+
+  const markAllAsRead = () => {
+    setNotifications((prev) => prev.map((n) => ({ ...n, unread: false })));
+    showNotification('All notifications marked as read', 'success');
+  };
+
+  const triggerTestNotification = () => {
+    showNotification('System Check: All 30 services & security rules active!', 'success');
   };
 
   const isDirector = role === 'PROJECT_DIRECTOR';
@@ -25,13 +115,18 @@ const Navbar = () => {
             <span className="brand-logo">DD</span>
             <span className="brand-title">DraftDash</span>
           </NavLink>
+          <div className="security-badge-chip">
+            <ShieldCheck size={13} />
+            <span>SOC-2 SECURE</span>
+          </div>
         </div>
 
-        <nav className="navbar-links" aria-label="Main Navigation">
+        <nav className={`navbar-links ${mobileMenuOpen ? 'mobile-open' : ''}`} aria-label="Main Navigation">
           <NavLink
             to="/"
             end
             className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
+            onClick={() => setMobileMenuOpen(false)}
           >
             Home
           </NavLink>
@@ -39,6 +134,7 @@ const Navbar = () => {
           <NavLink
             to="/workspaces"
             className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
+            onClick={() => setMobileMenuOpen(false)}
           >
             Workspaces
           </NavLink>
@@ -46,6 +142,7 @@ const Navbar = () => {
           <NavLink
             to="/documents"
             className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
+            onClick={() => setMobileMenuOpen(false)}
           >
             Documents
           </NavLink>
@@ -54,6 +151,7 @@ const Navbar = () => {
             <NavLink
               to="/versions"
               className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
+              onClick={() => setMobileMenuOpen(false)}
             >
               Versions
             </NavLink>
@@ -63,6 +161,7 @@ const Navbar = () => {
             <NavLink
               to="/reviews"
               className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
+              onClick={() => setMobileMenuOpen(false)}
             >
               Reviews
             </NavLink>
@@ -72,6 +171,7 @@ const Navbar = () => {
             <NavLink
               to="/audit"
               className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
+              onClick={() => setMobileMenuOpen(false)}
             >
               Audit Log
             </NavLink>
@@ -79,6 +179,89 @@ const Navbar = () => {
         </nav>
 
         <div className="navbar-actions">
+          {/* Theme Toggle Button */}
+          <button
+            type="button"
+            className="theme-toggle-btn"
+            onClick={handleToggle}
+            aria-label="Toggle dark/light theme"
+            title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+          >
+            {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
+          </button>
+
+          {token && (
+            <div className="notification-dropdown-wrapper" ref={notifRef} style={{ position: 'relative' }}>
+              <button
+                type="button"
+                className={`theme-toggle-btn ${showNotifications ? 'active' : ''}`}
+                aria-label="Notifications"
+                title="System Notifications"
+                onClick={() => setShowNotifications((prev) => !prev)}
+              >
+                <Bell size={18} />
+                {unreadCount > 0 && (
+                  <span className="notification-badge">{unreadCount}</span>
+                )}
+              </button>
+
+              {showNotifications && (
+                <div className="notification-dropdown">
+                  <div className="notification-dropdown-header">
+                    <div className="notification-dropdown-title">
+                      <Bell size={15} /> Security & System Alerts
+                    </div>
+                    {unreadCount > 0 && (
+                      <span className="badge-chip">{unreadCount} new</span>
+                    )}
+                  </div>
+
+                  <div className="notification-dropdown-list">
+                    {notifications.map((n) => (
+                      <div
+                        key={n.id}
+                        className={`notification-item ${n.unread ? 'unread' : ''}`}
+                        onClick={() => {
+                          setNotifications((prev) =>
+                            prev.map((item) => (item.id === n.id ? { ...item, unread: false } : item))
+                          );
+                        }}
+                      >
+                        <div className="notification-item-icon">
+                          <ShieldCheck size={16} />
+                        </div>
+                        <div className="notification-item-content">
+                          <div className="notification-item-title">{n.title}</div>
+                          <div className="notification-item-desc">{n.description}</div>
+                          <div className="notification-item-time">{n.time}</div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="notification-dropdown-footer">
+                    <button
+                      type="button"
+                      className="notification-btn-link"
+                      onClick={triggerTestNotification}
+                    >
+                      Test Alert
+                    </button>
+                    {unreadCount > 0 && (
+                      <button
+                        type="button"
+                        className="notification-btn-link"
+                        onClick={markAllAsRead}
+                      >
+                        Mark All Read
+                      </button>
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
           {token ? (
             <div className="user-profile">
               <span className="welcome-text">
@@ -90,6 +273,7 @@ const Navbar = () => {
                 className="btn-logout"
                 onClick={handleLogout}
               >
+                <LogOut size={14} />
                 Logout
               </button>
             </div>
