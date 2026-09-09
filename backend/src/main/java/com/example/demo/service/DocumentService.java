@@ -913,7 +913,7 @@ public DocumentResponseDto createDocument(
     version.setDocument(document);
     version.setVersionNumber(1);
     version.setCommitMessage("Initial Draft");
-    version.setContentDelta("");
+    version.setContentDelta(dto.getDescription());
     version.setAuthor(creator);
     version.setVersionStatus(VersionStatus.DRAFT);
 
@@ -991,7 +991,7 @@ public DocumentResponseDto updateDocument(
     version.setDocument(document);
     version.setVersionNumber(nextVersion);
     version.setCommitMessage("Document updated");
-    version.setContentDelta("");
+    version.setContentDelta);
     version.setAuthor(creator);
     version.setVersionStatus(VersionStatus.DRAFT);
 
