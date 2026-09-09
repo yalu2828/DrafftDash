@@ -71,7 +71,9 @@ public class AuditLogService {
             dto.setActionType(log.getActionType());
 
             if (log.getActor() != null) {
-                dto.setActorUsername(log.getActor().getUsername());
+                dto.setActorUsername(
+    log.getActor() != null ? log.getActor().getUsername() : "SYSTEM"
+);
             } else {
                 dto.setActorUsername("SYSTEM");
             }
@@ -106,7 +108,9 @@ public class AuditLogService {
             dto.setActionType(log.getActionType());
 
             if (log.getActor() != null) {
-                dto.setActorUsername(log.getActor().getUsername());
+                dto.setActorUsername(
+    log.getActor() != null ? log.getActor().getUsername() : "SYSTEM"
+);
             } else {
                 dto.setActorUsername("SYSTEM");
             }
