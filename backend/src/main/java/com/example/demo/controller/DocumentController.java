@@ -24,10 +24,10 @@ public class DocumentController {
 
     // =========================================================
     // View all documents
-    // Roles: Creator, Reviewer, Director
+    // Roles: Guest, Creator, Reviewer, Director
     // =========================================================
     @GetMapping
-    @PreAuthorize("hasAnyRole('CONTENT_CREATOR','QUALITY_REVIEWER','PROJECT_DIRECTOR')")
+    @PreAuthorize("hasAnyRole('GUEST_OBSERVER','CONTENT_CREATOR','QUALITY_REVIEWER','PROJECT_DIRECTOR')")
     public ResponseEntity<List<DocumentResponseDto>> getAll(
             @RequestParam(required = false) Long id)
             throws ResourceNotFoundException {
@@ -38,10 +38,10 @@ public class DocumentController {
 
     // =========================================================
     // View document by ID
-    // Roles: Creator, Reviewer, Director
+    // Roles: Guest, Creator, Reviewer, Director
     // =========================================================
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('CONTENT_CREATOR','QUALITY_REVIEWER','PROJECT_DIRECTOR')")
+    @PreAuthorize("hasAnyRole('GUEST_OBSERVER','CONTENT_CREATOR','QUALITY_REVIEWER','PROJECT_DIRECTOR')")
     public ResponseEntity<DocumentResponseDto> getById(@PathVariable Long id)
             throws ResourceNotFoundException {
 
@@ -68,10 +68,10 @@ public class DocumentController {
 
     // =========================================================
     // Update document
-    // Roles: Creator and Director
+    // Role: Content Creator ONLY
     // =========================================================
     @PutMapping("/{id}")
-    @PreAuthorize("hasAnyRole('CONTENT_CREATOR','PROJECT_DIRECTOR')")
+    @PreAuthorize("hasRole('CONTENT_CREATOR')")
     public ResponseEntity<DocumentResponseDto> update(
             @PathVariable Long id,
             @RequestBody @Valid DocumentRequestDto dto,
@@ -102,7 +102,7 @@ public class DocumentController {
     }
 
     // =========================================================
-    // Retract submission
+    // Retract review submission
     // Role: Content Creator ONLY
     // =========================================================
     @PostMapping("/{id}/retract")
@@ -120,10 +120,11 @@ public class DocumentController {
 
     // =========================================================
     // Delete document
-    // Roles: Creator and Director
+    // Role: Content Creator ONLY
+    // Service checks ownership of the document.
     // =========================================================
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasAnyRole('CONTENT_CREATOR','PROJECT_DIRECTOR')")
+    @PreAuthorize("hasRole('CONTENT_CREATOR')")
     public ResponseEntity<String> delete(
             @PathVariable Long id,
             Authentication authentication)
