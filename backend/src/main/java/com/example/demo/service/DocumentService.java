@@ -1015,3 +1015,281 @@ public DocumentResponseDto updateDocument(
 
     return response;
 }
+
+// =========================================================
+// SUBMIT DOCUMENT FOR REVIEW
+// CONTENT CREATOR ONLY
+// =========================================================
+@Transactional
+public DocumentResponseDto submitForReview(Long docId, String username)
+        throws ResourceNotFoundException {
+
+    // -------------------------------
+    // Fetch document
+    // -------------------------------
+    Document document = documentRepository.findById(docId)
+            .orElseThrow(() ->
+                    new ResourceNotFoundException("Document not found"));
+
+    // Logged in user
+    SystemUser creator = systemUserRepository.findByUsername(username)
+            .orElseThrow(() ->
+                    new ResourceNotFoundException("User not found"));
+
+    // -------------------------------
+    // RBAC Validation
+    // -------------------------------
+    if (creator.getRole() != UserRole.CONTENT_CREATOR) {
+        throw new RuntimeException("Only Content Creator can submit documents.");
+    }
+
+    // Only owner can submit
+    if (!document.getCreatedBy().getId().equals(creator.getId())) {
+        throw new RuntimeException("You can submit only your own documents.");
+    }
+
+    // Workspace should be active
+    if (document.getWorkspace().getStatus() != com.example.demo.entity.WorkspaceStatus.ACTIVE) {
+        throw new RuntimeException("Workspace is archived.");
+    }
+
+    // Valid document states
+    if (document.getCurrentStatus() == DocumentStatus.IN_REVIEW) {
+        throw new RuntimeException("Document is already under review.");
+    }
+
+    if (document.getCurrentStatus() == DocumentStatus.APPROVED) {
+        throw new RuntimeException("Approved document cannot be submitted again.");
+    }
+
+    if (document.getCurrentStatus() == DocumentStatus.ARCHIVED) {
+        throw new RuntimeException("Archived document cannot be submitted.");
+    }
+
+    // -------------------------------
+    // Latest Version
+    // -------------------------------
+    DocumentVersion latestVersion = documentVersionRepository
+            .findTopByDocumentOrderByVersionNumberDesc(document)
+            .orElseThrow(() ->
+                    new ResourceNotFoundException(
+                            "Create a version before submitting the document."));
+
+    // Already submitted version
+    if (latestVersion.getVersionStatus() == VersionStatus.SUBMITTED) {
+        throw new RuntimeException("Latest version is already submitted.");
+    }
+
+    // -------------------------------
+    // Find Quality Reviewer
+    // -------------------------------
+    List<WorkspaceMember> reviewers =
+            workspaceMemberRepository.findByWorkspaceAndMemberRole(
+                    document.getWorkspace(),
+                    MemberRole.REVIEWER);
+
+    if (reviewers.isEmpty()) {
+        throw new RuntimeException(
+                "No Quality Reviewer assigned to this workspace.");
+    }
+
+    SystemUser reviewer = reviewers.get(0).getUser();
+
+    // -------------------------------
+    // Update Document
+    // -------------------------------
+    document.setCurrentStatus(DocumentStatus.IN_REVIEW);
+    document.setLastModifiedBy(creator);
+
+    documentRepository.save(document);
+
+    // -------------------------------
+    // Update Version
+    // -------------------------------
+    latestVersion.setVersionStatus(VersionStatus.SUBMITTED);
+
+    documentVersionRepository.save(latestVersion);
+
+    // -------------------------------
+    // Create Review Cycle
+    // -------------------------------
+    if (reviewCycleRepository.findByVersion(latestVersion).isEmpty()) {
+
+        ReviewCycle reviewCycle = new ReviewCycle();
+
+        reviewCycle.setVersion(latestVersion);
+        reviewCycle.setAssignedReviewer(reviewer);
+        reviewCycle.setOpenedAt(java.time.LocalDateTime.now());
+        reviewCycle.setDecision(ReviewDecision.PENDING);
+        reviewCycle.setFeedbackNotes("");
+
+        reviewCycleRepository.save(reviewCycle);
+    }
+
+    // -------------------------------
+    // Response DTO
+    // -------------------------------
+    DocumentResponseDto response = new DocumentResponseDto();
+
+    response.setId(document.getId());
+    response.setTitle(document.getTitle());
+
+    response.setWorkspaceId(document.getWorkspace().getId());
+    response.setWorkspaceName(document.getWorkspace().getName());
+
+    response.setCurrentStatus(document.getCurrentStatus());
+
+    response.setCreatedAt(document.getCreatedAt());
+    response.setUpdatedTime(document.getUpdatedAt());
+
+    response.setCreatedByUsername(document.getCreatedBy().getUsername());
+    response.setLastModifiedByUsername(creator.getUsername());
+
+    return response;
+}
+
+// =========================================================
+// RETRACT DOCUMENT SUBMISSION
+// CONTENT CREATOR ONLY
+// =========================================================
+@Transactional
+public DocumentResponseDto retractSubmission(Long docId, String username)
+        throws ResourceNotFoundException {
+
+    Document document = documentRepository.findById(docId)
+            .orElseThrow(() -> new ResourceNotFoundException("Document not found"));
+
+    SystemUser creator = systemUserRepository.findByUsername(username)
+            .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+
+    // RBAC
+    if (creator.getRole() != UserRole.CONTENT_CREATOR) {
+        throw new RuntimeException("Only Content Creator can retract a submission.");
+    }
+
+    if (!document.getCreatedBy().getId().equals(creator.getId())) {
+        throw new RuntimeException("You can retract only your own document.");
+    }
+
+    if (document.getCurrentStatus() != DocumentStatus.IN_REVIEW) {
+        throw new RuntimeException("Only documents under review can be retracted.");
+    }
+
+    // Change document back to Draft
+    document.setCurrentStatus(DocumentStatus.DRAFT);
+    document.setLastModifiedBy(creator);
+    documentRepository.save(document);
+
+    // Change latest version back to Draft
+    DocumentVersion latestVersion = documentVersionRepository
+            .findTopByDocumentOrderByVersionNumberDesc(document)
+            .orElseThrow(() -> new ResourceNotFoundException("Version not found"));
+
+    latestVersion.setVersionStatus(VersionStatus.DRAFT);
+    documentVersionRepository.save(latestVersion);
+
+    // Remove pending review cycle
+    reviewCycleRepository.findByVersion(latestVersion).ifPresent(review -> {
+        if (review.getDecision() == ReviewDecision.PENDING) {
+            reviewCycleRepository.delete(review);
+        }
+    });
+
+    DocumentResponseDto dto = new DocumentResponseDto();
+
+    dto.setId(document.getId());
+    dto.setTitle(document.getTitle());
+    dto.setWorkspaceId(document.getWorkspace().getId());
+    dto.setWorkspaceName(document.getWorkspace().getName());
+    dto.setCurrentStatus(document.getCurrentStatus());
+    dto.setCreatedAt(document.getCreatedAt());
+    dto.setUpdatedTime(document.getUpdatedAt());
+    dto.setCreatedByUsername(document.getCreatedBy().getUsername());
+    dto.setLastModifiedByUsername(creator.getUsername());
+
+    return dto;
+}
+
+// =========================================================
+// ARCHIVE DOCUMENT
+// PROJECT DIRECTOR ONLY
+// =========================================================
+@Transactional
+public DocumentResponseDto archiveDocument(Long docId, String username)
+        throws ResourceNotFoundException {
+
+    Document document = documentRepository.findById(docId)
+            .orElseThrow(() -> new ResourceNotFoundException("Document not found"));
+
+    SystemUser director = systemUserRepository.findByUsername(username)
+            .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+
+    if (director.getRole() != UserRole.PROJECT_DIRECTOR) {
+        throw new RuntimeException("Only Project Director can archive documents.");
+    }
+
+    if (document.getCurrentStatus() == DocumentStatus.ARCHIVED) {
+        throw new RuntimeException("Document is already archived.");
+    }
+
+    document.setCurrentStatus(DocumentStatus.ARCHIVED);
+    document.setLastModifiedBy(director);
+
+    documentRepository.save(document);
+
+    DocumentResponseDto dto = new DocumentResponseDto();
+
+    dto.setId(document.getId());
+    dto.setTitle(document.getTitle());
+    dto.setWorkspaceId(document.getWorkspace().getId());
+    dto.setWorkspaceName(document.getWorkspace().getName());
+    dto.setCurrentStatus(document.getCurrentStatus());
+    dto.setCreatedAt(document.getCreatedAt());
+    dto.setUpdatedTime(document.getUpdatedAt());
+    dto.setCreatedByUsername(document.getCreatedBy().getUsername());
+    dto.setLastModifiedByUsername(director.getUsername());
+
+    return dto;
+}
+
+// =========================================================
+// DELETE DOCUMENT
+// CONTENT CREATOR (OWNER) OR PROJECT DIRECTOR
+// =========================================================
+@Transactional
+public void deleteDocument(Long docId, String username)
+        throws ResourceNotFoundException {
+
+    Document document = documentRepository.findById(docId)
+            .orElseThrow(() -> new ResourceNotFoundException("Document not found"));
+
+    SystemUser user = systemUserRepository.findByUsername(username)
+            .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+
+    boolean isDirector = user.getRole() == UserRole.PROJECT_DIRECTOR;
+    boolean isOwner = document.getCreatedBy().getId().equals(user.getId());
+
+    if (!isDirector && !isOwner) {
+        throw new RuntimeException(
+                "Only the document owner or Project Director can delete this document.");
+    }
+
+    // Delete review cycle first
+    DocumentVersion latestVersion = documentVersionRepository
+            .findTopByDocumentOrderByVersionNumberDesc(document)
+            .orElse(null);
+
+    if (latestVersion != null) {
+        reviewCycleRepository.findByVersion(latestVersion)
+                .ifPresent(reviewCycleRepository::delete);
+    }
+
+    // Delete versions
+    List<DocumentVersion> versions =
+            documentVersionRepository.findByDocumentOrderByVersionNumberDesc(document);
+
+    documentVersionRepository.deleteAll(versions);
+
+    // Delete document
+    documentRepository.delete(document);
+}
