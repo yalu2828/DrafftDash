@@ -6,74 +6,76 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import com.example.demo.repository.AuditLogRepository;
-import com.example.demo.repository.SystemUserRepository;
 import com.example.demo.dto.AuditLogResponseDto;
 import com.example.demo.entity.AuditActionType;
 import com.example.demo.entity.AuditLog;
 import com.example.demo.entity.SystemUser;
-import com.example.demo.exception.ResourceNotFoundException;;
+import com.example.demo.exception.ResourceNotFoundException;
+import com.example.demo.repository.AuditLogRepository;
+import com.example.demo.repository.SystemUserRepository;
 
 @Service
 public class AuditLogService {
 
     @Autowired
-    AuditLogRepository auditLogRepository;
+    private AuditLogRepository auditLogRepository;
 
     @Autowired
-    SystemUserRepository systemUserRepository;
+    private SystemUserRepository systemUserRepository;
 
-    // public void recordAction(Long actorId,AuditActionType actionType,String targetEntity,Long targetId,String description) throws ResourceNotFoundException
-    // {
-    //    SystemUser actor=systemUserRepository.findById(actorId)
-    //         .orElseThrow(() -> new RuntimeException("Actor not found"));
-
-
-    //     AuditLog a=new AuditLog();
-    //     a.setActionType(actionType);
-    //     a.setId(actorId);
-    //     a.setTargetEntity(targetEntity);
-    //     a.setTargetId(targetId);
-    //     a.setDescription(description);
-
-    //     auditLogRepository.save(a);
-    // }
-
-
-    public void recordAction(Long actorId,
-                             AuditActionType actionType,
-                             String targetEntity,
-                             Long targetId,
-                             String description)
+    // =========================================================
+    // RECORD AUDIT ACTION
+    // Used internally by Document, Review, Workspace services.
+    // =========================================================
+    public void recordAction(
+            Long actorId,
+            AuditActionType actionType,
+            String targetEntity,
+            Long targetId,
+            String description)
             throws ResourceNotFoundException {
-    
+
         SystemUser actor = systemUserRepository.findById(actorId)
-                .orElseThrow(() -> new ResourceNotFoundException("Actor not found"));
-    
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Actor not found"));
+
         AuditLog auditLog = new AuditLog();
-    
-        auditLog.setActor(actor);          // ✅ Correct
+
+        auditLog.setActor(actor);
         auditLog.setActionType(actionType);
         auditLog.setTargetEntity(targetEntity);
         auditLog.setTargetId(targetId);
         auditLog.setDescription(description);
-    
+
         auditLogRepository.save(auditLog);
     }
 
-    public List<AuditLogResponseDto> getAuditTrailForDocument(Long docId)
-    {
-        List<AuditLog> logs=auditLogRepository.findByTargetEntityAndTargetIdOrderByPerformedAtDesc("DOCUMENT", docId);
+    // =========================================================
+    // GET AUDIT HISTORY OF A DOCUMENT
+    // Guest + Creator + Reviewer + Director
+    // =========================================================
+    public List<AuditLogResponseDto> getAuditTrailForDocument(Long docId) {
 
-        List<AuditLogResponseDto> dtos=new ArrayList<>();
+        List<AuditLog> logs =
+                auditLogRepository.findByTargetEntityAndTargetIdOrderByPerformedAtDesc(
+                        "DOCUMENT",
+                        docId);
 
-        for (AuditLog log:logs)
-        {
-            AuditLogResponseDto dto=new AuditLogResponseDto();
+        List<AuditLogResponseDto> dtos = new ArrayList<>();
+
+        for (AuditLog log : logs) {
+
+            AuditLogResponseDto dto = new AuditLogResponseDto();
 
             dto.setId(log.getId());
             dto.setActionType(log.getActionType());
-            dto.setActorUsername(log.getActor().getUsername());
+
+            if (log.getActor() != null) {
+                dto.setActorUsername(log.getActor().getUsername());
+            } else {
+                dto.setActorUsername("SYSTEM");
+            }
+
             dto.setDescription(log.getDescription());
             dto.setPerformedAt(log.getPerformedAt());
             dto.setTargetEntity(log.getTargetEntity());
@@ -85,19 +87,30 @@ public class AuditLogService {
         return dtos;
     }
 
-    public List<AuditLogResponseDto> getRecentPlatformActivity()
-    {
-         List<AuditLog> logs=auditLogRepository.findTop50ByOrderByPerformedAtDesc();
+    // =========================================================
+    // RECENT PLATFORM ACTIVITY
+    // Project Director Dashboard
+    // =========================================================
+    public List<AuditLogResponseDto> getRecentPlatformActivity() {
 
-        List<AuditLogResponseDto> dtos=new ArrayList<>();
+        List<AuditLog> logs =
+                auditLogRepository.findTop50ByOrderByPerformedAtDesc();
 
-        for (AuditLog log:logs)
-        {
-            AuditLogResponseDto dto=new AuditLogResponseDto();
+        List<AuditLogResponseDto> dtos = new ArrayList<>();
+
+        for (AuditLog log : logs) {
+
+            AuditLogResponseDto dto = new AuditLogResponseDto();
 
             dto.setId(log.getId());
             dto.setActionType(log.getActionType());
-            dto.setActorUsername(log.getActor().getUsername());
+
+            if (log.getActor() != null) {
+                dto.setActorUsername(log.getActor().getUsername());
+            } else {
+                dto.setActorUsername("SYSTEM");
+            }
+
             dto.setDescription(log.getDescription());
             dto.setPerformedAt(log.getPerformedAt());
             dto.setTargetEntity(log.getTargetEntity());
@@ -108,7 +121,4 @@ public class AuditLogService {
 
         return dtos;
     }
-
-    
-    
 }
