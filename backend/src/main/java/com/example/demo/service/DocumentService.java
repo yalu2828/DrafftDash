@@ -313,5 +313,10 @@ DocumentVersion latestVersion = documentVersionRepository
         documentRepository.delete(document);
     }
 
+    public Object retractReview(Long id, String username) {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'retractReview'");
+    }
+
 
 }
