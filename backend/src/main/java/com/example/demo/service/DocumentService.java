@@ -161,6 +161,41 @@ public List<DocumentResponseDto> getDocuments(Long workspaceId, String username)
     return response;
 }
     
+
+public DocumentResponseDto createDocument(
+        DocumentRequestDto dto,
+        String username) throws ResourceNotFoundException {
+
+    Workspace workspace = workspaceRepository.findById(dto.getWorkspaceId())
+            .orElseThrow(() -> new ResourceNotFoundException("Workspace not found"));
+
+    SystemUser creator = systemUserRepository.findByUsername(username)
+            .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+
+    Document document = new Document();
+
+    document.setTitle(dto.getTitle());
+    document.setWorkspace(workspace);
+    document.setCreatedBy(creator);
+    document.setLastModifiedBy(creator);
+    document.setCurrentStatus(DocumentStatus.DRAFT);
+
+    document = documentRepository.save(document);
+
+    DocumentResponseDto response = new DocumentResponseDto();
+    response.setId(document.getId());
+    response.setTitle(document.getTitle());
+    response.setWorkspaceId(workspace.getId());
+    response.setWorkspaceName(workspace.getName());
+    response.setCurrentStatus(document.getCurrentStatus());
+    response.setCreatedAt(document.getCreatedAt());
+    response.setUpdatedTime(document.getUpdatedAt());
+    response.setCreatedByUsername(creator.getUsername());
+    response.setLastModifiedByUsername(creator.getUsername());
+
+    return response;
+}
+
     // public DocumentResponseDto getById(Long docId) throws ResourceNotFoundException
     // {
     //     Document document=documentRepository.findById(docId).orElseThrow(()-> new ResourceNotFoundException(("Document Not found")));
