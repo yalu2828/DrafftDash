@@ -1293,3 +1293,91 @@ public void deleteDocument(Long docId, String username)
     // Delete document
     documentRepository.delete(document);
 }
+
+// =========================================================
+// RETRACT REVIEW
+// (Creator retracts pending review back to Draft)
+// =========================================================
+@Transactional
+public DocumentResponseDto retractReview(Long docId, String username)
+        throws ResourceNotFoundException {
+
+    Document document = documentRepository.findById(docId)
+            .orElseThrow(() ->
+                    new ResourceNotFoundException("Document not found"));
+
+    SystemUser creator = systemUserRepository.findByUsername(username)
+            .orElseThrow(() ->
+                    new ResourceNotFoundException("User not found"));
+
+    if (creator.getRole() != UserRole.CONTENT_CREATOR) {
+        throw new RuntimeException("Only Content Creator can retract review.");
+    }
+
+    if (!document.getCreatedBy().getId().equals(creator.getId())) {
+        throw new RuntimeException("You can retract only your own document.");
+    }
+
+    if (document.getCurrentStatus() != DocumentStatus.IN_REVIEW) {
+        throw new RuntimeException("Document is not under review.");
+    }
+
+    // Update document status
+    document.setCurrentStatus(DocumentStatus.DRAFT);
+    document.setLastModifiedBy(creator);
+
+    documentRepository.save(document);
+
+    // Update latest version
+    DocumentVersion latestVersion = documentVersionRepository
+            .findTopByDocumentOrderByVersionNumberDesc(document)
+            .orElseThrow(() ->
+                    new ResourceNotFoundException("Version not found"));
+
+    latestVersion.setVersionStatus(VersionStatus.DRAFT);
+    documentVersionRepository.save(latestVersion);
+
+    // Delete pending review cycle
+    reviewCycleRepository.findByVersion(latestVersion)
+            .ifPresent(review -> {
+                if (review.getDecision() == ReviewDecision.PENDING) {
+                    reviewCycleRepository.delete(review);
+                }
+            });
+
+    return convertToDto(document);
+}
+
+// =========================================================
+// COMMON DTO CONVERTER
+// =========================================================
+private DocumentResponseDto convertToDto(Document document) {
+
+    DocumentResponseDto dto = new DocumentResponseDto();
+
+    dto.setId(document.getId());
+    dto.setTitle(document.getTitle());
+
+    if (document.getWorkspace() != null) {
+        dto.setWorkspaceId(document.getWorkspace().getId());
+        dto.setWorkspaceName(document.getWorkspace().getName());
+    }
+
+    dto.setCurrentStatus(document.getCurrentStatus());
+
+    dto.setCreatedAt(document.getCreatedAt());
+    dto.setUpdatedTime(document.getUpdatedAt());
+
+    if (document.getCreatedBy() != null) {
+        dto.setCreatedByUsername(document.getCreatedBy().getUsername());
+    }
+
+    if (document.getLastModifiedBy() != null) {
+        dto.setLastModifiedByUsername(
+                document.getLastModifiedBy().getUsername());
+    }
+
+    return dto;
+}
+
+}
