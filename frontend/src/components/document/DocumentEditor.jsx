@@ -159,7 +159,7 @@ const DocumentEditor = () => {
             rows="18"
             value={content}
             onChange={(e) => setContent(e.target.value)}
-            disabled={isReviewMode}
+            disabled={isReviewMode || !isCreator}
             placeholder="Type your document content or Markdown specifications here..."
             style={{
               width: '100%',
@@ -178,41 +178,50 @@ const DocumentEditor = () => {
         </div>
 
         <div className="editor-sidebar">
-          <div className="commit-panel content-card" style={{ padding: '1.5rem' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.65rem' }}>
-              <Save size={18} color="#818cf8" />
-              <h3 style={{ margin: 0, fontSize: '1.15rem' }}>Commit Version</h3>
-            </div>
-            <p className="commit-instructions" style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '1.25rem' }}>
-              Save an immutable version snapshot with a concise commit description.
-            </p>
-
-            <form onSubmit={handleCommit} style={{ display: 'flex', flexDirection: 'column', gap: '1.15rem' }}>
-              <div className="form-group">
-                <label htmlFor="commit-message">Commit Message</label>
-                <input
-                  id="commit-message"
-                  type="text"
-                  className="form-input"
-                  maxLength={500}
-                  placeholder="e.g. Added section 4 on security controls"
-                  value={commitMessage}
-                  onChange={(e) => setCommitMessage(e.target.value)}
-                  disabled={isReviewMode || saving}
-                  required
-                />
+          {isCreator ? (
+            <div className="commit-panel content-card" style={{ padding: '1.5rem' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.65rem' }}>
+                <Save size={18} color="#818cf8" />
+                <h3 style={{ margin: 0, fontSize: '1.15rem' }}>Commit Version</h3>
               </div>
+              <p className="commit-instructions" style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '1.25rem' }}>
+                Save an immutable version snapshot with a concise commit description.
+              </p>
 
-              <button
-                type="submit"
-                className="btn-primary btn-block"
-                disabled={isReviewMode || saving || !content.trim()}
-              >
-                <Save size={16} />
-                {saving ? 'Saving Version...' : 'Save New Version'}
-              </button>
-            </form>
-          </div>
+              <form onSubmit={handleCommit} style={{ display: 'flex', flexDirection: 'column', gap: '1.15rem' }}>
+                <div className="form-group">
+                  <label htmlFor="commit-message">Commit Message</label>
+                  <input
+                    id="commit-message"
+                    type="text"
+                    className="form-input"
+                    maxLength={500}
+                    placeholder="e.g. Added section 4 on security controls"
+                    value={commitMessage}
+                    onChange={(e) => setCommitMessage(e.target.value)}
+                    disabled={isReviewMode || saving}
+                    required
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  className="btn-primary btn-block"
+                  disabled={isReviewMode || saving || !content.trim()}
+                >
+                  <Save size={16} />
+                  {saving ? 'Saving Version...' : 'Save New Version'}
+                </button>
+              </form>
+            </div>
+          ) : (
+            <div className="commit-panel content-card" style={{ padding: '1.5rem' }}>
+              <h3 style={{ margin: 0, fontSize: '1.15rem', color: 'var(--text-primary)' }}>Read-Only View</h3>
+              <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', marginTop: '0.5rem' }}>
+                Only the designated Content Creator can edit content and commit new versions.
+              </p>
+            </div>
+          )}
         </div>
       </div>
     </div>

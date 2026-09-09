@@ -70,7 +70,7 @@ const DocumentList = () => {
     fetchDocs();
   }, [workspaceId]);
 
-  const canCreate = role === 'CONTENT_CREATOR' || role === 'PROJECT_DIRECTOR';
+  const canCreate = role === 'CONTENT_CREATOR';
   const isCreator = role === 'CONTENT_CREATOR';
   const isDirector = role === 'PROJECT_DIRECTOR';
 
@@ -276,16 +276,16 @@ const DocumentList = () => {
                   <History size={14} /> History
                 </button>
 
-                <button
-                  type="button"
-                  className="btn-secondary btn-sm"
-                  onClick={() => navigate(`/documents/${doc.id}/edit`)}
-                >
-                  <Edit3 size={14} /> Editor
-                </button>
-
                 {isCreator && (
                   <>
+                    <button
+                      type="button"
+                      className="btn-secondary btn-sm"
+                      onClick={() => navigate(`/documents/${doc.id}/edit`)}
+                    >
+                      <Edit3 size={14} /> Editor
+                    </button>
+
                     <button
                       type="button"
                       className="btn-secondary btn-sm"
@@ -378,20 +378,51 @@ const DocumentList = () => {
                       >
                         History
                       </button>
-                      <button
-                        type="button"
-                        className="btn-secondary btn-sm"
-                        onClick={() => navigate(`/documents/${doc.id}/edit`)}
-                      >
-                        Editor
-                      </button>
-                      {isCreator && doc.currentStatus === 'DRAFT' && (
+                      {isCreator && (
+                        <>
+                          <button
+                            type="button"
+                            className="btn-secondary btn-sm"
+                            onClick={() => navigate(`/documents/${doc.id}/edit`)}
+                          >
+                            Editor
+                          </button>
+                          {doc.currentStatus === 'DRAFT' && (
+                            <button
+                              type="button"
+                              className="btn-accent btn-sm"
+                              onClick={() => handleSubmitReview(doc.id)}
+                            >
+                              Submit
+                            </button>
+                          )}
+                          {doc.currentStatus === 'IN_REVIEW' && (
+                            <button
+                              type="button"
+                              className="btn-warning btn-sm"
+                              onClick={() => handleRetract(doc.id)}
+                            >
+                              Retract
+                            </button>
+                          )}
+                          {(doc.currentStatus === 'APPROVED' || doc.currentStatus === 'REJECTED') && (
+                            <button
+                              type="button"
+                              className="btn-danger btn-sm"
+                              onClick={() => handleArchive(doc.id)}
+                            >
+                              Archive
+                            </button>
+                          )}
+                        </>
+                      )}
+                      {isDirector && (doc.currentStatus === 'APPROVED' || doc.currentStatus === 'REJECTED') && (
                         <button
                           type="button"
-                          className="btn-accent btn-sm"
-                          onClick={() => handleSubmitReview(doc.id)}
+                          className="btn-danger btn-sm"
+                          onClick={() => handleArchive(doc.id)}
                         >
-                          Submit
+                          Archive
                         </button>
                       )}
                     </div>

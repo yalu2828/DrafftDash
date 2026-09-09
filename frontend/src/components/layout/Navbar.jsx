@@ -31,29 +31,61 @@ const Navbar = ({ theme = 'dark', onToggleTheme, isLoginPage = false }) => {
 
   const isAuthPage = isLoginPage || location.pathname === '/login' || location.pathname === '/register';
 
-  const [notifications, setNotifications] = useState([
+  const DEFAULT_NOTIFICATIONS = [
     {
       id: 1,
-      title: 'Security Clearance Verified',
-      description: 'Zero-trust perimeter session authenticated with 256-bit token.',
-      time: 'Just now',
+      title: 'Document submitted',
+      description: 'Document "Zero-Trust Architecture Blueprint" submitted for review.',
+      time: '10m ago',
       unread: true
     },
     {
       id: 2,
-      title: 'Quality Review Pending',
-      description: 'Document "Zero-Trust Architecture Blueprint" submitted for review.',
-      time: '14m ago',
+      title: 'Review approved',
+      description: 'Version v2 of "API Security Policy" has been approved.',
+      time: '35m ago',
       unread: true
     },
     {
       id: 3,
-      title: 'Workspace Audit Log Active',
-      description: 'Immutable ledger recording all CRUD events and review decisions.',
-      time: '1h ago',
+      title: 'Review rejected',
+      description: 'Document "IAM Migration Plan" requires additional feedback.',
+      time: '2h ago',
+      unread: true
+    },
+    {
+      id: 4,
+      title: 'Workspace created',
+      description: 'New workspace "Core Engineering" initialized by Director.',
+      time: '5h ago',
+      unread: false
+    },
+    {
+      id: 5,
+      title: 'Version uploaded',
+      description: 'New draft version v3 committed with updated encryption specs.',
+      time: '1d ago',
       unread: false
     }
-  ]);
+  ];
+
+  const [notifications, setNotifications] = useState(() => {
+    try {
+      if (typeof window !== 'undefined' && window.localStorage) {
+        const saved = localStorage.getItem('draftdash_notifications');
+        if (saved) return JSON.parse(saved);
+      }
+    } catch (e) {}
+    return DEFAULT_NOTIFICATIONS;
+  });
+
+  useEffect(() => {
+    try {
+      if (typeof window !== 'undefined' && window.localStorage) {
+        localStorage.setItem('draftdash_notifications', JSON.stringify(notifications));
+      }
+    } catch (e) {}
+  }, [notifications]);
 
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -120,9 +152,20 @@ const Navbar = ({ theme = 'dark', onToggleTheme, isLoginPage = false }) => {
           </NavLink>
           <div className="security-badge-chip">
             <ShieldCheck size={13} />
-            {/* <span>SOC-2 SECURE</span> */}
+            <span>SOC-2 SECURE</span>
           </div>
         </div>
+
+        {!isAuthPage && (
+          <button
+            type="button"
+            className="mobile-menu-toggle"
+            onClick={() => setMobileMenuOpen((prev) => !prev)}
+            aria-label="Toggle navigation menu"
+          >
+            {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
+          </button>
+        )}
 
         {!isAuthPage && (
           <nav className={`navbar-links ${mobileMenuOpen ? 'mobile-open' : ''}`} aria-label="Main Navigation">
@@ -135,13 +178,15 @@ const Navbar = ({ theme = 'dark', onToggleTheme, isLoginPage = false }) => {
               Home
             </NavLink>
 
-            <NavLink
-              to="/workspaces"
-              className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
-              onClick={() => setMobileMenuOpen(false)}
-            >
-              Workspaces
-            </NavLink>
+            {(isDirector || isCreator) && (
+              <NavLink
+                to="/workspaces"
+                className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
+                onClick={() => setMobileMenuOpen(false)}
+              >
+                Workspaces
+              </NavLink>
+            )}
 
             <NavLink
               to="/documents"
@@ -151,17 +196,7 @@ const Navbar = ({ theme = 'dark', onToggleTheme, isLoginPage = false }) => {
               Documents
             </NavLink>
 
-            {(isDirector || isCreator) && token && (
-              <NavLink
-                to="/versions"
-                className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                Versions
-              </NavLink>
-            )}
-
-            {(isDirector || isReviewer) && token && (
+            {(isDirector || isReviewer) && (
               <NavLink
                 to="/reviews"
                 className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
@@ -171,13 +206,13 @@ const Navbar = ({ theme = 'dark', onToggleTheme, isLoginPage = false }) => {
               </NavLink>
             )}
 
-            {isDirector && token && (
+            {isDirector && (
               <NavLink
                 to="/audit"
                 className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
                 onClick={() => setMobileMenuOpen(false)}
               >
-                Audit Log
+                Audit Logs
               </NavLink>
             )}
           </nav>
