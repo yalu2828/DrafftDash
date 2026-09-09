@@ -7,13 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import com.example.demo.dto.MemberInviteDto;
 import com.example.demo.dto.WorkspaceRequestDto;
@@ -29,71 +23,104 @@ import com.example.demo.service.WorkspaceService;
 public class WorkspaceController {
 
     @Autowired
-    WorkspaceService ser;
+    private WorkspaceService ser;
 
+    // =========================================================
+    // View all workspaces
+    // Creator + Reviewer + Director
+    // =========================================================
     @GetMapping
-    public ResponseEntity<List<WorkspaceResponseDto>> getAllWorkspaces()
-    {
-        List<Workspace> workspaces=ser.getAllWorkspaces();
+    @PreAuthorize("hasAnyRole('CONTENT_CREATOR','QUALITY_REVIEWER','PROJECT_DIRECTOR')")
+    public ResponseEntity<List<WorkspaceResponseDto>> getAllWorkspaces() {
 
-        List<WorkspaceResponseDto> responseDtos=new ArrayList<>();
+        List<Workspace> workspaces = ser.getAllWorkspaces();
+        List<WorkspaceResponseDto> responseDtos = new ArrayList<>();
 
-        for(Workspace workspace:workspaces)
-        {
-            WorkspaceResponseDto workspaceResponseDto=new WorkspaceResponseDto();
+        for (Workspace workspace : workspaces) {
+            WorkspaceResponseDto dto = new WorkspaceResponseDto();
 
-            workspaceResponseDto.setId(workspace.getId());
-            workspaceResponseDto.setName(workspace.getName());
-            workspaceResponseDto.setOwnerUsername(workspace.getOwner().getUsername());
-            workspaceResponseDto.setStatus(workspace.getStatus());
-            workspaceResponseDto.setCapacityLimit(workspace.getCapacityLimit());
-            workspaceResponseDto.setDescription(workspace.getDescription());
+            dto.setId(workspace.getId());
+            dto.setName(workspace.getName());
+            dto.setOwnerUsername(workspace.getOwner().getUsername());
+            dto.setStatus(workspace.getStatus());
+            dto.setCapacityLimit(workspace.getCapacityLimit());
+            dto.setDescription(workspace.getDescription());
 
-            responseDtos.add(workspaceResponseDto);
+            responseDtos.add(dto);
         }
-   
+
         return ResponseEntity.ok(responseDtos);
-
-
     }
 
+    // =========================================================
+    // View workspace by ID
+    // Creator + Reviewer + Director
+    // =========================================================
     @GetMapping("/{id}")
-    public ResponseEntity<WorkspaceResponseDto> getById(@PathVariable Long id) throws ResourceNotFoundException
-    {
-        WorkspaceResponseDto workspaceResponseDto=ser.getById(id);
-        
-        return ResponseEntity.ok(workspaceResponseDto);
+    @PreAuthorize("hasAnyRole('CONTENT_CREATOR','QUALITY_REVIEWER','PROJECT_DIRECTOR')")
+    public ResponseEntity<WorkspaceResponseDto> getById(@PathVariable Long id)
+            throws ResourceNotFoundException {
+
+        WorkspaceResponseDto dto = ser.getById(id);
+        return ResponseEntity.ok(dto);
     }
 
+    // =========================================================
+    // Workspace summary
+    // Creator + Reviewer + Director
+    // =========================================================
     @GetMapping("/{id}/summary")
-    public ResponseEntity<WorkspaceSummaryDto> getWorkspaceSummary(@PathVariable Long id) throws ResourceNotFoundException
-    {
-        WorkspaceSummaryDto workspaceSummaryDto=ser.getWorkspaceSummary(id);
+    @PreAuthorize("hasAnyRole('CONTENT_CREATOR','QUALITY_REVIEWER','PROJECT_DIRECTOR')")
+    public ResponseEntity<WorkspaceSummaryDto> getWorkspaceSummary(@PathVariable Long id)
+            throws ResourceNotFoundException {
 
-        return ResponseEntity.ok(workspaceSummaryDto);
+        WorkspaceSummaryDto dto = ser.getWorkspaceSummary(id);
+        return ResponseEntity.ok(dto);
     }
 
-    @PostMapping()
-    public WorkspaceResponseDto createWorkspace(@RequestBody WorkspaceRequestDto workspaceRequestDto,Authentication authentication) throws ResourceNotFoundException
-    {
-        WorkspaceResponseDto workspaceResponseDto=ser.createWorkspace(workspaceRequestDto, authentication.getName());
-        return  workspaceResponseDto;
+    // =========================================================
+    // Create Workspace
+    // PROJECT DIRECTOR ONLY
+    // =========================================================
+    @PostMapping
+    @PreAuthorize("hasRole('PROJECT_DIRECTOR')")
+    public ResponseEntity<WorkspaceResponseDto> createWorkspace(
+            @RequestBody WorkspaceRequestDto workspaceRequestDto,
+            Authentication authentication)
+            throws ResourceNotFoundException {
+
+        WorkspaceResponseDto dto =
+                ser.createWorkspace(workspaceRequestDto, authentication.getName());
+
+        return ResponseEntity.status(201).body(dto);
     }
 
+    // =========================================================
+    // Invite Workspace Member
+    // PROJECT DIRECTOR ONLY
+    // =========================================================
     @PostMapping("/{id}/members")
     @PreAuthorize("hasRole('PROJECT_DIRECTOR')")
-    public ResponseEntity<WorkspaceMember> inviteMember(@PathVariable Long id,@RequestBody MemberInviteDto member) throws ResourceNotFoundException
-    {
-        WorkspaceMember workspace=ser.inviteMember(id, member);
+    public ResponseEntity<WorkspaceMember> inviteMember(
+            @PathVariable Long id,
+            @RequestBody MemberInviteDto member)
+            throws ResourceNotFoundException {
+
+        WorkspaceMember workspace = ser.inviteMember(id, member);
 
         return ResponseEntity.status(201).body(workspace);
     }
 
+    // =========================================================
+    // Archive Workspace
+    // PROJECT DIRECTOR ONLY
+    // =========================================================
     @DeleteMapping("/{id}/archive")
-    public ResponseEntity<Void> archiveWorkspace(@PathVariable Long id) throws ResourceNotFoundException
-    {
+    @PreAuthorize("hasRole('PROJECT_DIRECTOR')")
+    public ResponseEntity<Void> archiveWorkspace(@PathVariable Long id)
+            throws ResourceNotFoundException {
+
         ser.archiveWorkspace(id);
         return ResponseEntity.noContent().build();
     }
-    
 }
