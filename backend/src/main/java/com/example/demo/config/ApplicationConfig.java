@@ -73,9 +73,9 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 @Configuration
 public class ApplicationConfig {
 
-    private final  userRepository;
+    private final SystemUserRepository userRepository;
 
-    public ApplicationConfig(UserRepository userRepository) {
+    public ApplicationConfig(SystemUserRepository userRepository) {
         this.userRepository = userRepository;
     }
 
