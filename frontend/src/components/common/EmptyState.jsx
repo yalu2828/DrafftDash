@@ -1,7 +1,8 @@
 import React from 'react';
+import { FolderOpen } from 'lucide-react';
 
 const EmptyState = ({
-  icon = '📂',
+  icon,
   title = 'Nothing here yet',
   description = '',
   ctaLabel,
@@ -10,7 +11,7 @@ const EmptyState = ({
   return (
     <div className="empty-state-container">
       <div className="empty-state-icon" aria-hidden="true">
-        {icon}
+        {icon || <FolderOpen size={48} color="#818cf8" />}
       </div>
       <h3 className="empty-state-title">{title}</h3>
       {description && <p className="empty-state-description">{description}</p>}
