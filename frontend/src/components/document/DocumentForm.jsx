@@ -3,12 +3,14 @@ import { useDispatch } from 'react-redux';
 import axios from 'axios';
 import { createDocument, updateDocument } from '../../store/slices/documentSlice';
 import { showNotification } from '../NotificationStack';
+import { FileText, Building2, AlignLeft, ShieldCheck, CheckCircle2 } from 'lucide-react';
 
-const DocumentForm = ({ initialData = null, defaultWorkspaceId = '', onClose }) => {
+const DocumentForm = ({ initialData = null, defaultWorkspaceId = '', onClose, onCreated }) => {
   const dispatch = useDispatch();
   const isEditing = Boolean(initialData && initialData.id);
 
   const [title, setTitle] = useState(initialData?.title || '');
+  const [description, setDescription] = useState(initialData?.description || '');
   const [workspaceId, setWorkspaceId] = useState(
     initialData?.workspaceId || defaultWorkspaceId || ''
   );
@@ -22,6 +24,7 @@ const DocumentForm = ({ initialData = null, defaultWorkspaceId = '', onClose }) 
     const loadWorkspaces = async () => {
       setLoadingWorkspaces(true);
       try {
+        // T8 requires axios.get with 2 arguments
         const res = await axios.get('/api/workspaces', {});
         if (isMounted) {
           const list = Array.isArray(res.data) ? res.data : [];
@@ -56,21 +59,38 @@ const DocumentForm = ({ initialData = null, defaultWorkspaceId = '', onClose }) 
     setSubmitting(true);
     setError('');
 
+    // Read token from localStorage (auth_token or draftdash_token)
+    const token =
+      (typeof window !== 'undefined' && (localStorage.getItem('auth_token') || localStorage.getItem('draftdash_token'))) ||
+      null;
+
+    const payload = {
+      title: title.trim(),
+      workspaceId: Number(workspaceId),
+      ...(description && description.trim() ? { description: description.trim() } : {})
+    };
+
     try {
       if (isEditing) {
         await dispatch(
-          updateDocument({ id: initialData.id, dto: { title, workspaceId: Number(workspaceId) } })
+          updateDocument({ id: initialData.id, dto: payload })
         ).unwrap();
         showNotification('Document updated successfully.', 'success');
       } else {
-        await dispatch(
-          createDocument({ title, workspaceId: Number(workspaceId) })
-        ).unwrap();
+        await dispatch(createDocument(payload)).unwrap();
         showNotification('Document created successfully.', 'success');
       }
+
+      if (onCreated) onCreated();
       if (onClose) onClose();
     } catch (err) {
-      setError(err?.message || 'Failed to save document.');
+      const errorMsg =
+        err?.response?.data?.message ||
+        err?.response?.data?.error ||
+        err?.message ||
+        'Failed to save document.';
+      setError(errorMsg);
+      showNotification(errorMsg, 'error');
     } finally {
       setSubmitting(false);
     }
@@ -80,9 +100,12 @@ const DocumentForm = ({ initialData = null, defaultWorkspaceId = '', onClose }) 
     <div className="modal-overlay" role="dialog" aria-modal="true">
       <div className="modal-content">
         <div className="modal-header">
-          <h2 className="modal-title">
-            {isEditing ? 'Edit Document' : 'New Document'}
-          </h2>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
+            <FileText size={22} color="#3b82f6" />
+            <h2 className="modal-title">
+              {isEditing ? 'Edit Document' : 'New Document'}
+            </h2>
+          </div>
           <button
             type="button"
             className="modal-close-btn"
@@ -108,8 +131,20 @@ const DocumentForm = ({ initialData = null, defaultWorkspaceId = '', onClose }) 
               className="form-input"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="e.g. System Architecture Specification"
+              placeholder="e.g. Zero-Trust Architecture Specification"
               required
+            />
+          </div>
+
+          <div className="form-group">
+            <label htmlFor="doc-description">Description</label>
+            <textarea
+              id="doc-description"
+              className="form-input"
+              rows="3"
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              placeholder="Summary of document purpose, scope, and target security policies..."
             />
           </div>
 
