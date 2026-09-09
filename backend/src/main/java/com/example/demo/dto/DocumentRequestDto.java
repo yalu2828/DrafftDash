@@ -7,13 +7,12 @@ import lombok.Data;
 @Data
 public class DocumentRequestDto {
 
-    @NotBlank(message = "Document title is required")
+    @NotBlank(message = "Title is required")
     private String title;
+
+    @NotBlank(message = "Description is required")
+    private String description;
 
     @NotNull(message = "Workspace ID is required")
     private Long workspaceId;
-
-    // Frontend textarea sends description
-    @NotBlank(message = "Document description is required")
-    private String description;
 }

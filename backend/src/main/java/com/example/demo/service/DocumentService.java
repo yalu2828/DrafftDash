@@ -1015,6 +1015,58 @@ public class DocumentService {
 
 //     return response;
 // }
+
+public DocumentResponseDto updateDocument(Long documentId,
+                                          DocumentRequestDto dto,
+                                          String username)
+        throws ResourceNotFoundException {
+
+    Document document = documentRepository.findById(documentId)
+            .orElseThrow(() -> new ResourceNotFoundException("Document not found"));
+
+    SystemUser creator = systemUserRepository.findByUsername(username)
+            .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+
+    if (!document.getCreatedBy().getId().equals(creator.getId())) {
+        throw new RuntimeException("Only the creator can edit this document.");
+    }
+
+    if (document.getCurrentStatus() == DocumentStatus.IN_REVIEW) {
+        throw new RuntimeException("Cannot edit a document under review.");
+    }
+
+    document.setTitle(dto.getTitle());
+    document.setLastModifiedBy(creator);
+
+    documentRepository.save(document);
+
+    int nextVersion =
+            documentVersionRepository.countByDocument(document) + 1;
+
+    DocumentVersion version = new DocumentVersion();
+    version.setDocument(document);
+    version.setVersionNumber(nextVersion);
+    version.setContentDelta(dto.getDescription());
+    version.setCommitMessage("Document updated");
+    version.setAuthor(creator);
+    version.setVersionStatus(VersionStatus.DRAFT);
+
+    documentVersionRepository.save(version);
+
+    DocumentResponseDto response = new DocumentResponseDto();
+    response.setId(document.getId());
+    response.setTitle(document.getTitle());
+    response.setWorkspaceId(document.getWorkspace().getId());
+    response.setWorkspaceName(document.getWorkspace().getName());
+    response.setCurrentStatus(document.getCurrentStatus());
+    response.setCreatedByUsername(document.getCreatedBy().getUsername());
+    response.setLastModifiedByUsername(creator.getUsername());
+    response.setCreatedAt(document.getCreatedAt());
+    response.setUpdatedTime(document.getUpdatedAt());
+
+    return response;
+}
+
 @Transactional
 public DocumentResponseDto createDocument(DocumentRequestDto dto, String username)
         throws ResourceNotFoundException {
