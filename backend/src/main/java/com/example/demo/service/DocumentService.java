@@ -48,52 +48,116 @@ public class DocumentService {
     ReviewCycleRepository reviewCycleRepository;
     
     // @Transactional
+    // @Transactional
+    // public List<DocumentResponseDto> getDocuments(Long workspaceId) throws ResourceNotFoundException {
+    
+    //     List<Document> documents;
+    
+    //     Workspace workspace = null;
+    
+    //     if (workspaceId != null) {
+    //         workspace = workspaceRepository.findById(workspaceId)
+    //                 .orElseThrow(() -> new ResourceNotFoundException("Workspace not found"));
+    
+    //         documents = documentRepository.findByWorkspace(workspace);
+    //     } else {
+    //         documents = documentRepository.findAll();
+    //     }
+    
+    //     List<DocumentResponseDto> documentResponseDtos = new ArrayList<>();
+    
+    //     for (Document document : documents) {
+    
+    //         DocumentResponseDto dto = new DocumentResponseDto();
+    
+    //         dto.setId(document.getId());
+    //         dto.setTitle(document.getTitle());
+    //         dto.setCurrentStatus(document.getCurrentStatus());
+    //         dto.setCreatedAt(document.getCreatedAt());
+    //         dto.setUpdatedTime(document.getUpdatedAt());
+    
+    //         if (document.getWorkspace() != null) {
+    //             dto.setWorkspaceName(document.getWorkspace().getName());
+    //             dto.setWorkspaceId(document.getWorkspace().getId());
+    //         }
+    
+    //         if (document.getCreatedBy() != null) {
+    //             dto.setCreatedByUsername(document.getCreatedBy().getUsername());
+    //         }
+    
+    //         if (document.getLastModifiedBy() != null) {
+    //             dto.setCreatedByUsername(document.getLastModifiedBy().getUsername());
+    //         }
+    
+    //         documentResponseDtos.add(dto);
+    //     }
+    
+    //     return documentResponseDtos;
+    // }
+
     @Transactional
-    public List<DocumentResponseDto> getDocuments(Long workspaceId) throws ResourceNotFoundException {
-    
-        List<Document> documents;
-    
-        Workspace workspace = null;
-    
-        if (workspaceId != null) {
-            workspace = workspaceRepository.findById(workspaceId)
-                    .orElseThrow(() -> new ResourceNotFoundException("Workspace not found"));
-    
-            documents = documentRepository.findByWorkspace(workspace);
-        } else {
-            documents = documentRepository.findAll();
-        }
-    
-        List<DocumentResponseDto> documentResponseDtos = new ArrayList<>();
-    
-        for (Document document : documents) {
-    
-            DocumentResponseDto dto = new DocumentResponseDto();
-    
-            dto.setId(document.getId());
-            dto.setTitle(document.getTitle());
-            dto.setCurrentStatus(document.getCurrentStatus());
-            dto.setCreatedAt(document.getCreatedAt());
-            dto.setUpdatedTime(document.getUpdatedAt());
-    
-            if (document.getWorkspace() != null) {
-                dto.setWorkspaceName(document.getWorkspace().getName());
-                dto.setWorkspaceId(document.getWorkspace().getId());
-            }
-    
-            if (document.getCreatedBy() != null) {
-                dto.setCreatedByUsername(document.getCreatedBy().getUsername());
-            }
-    
-            if (document.getLastModifiedBy() != null) {
-                dto.setCreatedByUsername(document.getLastModifiedBy().getUsername());
-            }
-    
-            documentResponseDtos.add(dto);
-        }
-    
-        return documentResponseDtos;
+public List<DocumentResponseDto> getDocuments(Long workspaceId, String username)
+        throws ResourceNotFoundException {
+
+    SystemUser currentUser = systemUserRepository.findByUsername(username)
+            .orElseThrow(() -> new ResourceNotFoundException("User not found"));
+
+    List<Document> documents;
+
+    // -------- ROLE BASED DOCUMENT ACCESS --------
+    switch (currentUser.getRole()) {
+
+        case PROJECT_DIRECTOR:
+            documents = (workspaceId != null)
+                    ? documentRepository.findByWorkspace(
+                            workspaceRepository.findById(workspaceId)
+                                    .orElseThrow(() -> new ResourceNotFoundException("Workspace not found")))
+                    : documentRepository.findAll();
+            break;
+
+        case CONTENT_CREATOR:
+            documents = documentRepository.findByCreatedBy(currentUser);
+            break;
+
+        case QUALITY_REVIEWER:
+            documents = documentRepository.findByCurrentStatus(DocumentStatus.IN_REVIEW);
+            break;
+
+        case GUEST_OBSERVER:
+            documents = documentRepository.findByCurrentStatus(DocumentStatus.APPROVED);
+            break;
+
+        default:
+            documents = new ArrayList<>();
     }
+
+    List<DocumentResponseDto> response = new ArrayList<>();
+
+    for (Document document : documents) {
+
+        DocumentResponseDto dto = new DocumentResponseDto();
+
+        dto.setId(document.getId());
+        dto.setTitle(document.getTitle());
+        dto.setCurrentStatus(document.getCurrentStatus());
+
+        dto.setWorkspaceId(document.getWorkspace().getId());
+        dto.setWorkspaceName(document.getWorkspace().getName());
+
+        dto.setCreatedAt(document.getCreatedAt());
+        dto.setUpdatedTime(document.getUpdatedAt());
+
+        dto.setCreatedByUsername(document.getCreatedBy().getUsername());
+
+        if (document.getLastModifiedBy() != null) {
+            dto.setLastModifiedByUsername(document.getLastModifiedBy().getUsername());
+        }
+
+        response.add(dto);
+    }
+
+    return response;
+}
     
     public DocumentResponseDto getById(Long docId) throws ResourceNotFoundException
     {
