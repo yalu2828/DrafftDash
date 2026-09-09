@@ -82,7 +82,7 @@ const Login = () => {
         <div className="login-header">
           <div className="login-security-indicator">
             <ShieldCheck size={14} />
-            <span>256-Bit Encrypted Perimeter</span>
+            {/* <span>256-Bit Encrypted Perimeter</span> */}
           </div>
           <div>
             <div className="logo-badge">DD</div>
