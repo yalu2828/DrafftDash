@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { NavLink, useNavigate } from 'react-router-dom';
+import { NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { logout } from '../../store/slices/authSlice';
 import { showNotification } from '../NotificationStack';
@@ -20,13 +20,16 @@ import {
   AlertTriangle
 } from 'lucide-react';
 
-const Navbar = ({ theme = 'dark', onToggleTheme }) => {
+const Navbar = ({ theme = 'dark', onToggleTheme, isLoginPage = false }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const location = useLocation();
   const { token, username, role } = useSelector((state) => state.auth || {});
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
   const notifRef = useRef(null);
+
+  const isAuthPage = isLoginPage || location.pathname === '/login' || location.pathname === '/register';
 
   const [notifications, setNotifications] = useState([
     {
@@ -121,62 +124,64 @@ const Navbar = ({ theme = 'dark', onToggleTheme }) => {
           </div>
         </div>
 
-        <nav className={`navbar-links ${mobileMenuOpen ? 'mobile-open' : ''}`} aria-label="Main Navigation">
-          <NavLink
-            to="/"
-            end
-            className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
-            onClick={() => setMobileMenuOpen(false)}
-          >
-            Home
-          </NavLink>
-
-          <NavLink
-            to="/workspaces"
-            className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
-            onClick={() => setMobileMenuOpen(false)}
-          >
-            Workspaces
-          </NavLink>
-
-          <NavLink
-            to="/documents"
-            className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
-            onClick={() => setMobileMenuOpen(false)}
-          >
-            Documents
-          </NavLink>
-
-          {(isDirector || isCreator) && (
+        {!isAuthPage && (
+          <nav className={`navbar-links ${mobileMenuOpen ? 'mobile-open' : ''}`} aria-label="Main Navigation">
             <NavLink
-              to="/versions"
+              to="/"
+              end
               className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
               onClick={() => setMobileMenuOpen(false)}
             >
-              Versions
+              Home
             </NavLink>
-          )}
 
-          {(isDirector || isReviewer) && (
             <NavLink
-              to="/reviews"
+              to="/workspaces"
               className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
               onClick={() => setMobileMenuOpen(false)}
             >
-              Reviews
+              Workspaces
             </NavLink>
-          )}
 
-          {isDirector && (
             <NavLink
-              to="/audit"
+              to="/documents"
               className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
               onClick={() => setMobileMenuOpen(false)}
             >
-              Audit Log
+              Documents
             </NavLink>
-          )}
-        </nav>
+
+            {(isDirector || isCreator) && token && (
+              <NavLink
+                to="/versions"
+                className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
+                onClick={() => setMobileMenuOpen(false)}
+              >
+                Versions
+              </NavLink>
+            )}
+
+            {(isDirector || isReviewer) && token && (
+              <NavLink
+                to="/reviews"
+                className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
+                onClick={() => setMobileMenuOpen(false)}
+              >
+                Reviews
+              </NavLink>
+            )}
+
+            {isDirector && token && (
+              <NavLink
+                to="/audit"
+                className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
+                onClick={() => setMobileMenuOpen(false)}
+              >
+                Audit Log
+              </NavLink>
+            )}
+          </nav>
+        )}
 
         <div className="navbar-actions">
           {/* Theme Toggle Button */}
@@ -190,7 +195,7 @@ const Navbar = ({ theme = 'dark', onToggleTheme }) => {
             {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
           </button>
 
-          {token && (
+          {!isAuthPage && token && (
             <div className="notification-dropdown-wrapper" ref={notifRef} style={{ position: 'relative' }}>
               <button
                 type="button"
@@ -262,7 +267,7 @@ const Navbar = ({ theme = 'dark', onToggleTheme }) => {
             </div>
           )}
 
-          {token ? (
+          {!isAuthPage && token ? (
             <div className="user-profile">
               <span className="welcome-text">
                 Welcome back, <strong>{username || 'User'}</strong>

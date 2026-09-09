@@ -57,7 +57,7 @@ const App = () => {
         </div>
 
         <NotificationStack />
-        <Navbar theme={theme} onToggleTheme={toggleTheme} />
+        <Navbar theme={theme} onToggleTheme={toggleTheme} isLoginPage={!token} />
 
         <main className="main-content-area">
           {!token ? (
