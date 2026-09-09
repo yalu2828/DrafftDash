@@ -24,169 +24,209 @@ import com.example.demo.repository.SystemUserRepository;
 public class VersionService {
 
     @Autowired
-    DocumentVersionRepository documentVersionRepository;
+    private DocumentVersionRepository documentVersionRepository;
 
     @Autowired
-    DocumentRepository documentRepository;
+    private DocumentRepository documentRepository;
 
     @Autowired
-    SystemUserRepository systemUserRepository;
+    private SystemUserRepository systemUserRepository;
 
     @Autowired
-    ReviewCycleRepository reviewCycleRepository;
+    private ReviewCycleRepository reviewCycleRepository;
 
-   public VersionResponseDto saveDraftVersion(VersionRequestDto dto,String username) throws ResourceNotFoundException
-   {
-       Document document=documentRepository.findById(dto.getDocumentId()).orElseThrow(()-> new ResourceNotFoundException("Document Not Found"));
+    // =========================================================
+    // SAVE DRAFT VERSION
+    // =========================================================
+    public VersionResponseDto saveDraftVersion(
+            VersionRequestDto dto,
+            String username)
+            throws ResourceNotFoundException {
 
-       SystemUser user=systemUserRepository.findByUsername(username).orElseThrow(()->new ResourceNotFoundException("User not found"));
+        Document document = documentRepository.findById(dto.getDocumentId())
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Document not found"));
 
-       if(!(document.getCurrentStatus()==DocumentStatus.DRAFT || document.getCurrentStatus()==DocumentStatus.REJECTED))
-       {
-        throw new RuntimeException("Cannot create version");
-       }
+        SystemUser user = systemUserRepository.findByUsername(username)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("User not found"));
 
-       int versionNumber=documentVersionRepository.countByDocument(document)+1;
+        if (!(document.getCurrentStatus() == DocumentStatus.DRAFT
+                || document.getCurrentStatus() == DocumentStatus.REJECTED)) {
 
-       DocumentVersion version=new DocumentVersion();
+            throw new RuntimeException(
+                    "Cannot create a new version while document is under review or archived.");
+        }
 
-       version.setDocument(document);
-       version.setVersionNumber(versionNumber);
-       version.setContentDelta(dto.getContentDelta());
-       version.setCommitMessage(dto.getCommitMessage());
-       version.setVersionStatus(VersionStatus.DRAFT);
-       version.setAuthor(user);
+        int versionNumber =
+                documentVersionRepository.countByDocument(document) + 1;
 
-       version=documentVersionRepository.save(version);
+        DocumentVersion version = new DocumentVersion();
 
-       document.setLastModifiedBy(user);
-       documentRepository.save(document);
+        version.setDocument(document);
+        version.setVersionNumber(versionNumber);
+        version.setContentDelta(dto.getContentDelta());
+        version.setCommitMessage(dto.getCommitMessage());
+        version.setVersionStatus(VersionStatus.DRAFT);
+        version.setAuthor(user);
 
-       VersionResponseDto response=new VersionResponseDto();
+        version = documentVersionRepository.save(version);
 
-       response.setId(version.getId());
-       response.setDocumentId(document.getId());
-       response.setDocumentTitle(document.getTitle());
-       response.setVersionNumber(version.getVersionNumber());
-       response.setContentDelta(version.getContentDelta());
-       response.setCommitMessage(version.getCommitMessage());
-       response.setVersionStatus(version.getVersionStatus());
-       response.setAuthorUsername(user.getUsername());
-       response.setCreatedAt(version.getCreatedAt());
+        document.setLastModifiedBy(user);
+        documentRepository.save(document);
 
-       return response;
+        VersionResponseDto response = new VersionResponseDto();
 
-   }
+        response.setId(version.getId());
+        response.setDocumentId(document.getId());
+        response.setDocumentTitle(document.getTitle());
+        response.setVersionNumber(version.getVersionNumber());
+        response.setCommitMessage(version.getCommitMessage());
+        response.setContentDelta(version.getContentDelta());
+        response.setVersionStatus(version.getVersionStatus());
+        response.setAuthorUsername(user.getUsername());
+        response.setCreatedAt(version.getCreatedAt());
 
-   public List<VersionResponseDto> getVersionHistory(Long docId) throws ResourceNotFoundException
-   {
-       Document document=documentRepository.findById(docId).orElseThrow(()-> new ResourceNotFoundException("Document Not Found"));
+        return response;
+    }
 
-       List<DocumentVersion> versions=documentVersionRepository.findByDocumentOrderByVersionNumberDesc(document);
+    // =========================================================
+    // VERSION HISTORY
+    // =========================================================
+    public List<VersionResponseDto> getVersionHistory(Long docId)
+            throws ResourceNotFoundException {
 
-       List<VersionResponseDto> list=new ArrayList<>();
+        Document document = documentRepository.findById(docId)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Document not found"));
 
-       for(DocumentVersion version:versions)
-       {
-        VersionResponseDto dto=new VersionResponseDto();
+        List<DocumentVersion> versions =
+                documentVersionRepository.findByDocumentOrderByVersionNumberDesc(document);
+
+        List<VersionResponseDto> list = new ArrayList<>();
+
+        for (DocumentVersion version : versions) {
+
+            VersionResponseDto dto = new VersionResponseDto();
+
+            dto.setId(version.getId());
+            dto.setDocumentId(document.getId());
+            dto.setDocumentTitle(document.getTitle());
+            dto.setVersionNumber(version.getVersionNumber());
+            dto.setCommitMessage(version.getCommitMessage());
+            dto.setContentDelta(version.getContentDelta());
+            dto.setVersionStatus(version.getVersionStatus());
+            dto.setAuthorUsername(version.getAuthor().getUsername());
+            dto.setCreatedAt(version.getCreatedAt());
+
+            reviewCycleRepository.findByVersion(version).ifPresent(review -> {
+                dto.setReviewDecision(review.getDecision());
+
+                if (review.getAssignedReviewer() != null) {
+                    dto.setReviewerUsername(
+                            review.getAssignedReviewer().getUsername());
+                }
+            });
+
+            list.add(dto);
+        }
+
+        return list;
+    }
+
+    // =========================================================
+    // SINGLE VERSION PREVIEW
+    // =========================================================
+    public VersionResponseDto getVersionById(Long versionId)
+            throws ResourceNotFoundException {
+
+        DocumentVersion version = documentVersionRepository.findById(versionId)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Version not found"));
+
+        VersionResponseDto dto = new VersionResponseDto();
 
         dto.setId(version.getId());
-        dto.setDocumentId(document.getId());
-        dto.setDocumentTitle(document.getTitle());
+        dto.setDocumentId(version.getDocument().getId());
+        dto.setDocumentTitle(version.getDocument().getTitle());
         dto.setVersionNumber(version.getVersionNumber());
         dto.setCommitMessage(version.getCommitMessage());
         dto.setContentDelta(version.getContentDelta());
         dto.setVersionStatus(version.getVersionStatus());
         dto.setAuthorUsername(version.getAuthor().getUsername());
         dto.setCreatedAt(version.getCreatedAt());
-        
-        reviewCycleRepository.findByVersion(version).ifPresent(review->{
 
+        reviewCycleRepository.findByVersion(version).ifPresent(review -> {
             dto.setReviewDecision(review.getDecision());
-            dto.setReviewerUsername(review.getAssignedReviewer().getUsername());
 
+            if (review.getAssignedReviewer() != null) {
+                dto.setReviewerUsername(
+                        review.getAssignedReviewer().getUsername());
+            }
         });
-        list.add(dto);
 
-       }
-       return list;
+        return dto;
+    }
 
-   }
+    // =========================================================
+    // COMPARE TWO VERSIONS
+    // =========================================================
+    public VersionCompareDto compareVersions(
+            Long docId,
+            int v1,
+            int v2)
+            throws ResourceNotFoundException {
 
-   public VersionResponseDto getVersionById(Long versionId) throws ResourceNotFoundException
-   {
+        List<DocumentVersion> versions =
+                documentVersionRepository.findTwoVersions(docId, v1, v2);
 
-    DocumentVersion version=documentVersionRepository.findById(versionId).orElseThrow(()-> new ResourceNotFoundException("Version new Found"));
+        if (versions.size() != 2) {
+            throw new ResourceNotFoundException("Versions not found");
+        }
 
-    VersionResponseDto dto=new VersionResponseDto();
+        DocumentVersion versionA = versions.get(0);
+        DocumentVersion versionB = versions.get(1);
 
-    dto.setId(version.getId());
-    dto.setDocumentId(version.getDocument().getId());
-    dto.setDocumentTitle(version.getDocument().getTitle());
-    dto.setVersionNumber(version.getVersionNumber());
-    dto.setContentDelta(version.getContentDelta());
-    dto.setCommitMessage(version.getCommitMessage());
-    dto.setVersionStatus(version.getVersionStatus());
-    dto.setAuthorUsername(version.getAuthor().getUsername());
-    dto.setCreatedAt(version.getCreatedAt());
+        String contentA =
+                versionA.getContentDelta() == null ? "" : versionA.getContentDelta();
 
-    reviewCycleRepository.findByVersion(version).ifPresent(review->{
-        dto.setReviewDecision(review.getDecision());
-        dto.setReviewerUsername(review.getAssignedReviewer().getUsername());
-    });
+        String contentB =
+                versionB.getContentDelta() == null ? "" : versionB.getContentDelta();
 
-    return dto;
-   }
+        int wordCountA =
+                contentA.isBlank() ? 0 : contentA.trim().split("\\s+").length;
 
-   public VersionCompareDto compareVersions(Long docId,int v1,int v2) throws ResourceNotFoundException
-   {
-      List<DocumentVersion> versions=documentVersionRepository.findTwoVersions(docId, v1, v2);
+        int wordCountB =
+                contentB.isBlank() ? 0 : contentB.trim().split("\\s+").length;
 
-      if(versions.size()!=2)
-      {
-        throw new ResourceNotFoundException("Versions not found");
-      }
+        VersionRequestDto dtoA = new VersionRequestDto();
+        dtoA.setDocumentId(docId);
+        dtoA.setCommitMessage(versionA.getCommitMessage());
+        dtoA.setContentDelta(contentA);
 
-      DocumentVersion versionA=versions.get(0);
-      DocumentVersion versionB=versions.get(1);
+        VersionRequestDto dtoB = new VersionRequestDto();
+        dtoB.setDocumentId(docId);
+        dtoB.setCommitMessage(versionB.getCommitMessage());
+        dtoB.setContentDelta(contentB);
 
-      int wordCountA=versionA.getContentDelta().trim().split("\\s+").length;
-      int wordCountB=versionB.getContentDelta().trim().split("\\s+").length;
+        VersionCompareDto response = new VersionCompareDto();
 
-       VersionRequestDto dtoA= new VersionRequestDto();
-       dtoA.setDocumentId(docId);
+        response.setVersionA(dtoA);
+        response.setVersionB(dtoB);
 
-       dtoA.setContentDelta(versionA.getContentDelta());
-       dtoA.setCommitMessage(versionA.getCommitMessage());
+        response.setWordCountA(wordCountA);
+        response.setWordCountB(wordCountB);
 
-       VersionRequestDto dtoB= new VersionRequestDto();
-       dtoB.setDocumentId(docId);
+        int delta = Math.abs(wordCountA - wordCountB);
 
-       dtoB.setContentDelta(versionB.getContentDelta());
-       dtoB.setCommitMessage(versionB.getCommitMessage());
+        response.setWordCountDelta(delta);
 
-       VersionCompareDto response=new VersionCompareDto();
+        if (wordCountA == 0) {
+            response.setChangePercentage(0);
+        } else {
+            response.setChangePercentage((delta * 100.0) / wordCountA);
+        }
 
-       response.setVersionA(dtoA);
-       response.setVersionB(dtoB);
-       response.setWordCountA(wordCountA);
-       response.setWordCountB(wordCountB);
-
-       response.setWordCountDelta(Math.abs(wordCountA-wordCountB));
-       if(wordCountA==0){
-        response.setChangePercentage(0);
-       }
-       else{
-        response.setChangePercentage(Math.abs(wordCountA-wordCountB)*100.0/wordCountA);
-       }
-
-       return response;
-
-       
-   }
-
-
-
-    
-    
+        return response;
+    }
 }
