@@ -120,7 +120,7 @@ const Navbar = ({ theme = 'dark', onToggleTheme, isLoginPage = false }) => {
           </NavLink>
           <div className="security-badge-chip">
             <ShieldCheck size={13} />
-            <span>SOC-2 SECURE</span>
+            {/* <span>SOC-2 SECURE</span> */}
           </div>
         </div>
 
