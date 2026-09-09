@@ -181,66 +181,118 @@ public class DocumentService {
     }
 
 
-    public DocumentResponseDto submitForReview(Long docId,String username) throws ResourceNotFoundException
-    {
-        Document document=documentRepository.findById(docId).orElseThrow(()->new ResourceNotFoundException("Document Not found"));
+   
+      @Transactional
+public DocumentResponseDto submitForReview(Long docId, String username)
+        throws ResourceNotFoundException {
 
-        if(document.getCurrentStatus()!= DocumentStatus.DRAFT)
-        {
-            throw new RuntimeException("Only draft document can be reviewed");
-        }
+    // =========================
+    // Find document
+    // =========================
+    Document document = documentRepository.findById(docId)
+            .orElseThrow(() ->
+                    new ResourceNotFoundException("Document not found"));
 
-        document.setCurrentStatus(DocumentStatus.IN_REVIEW);
+    // =========================
+    // Find logged-in creator
+    // =========================
+    SystemUser creator = systemUserRepository.findByUsername(username)
+            .orElseThrow(() ->
+                    new ResourceNotFoundException("User not found"));
 
-        document=documentRepository.save(document);
-
-        // Find the latest version of this document
-DocumentVersion latestVersion = documentVersionRepository
-        .findTopByDocumentOrderByVersionNumberDesc(document)
-        .orElseThrow(() ->
-                new ResourceNotFoundException("No version found for this document"));
-
-// Find the reviewer in the workspace
-        List<WorkspaceMember> reviewers = workspaceMemberRepository.findByWorkspaceAndMemberRole(document.getWorkspace(), MemberRole.REVIEWER);
-        
-        if (reviewers.isEmpty()) {
-            throw new ResourceNotFoundException("No reviewer assigned to this workspace");
-        }
-        
-        // Take the first reviewer
-        SystemUser reviewer = reviewers.get(0).getUser();
-        
-        // Create ReviewCycle
-        ReviewCycle review = new ReviewCycle();
-        
-        review.setVersion(latestVersion);
-        review.setAssignedReviewer(reviewer);
-        review.setDecision(ReviewDecision.PENDING);
-
-        if (reviewCycleRepository.findByVersion(latestVersion).isPresent()) {
-    throw new RuntimeException("Review already exists for this version");
-}
-        
-        reviewCycleRepository.save(review);
-        
-        
-        DocumentResponseDto dto=new DocumentResponseDto();
-
-        dto.setId(document.getId());
-        dto.setWorkspaceName(document.getWorkspace().getName());
-        dto.setWorkspaceId(document.getWorkspace().getId());
-        dto.setTitle(document.getTitle());
-        dto.setCurrentStatus(document.getCurrentStatus());
-        dto.setCreatedAt(document.getCreatedAt());
-        dto.setUpdatedTime(document.getUpdatedAt());
-        dto.setCreatedByUsername(document.getCreatedBy().getUsername());
-        if(document.getLastModifiedBy()!=null)
-        {
-            dto.setLastModifiedByUsername(document.getLastModifiedBy().getUsername());
-        }
-
-        return dto;
+    // Only owner can submit
+    if (!document.getCreatedBy().getId().equals(creator.getId())) {
+        throw new RuntimeException("Only the document owner can submit for review.");
     }
+
+    // Already submitted
+    if (document.getCurrentStatus() == DocumentStatus.IN_REVIEW) {
+        throw new RuntimeException("Document is already under review.");
+    }
+
+    // Only draft/rejected documents can be submitted
+    if (document.getCurrentStatus() != DocumentStatus.DRAFT &&
+        document.getCurrentStatus() != DocumentStatus.REJECTED) {
+
+        throw new RuntimeException("Only Draft or Rejected documents can be submitted.");
+    }
+
+    // =========================
+    // Get latest version
+    // =========================
+    DocumentVersion latestVersion = documentVersionRepository
+            .findTopByDocumentOrderByVersionNumberDesc(document)
+            .orElseThrow(() ->
+                    new ResourceNotFoundException("No document version found."));
+
+    // =========================
+    // Find reviewer in workspace
+    // =========================
+    List<WorkspaceMember> reviewers =
+            workspaceMemberRepository.findByWorkspaceAndMemberRole(
+                    document.getWorkspace(),
+                    MemberRole.REVIEWER
+            );
+
+    if (reviewers.isEmpty()) {
+        throw new ResourceNotFoundException(
+                "No Quality Reviewer assigned to workspace: "
+                        + document.getWorkspace().getName());
+    }
+
+    SystemUser reviewer = reviewers.get(0).getUser();
+
+    // =========================
+    // Prevent duplicate review cycle
+    // =========================
+    if (reviewCycleRepository.findByVersion(latestVersion).isPresent()) {
+        throw new RuntimeException(
+                "A review cycle already exists for this version.");
+    }
+
+    // =========================
+    // Update document status
+    // =========================
+    document.setCurrentStatus(DocumentStatus.IN_REVIEW);
+    document.setLastModifiedBy(creator);
+    documentRepository.save(document);
+
+    // =========================
+    // Update version status
+    // =========================
+    latestVersion.setVersionStatus(com.example.demo.entity.VersionStatus.SUBMITTED);
+    documentVersionRepository.save(latestVersion);
+
+    // =========================
+    // Create Review Cycle
+    // =========================
+    ReviewCycle cycle = new ReviewCycle();
+    cycle.setVersion(latestVersion);
+    cycle.setAssignedReviewer(reviewer);
+    cycle.setOpenedAt(java.time.LocalDateTime.now());
+    cycle.setDecision(ReviewDecision.PENDING);
+    cycle.setFeedbackNotes(null);
+
+    reviewCycleRepository.save(cycle);
+
+    // =========================
+    // Response DTO
+    // =========================
+    DocumentResponseDto dto = new DocumentResponseDto();
+
+    dto.setId(document.getId());
+    dto.setTitle(document.getTitle());
+    dto.setCurrentStatus(document.getCurrentStatus());
+    dto.setWorkspaceId(document.getWorkspace().getId());
+    dto.setWorkspaceName(document.getWorkspace().getName());
+    dto.setCreatedAt(document.getCreatedAt());
+    dto.setUpdatedTime(document.getUpdatedAt());
+    dto.setCreatedByUsername(document.getCreatedBy().getUsername());
+    dto.setLastModifiedByUsername(creator.getUsername());
+
+    return dto;
+}
+    
 
     public DocumentResponseDto retractSubmission(Long docId,String username) throws ResourceNotFoundException
     {
