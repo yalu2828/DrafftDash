@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useSelector, useDispatch } from 'react-redux';
 import axios from 'axios';
+import { ArrowLeft, Building2, Users, FileText, UserPlus, Layers, Shield, Sparkles } from 'lucide-react';
 import { fetchWorkspaceSummary } from '../../store/slices/workspaceSlice';
 import { fetchAllUsers } from '../../store/slices/authSlice';
 import CapacityBar from '../common/CapacityBar';
@@ -88,10 +89,21 @@ const WorkspaceDetail = () => {
             className="btn-link"
             onClick={() => navigate('/workspaces')}
           >
-            ← Back to Workspaces
+            <ArrowLeft size={16} /> Back to Workspaces
           </button>
-          <h1 className="page-title">{workspace?.name || `Workspace #${id}`}</h1>
-          <p className="page-subtitle">{workspace?.description}</p>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem', marginTop: '0.5rem' }}>
+            <div className="logo-badge" style={{ width: '44px', height: '44px', fontSize: '1.25rem', margin: 0 }}>
+              <Building2 size={24} />
+            </div>
+            <div>
+              <h1 className="page-title" style={{ margin: 0, fontSize: '1.85rem' }}>
+                {workspace?.name || `Workspace #${id}`}
+              </h1>
+              <p className="page-subtitle" style={{ margin: '0.2rem 0 0' }}>
+                {workspace?.description || 'Collaborative workspace environment'}
+              </p>
+            </div>
+          </div>
         </div>
 
         <button
@@ -99,38 +111,43 @@ const WorkspaceDetail = () => {
           className="btn-primary"
           onClick={() => navigate(`/documents?workspaceId=${id}`)}
         >
-          View Workspace Documents
+          <FileText size={18} /> View Workspace Documents
         </button>
       </div>
 
       <ErrorHandler message={error} onDismiss={() => setError(null)} />
 
       {/* Summary Metrics */}
-      <div className="stats-row">
-        <div className="stat-card accent-indigo">
-          <span className="stat-title">Total Members</span>
-          <span className="stat-number">{summary?.memberCount ?? 1}</span>
+      <div className="stat-cards-grid" style={{ marginBottom: '2rem' }}>
+        <div className="stat-card-widget accent-card-indigo">
+          <span className="stat-card-title">Total Members</span>
+          <span className="stat-card-number">{summary?.memberCount ?? 1}</span>
         </div>
-        <div className="stat-card accent-blue">
-          <span className="stat-title">Total Documents</span>
-          <span className="stat-number">{summary?.totalDocuments ?? 0}</span>
+        <div className="stat-card-widget accent-card-blue">
+          <span className="stat-card-title">Total Documents</span>
+          <span className="stat-card-number">{summary?.totalDocuments ?? 0}</span>
         </div>
-        <div className="stat-card accent-amber">
-          <span className="stat-title">Drafts</span>
-          <span className="stat-number">{summary?.draftCount ?? 0}</span>
+        <div className="stat-card-widget accent-card-amber">
+          <span className="stat-card-title">Drafts</span>
+          <span className="stat-card-number">{summary?.draftCount ?? 0}</span>
         </div>
-        <div className="stat-card accent-purple">
-          <span className="stat-title">In Review</span>
-          <span className="stat-number">{summary?.inReviewCount ?? 0}</span>
+        <div className="stat-card-widget accent-card-purple">
+          <span className="stat-card-title">In Review</span>
+          <span className="stat-card-number">{summary?.inReviewCount ?? 0}</span>
         </div>
-        <div className="stat-card accent-emerald">
-          <span className="stat-title">Approved</span>
-          <span className="stat-number">{summary?.approvedCount ?? 0}</span>
+        <div className="stat-card-widget accent-card-emerald">
+          <span className="stat-card-title">Approved</span>
+          <span className="stat-card-number">{summary?.approvedCount ?? 0}</span>
         </div>
       </div>
 
-      <div className="ws-capacity-section">
-        <h3>Member Capacity</h3>
+      <div className="content-card" style={{ marginBottom: '2rem' }}>
+        <div className="card-header-clean">
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
+            <Users size={20} color="#818cf8" />
+            <h3 style={{ margin: 0 }}>Member Capacity</h3>
+          </div>
+        </div>
         <CapacityBar
           current={summary?.memberCount ?? 1}
           limit={workspace?.capacityLimit || 10}
@@ -139,11 +156,18 @@ const WorkspaceDetail = () => {
 
       {/* Member Invitation (Project Director only) */}
       {isDirector && (
-        <div className="invite-member-card">
-          <h3>Invite New Member</h3>
-          <form onSubmit={handleInvite} className="invite-form-grid">
+        <div className="content-card">
+          <div className="card-header-clean">
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
+              <UserPlus size={20} color="#0ea5e9" />
+              <h3 style={{ margin: 0 }}>Invite Team Member</h3>
+            </div>
+            <span className="role-tag">Director Privilege</span>
+          </div>
+
+          <form onSubmit={handleInvite} className="invite-form-grid" style={{ display: 'grid', gridTemplateColumns: '2fr 1fr auto', gap: '1rem', alignItems: 'flex-end' }}>
             <div className="form-group">
-              <label htmlFor="invite-user">User</label>
+              <label htmlFor="invite-user">Select Platform User</label>
               <select
                 id="invite-user"
                 className="form-select"
@@ -161,7 +185,7 @@ const WorkspaceDetail = () => {
             </div>
 
             <div className="form-group">
-              <label htmlFor="invite-role">Role</label>
+              <label htmlFor="invite-role">Assigned Workspace Role</label>
               <select
                 id="invite-role"
                 className="form-select"
@@ -174,13 +198,15 @@ const WorkspaceDetail = () => {
               </select>
             </div>
 
-            <div className="form-action-align">
+            <div>
               <button
                 id="invite-submit"
                 type="submit"
                 className="btn-accent"
                 disabled={inviting}
+                style={{ height: '42px', display: 'flex', alignItems: 'center', gap: '0.5rem' }}
               >
+                <UserPlus size={16} />
                 {inviting ? 'Inviting...' : 'Invite Member'}
               </button>
             </div>
