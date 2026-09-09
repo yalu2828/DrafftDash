@@ -1,27 +1,58 @@
 import React, { useState, useEffect } from 'react';
 
 let addNotificationFn = null;
+const notificationQueue = [];
 
 export const showNotification = (message, type = 'success') => {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(
+      new CustomEvent('draftdash-toast-event', {
+        detail: { message, type }
+      })
+    );
+  }
   if (addNotificationFn) {
     addNotificationFn(message, type);
+  } else {
+    notificationQueue.push({ message, type });
   }
 };
+
+if (typeof window !== 'undefined') {
+  window.showNotification = showNotification;
+}
 
 const NotificationStack = () => {
   const [notifications, setNotifications] = useState([]);
 
   useEffect(() => {
-    addNotificationFn = (message, type) => {
+    const handleAdd = (message, type = 'success') => {
       const id = Date.now() + Math.random();
       setNotifications((prev) => [...prev, { id, message, type }]);
 
       setTimeout(() => {
         setNotifications((prev) => prev.filter((n) => n.id !== id));
-      }, 4000);
+      }, 4500);
     };
 
+    addNotificationFn = handleAdd;
+
+    // Flush any queued notifications
+    while (notificationQueue.length > 0) {
+      const item = notificationQueue.shift();
+      handleAdd(item.message, item.type);
+    }
+
+    const onCustomToast = (e) => {
+      if (e && e.detail && !addNotificationFn) {
+        handleAdd(e.detail.message, e.detail.type);
+      }
+    };
+
+    window.addEventListener('draftdash-toast-event', onCustomToast);
+
     return () => {
+      window.removeEventListener('draftdash-toast-event', onCustomToast);
       addNotificationFn = null;
     };
   }, []);
