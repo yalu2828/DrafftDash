@@ -53,53 +53,51 @@ public class SecurityConfig {
                 ).permitAll()
 
                 // ==========================
-                // DOCUMENT APIs
+                // DOCUMENTS
                 // ==========================
 
-                // Everyone logged in can view documents
                 .requestMatchers(HttpMethod.GET, "/api/documents/**")
                     .hasAnyRole(
                         "CONTENT_CREATOR",
                         "QUALITY_REVIEWER",
-                        "PROJECT_DIRECTOR"
+                        "PROJECT_DIRECTOR",
+                        "GUEST_OBSERVER"
                     )
 
-                // Only Content Creator can create documents
                 .requestMatchers(HttpMethod.POST, "/api/documents")
                     .hasRole("CONTENT_CREATOR")
 
-                // Creator or Director can update documents
                 .requestMatchers(HttpMethod.PUT, "/api/documents/**")
-                    .hasAnyRole(
-                        "CONTENT_CREATOR",
-                        "PROJECT_DIRECTOR"
-                    )
+                    .hasRole("CONTENT_CREATOR")
 
-                // Creator or Director can delete documents
                 .requestMatchers(HttpMethod.DELETE, "/api/documents/**")
-                    .hasAnyRole(
-                        "CONTENT_CREATOR",
-                        "PROJECT_DIRECTOR"
-                    )
+                    .hasRole("CONTENT_CREATOR")
 
-                // Submit for Review
                 .requestMatchers(HttpMethod.POST, "/api/documents/*/submit")
                     .hasRole("CONTENT_CREATOR")
 
+                .requestMatchers(HttpMethod.POST, "/api/documents/*/retract")
+                    .hasRole("CONTENT_CREATOR")
+
+                .requestMatchers(HttpMethod.POST, "/api/documents/*/archive")
+                    .hasRole("PROJECT_DIRECTOR")
+
                 // ==========================
-                // WORKSPACE APIs
+                // WORKSPACES
                 // ==========================
 
-                // View workspace
                 .requestMatchers(HttpMethod.GET, "/api/workspaces/**")
                     .hasAnyRole(
                         "CONTENT_CREATOR",
                         "QUALITY_REVIEWER",
-                        "PROJECT_DIRECTOR"
+                        "PROJECT_DIRECTOR",
+                        "GUEST_OBSERVER"
                     )
 
-                // Only Director creates workspace
-                .requestMatchers(HttpMethod.POST, "/api/workspaces/**")
+                .requestMatchers(HttpMethod.POST, "/api/workspaces")
+                    .hasRole("PROJECT_DIRECTOR")
+
+                .requestMatchers(HttpMethod.POST, "/api/workspaces/*/members")
                     .hasRole("PROJECT_DIRECTOR")
 
                 .requestMatchers(HttpMethod.PUT, "/api/workspaces/**")
@@ -109,27 +107,14 @@ public class SecurityConfig {
                     .hasRole("PROJECT_DIRECTOR")
 
                 // ==========================
-                // REVIEW APIs
+                // REVIEWS
                 // ==========================
 
-                // Reviewer sees assigned reviews
                 .requestMatchers("/api/reviews/pending")
                     .hasRole("QUALITY_REVIEWER")
 
-                // Director sees all pending reviews
                 .requestMatchers("/api/reviews/all-pending")
                     .hasRole("PROJECT_DIRECTOR")
-
-                // Reviewer + Director can approve/reject
-                .requestMatchers(HttpMethod.POST, "/api/reviews/*/decision")
-                    .hasAnyRole(
-                        "QUALITY_REVIEWER",
-                        "PROJECT_DIRECTOR"
-                    )
-
-                // Reviewer escalates
-                .requestMatchers(HttpMethod.POST, "/api/reviews/*/escalate")
-                    .hasRole("QUALITY_REVIEWER")
 
                 .requestMatchers(HttpMethod.GET, "/api/reviews/**")
                     .hasAnyRole(
@@ -137,23 +122,45 @@ public class SecurityConfig {
                         "PROJECT_DIRECTOR"
                     )
 
+                .requestMatchers(HttpMethod.POST, "/api/reviews/*/decision")
+                    .hasAnyRole(
+                        "QUALITY_REVIEWER",
+                        "PROJECT_DIRECTOR"
+                    )
+
+                .requestMatchers(HttpMethod.POST, "/api/reviews/*/escalate")
+                    .hasRole("QUALITY_REVIEWER")
+
                 // ==========================
-                // VERSION APIs
+                // VERSIONS
                 // ==========================
+
                 .requestMatchers("/api/versions/**")
                     .hasAnyRole(
                         "CONTENT_CREATOR",
                         "QUALITY_REVIEWER",
-                        "PROJECT_DIRECTOR"
+                        "PROJECT_DIRECTOR",
+                        "GUEST_OBSERVER"
                     )
 
                 // ==========================
                 // AUDIT LOGS
                 // ==========================
-                .requestMatchers("/api/audit/**")
+
+                .requestMatchers(HttpMethod.GET, "/api/audit/**")
+                    .hasAnyRole(
+                        "CONTENT_CREATOR",
+                        "QUALITY_REVIEWER",
+                        "PROJECT_DIRECTOR",
+                        "GUEST_OBSERVER"
+                    )
+
+                .requestMatchers(HttpMethod.POST, "/api/audit/export")
                     .hasRole("PROJECT_DIRECTOR")
 
-                // Everything else needs login
+                // ==========================
+                // EVERYTHING ELSE
+                // ==========================
                 .anyRequest().authenticated()
             )
 
