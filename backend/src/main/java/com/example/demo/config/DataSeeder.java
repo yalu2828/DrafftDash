@@ -152,7 +152,7 @@ import java.time.LocalDateTime;
 @Component
 public class DataSeeder implements CommandLineRunner {
 
-    private final SystemUserRepository userRepository;
+    private final UserRepository userRepository;
     private final WorkspaceRepository workspaceRepository;
     private final DocumentRepository documentRepository;
     private final DocumentVersionRepository versionRepository;
@@ -161,7 +161,7 @@ public class DataSeeder implements CommandLineRunner {
     private final WorkspaceMemberRepository workspaceMemberRepository;
     private final PasswordEncoder passwordEncoder;
 
-    public DataSeeder(SystemUserRepository userRepository,
+    public DataSeeder(UserRepository userRepository,
                       WorkspaceRepository workspaceRepository,
                       DocumentRepository documentRepository,
                       DocumentVersionRepository versionRepository,
