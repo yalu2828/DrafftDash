@@ -23,10 +23,7 @@ public class VersionController {
     @Autowired
     private VersionService ser;
 
-    // =========================================================
-    // Upload / Save Draft Version
-    // CONTENT CREATOR ONLY
-    // =========================================================
+    // Save Draft Version
     @PostMapping
     @PreAuthorize("hasRole('CONTENT_CREATOR')")
     public ResponseEntity<VersionResponseDto> saveDraftVersion(
@@ -34,59 +31,41 @@ public class VersionController {
             Authentication authentication)
             throws ResourceNotFoundException {
 
-        VersionResponseDto response =
-                ser.saveDraftVersion(dto, authentication.getName());
-
-        return ResponseEntity.status(201).body(response);
+        return ResponseEntity.status(201)
+                .body(ser.saveDraftVersion(dto, authentication.getName()));
     }
 
-    // =========================================================
-    // View Version History of a Document
-    // Creator + Reviewer + Director
-    // =========================================================
+    // Version History
     @GetMapping("/document/{documentId}")
     @PreAuthorize("hasAnyRole('CONTENT_CREATOR','QUALITY_REVIEWER','PROJECT_DIRECTOR')")
     public ResponseEntity<List<VersionResponseDto>> getVersionHistory(
             @PathVariable Long documentId)
             throws ResourceNotFoundException {
 
-        List<VersionResponseDto> versions =
-                ser.getVersionHistory(documentId);
-
-        return ResponseEntity.ok(versions);
+        return ResponseEntity.ok(ser.getVersionHistory(documentId));
     }
 
-    // =========================================================
-    // View Single Version (Preview Content)
-    // Creator + Reviewer + Director
-    // =========================================================
+    // ---------- IMPORTANT ----------
+    // Compare endpoint MUST come before /{versionId}
+    @GetMapping("/compare")
+    @PreAuthorize("hasAnyRole('CONTENT_CREATOR','QUALITY_REVIEWER','PROJECT_DIRECTOR')")
+    public ResponseEntity<VersionCompareDto> compareVersions(
+            @RequestParam Long documentId,
+            @RequestParam Integer versionA,
+            @RequestParam Integer versionB)
+            throws ResourceNotFoundException {
+
+        return ResponseEntity.ok(
+                ser.compareVersions(documentId, versionA, versionB));
+    }
+
+    // Single Version
     @GetMapping("/{versionId}")
     @PreAuthorize("hasAnyRole('CONTENT_CREATOR','QUALITY_REVIEWER','PROJECT_DIRECTOR')")
     public ResponseEntity<VersionResponseDto> getVersionById(
             @PathVariable Long versionId)
             throws ResourceNotFoundException {
 
-        VersionResponseDto version =
-                ser.getVersionById(versionId);
-
-        return ResponseEntity.ok(version);
-    }
-
-    // =========================================================
-    // Compare Two Versions
-    // Creator + Reviewer + Director
-    // =========================================================
-    @GetMapping("/compare/{documentId}")
-    @PreAuthorize("hasAnyRole('CONTENT_CREATOR','QUALITY_REVIEWER','PROJECT_DIRECTOR')")
-    public ResponseEntity<VersionCompareDto> compareVersions(
-            @PathVariable Long documentId,
-            @RequestParam int versionA,
-            @RequestParam int versionB)
-            throws ResourceNotFoundException {
-
-        VersionCompareDto comparison =
-                ser.compareVersions(documentId, versionA, versionB);
-
-        return ResponseEntity.ok(comparison);
+        return ResponseEntity.ok(ser.getVersionById(versionId));
     }
 }
