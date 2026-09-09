@@ -503,6 +503,57 @@ body {
   box-shadow: 0 0 14px rgba(168, 85, 247, 0.35);
 }
 
+.mobile-menu-toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-medium);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.mobile-menu-toggle:hover {
+  background: var(--bg-card-hover);
+  border-color: var(--accent-primary);
+}
+
+@media (max-width: 860px) {
+  .mobile-menu-toggle {
+    display: inline-flex;
+  }
+
+  .navbar-links {
+    display: none;
+  }
+
+  .navbar-links.mobile-open {
+    display: flex;
+    flex-direction: column;
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    left: 1rem;
+    right: 1rem;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-medium);
+    border-radius: var(--radius-md);
+    padding: 0.75rem;
+    box-shadow: var(--shadow-lg);
+    z-index: 200;
+  }
+
+  .navbar-links.mobile-open .nav-item {
+    width: 100%;
+    text-align: left;
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius-sm);
+  }
+}
+
 .navbar-actions {
   display: flex;
   align-items: center;
@@ -850,6 +901,22 @@ body {
   background: rgba(15, 23, 42, 0.95);
 }
 
+select, .form-select {
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.85rem center;
+  background-size: 16px;
+  padding-right: 2.5rem !important;
+  cursor: pointer;
+}
+
+select option, .form-select option {
+  background-color: #0f172a;
+  color: #f8fafc;
+}
+
 .status-select-wrapper {
   width: 200px;
 }
@@ -1155,9 +1222,14 @@ body {
 .stat-card-number {
   font-size: 2.15rem;
   font-weight: 800;
-  color: #ffffff;
+  color: var(--text-primary);
   font-family: var(--font-mono);
   letter-spacing: -0.04em;
+}
+
+[data-theme='light'] .stat-card-number,
+body.light-theme .stat-card-number {
+  color: #0f172a !important;
 }
 
 .dashboard-main-grid {
