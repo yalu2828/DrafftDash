@@ -2,7 +2,9 @@ import React, { useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { Eye, EyeOff, ShieldCheck, Lock, User, Mail } from 'lucide-react';
-import { loginUser, registerUser } from '../store/slices/authSlice';
+import { loginUser, logout } from '../store/slices/authSlice';
+import authService from '../services/authService';
+import { showNotification } from './NotificationStack';
 
 const DEMO_ACCOUNTS = [
   { role: 'PROJECT_DIRECTOR', username: 'director', password: 'director123', label: 'Director' },
@@ -24,6 +26,7 @@ const Login = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
   const [validationError, setValidationError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
 
   const handleFillDemo = (demo) => {
     setUsername(demo.username);
@@ -36,7 +39,7 @@ const Login = () => {
     let score = 0;
     if (pass.length >= 8) score += 1;
     if (/[A-Z]/.test(pass) && /[a-z]/.test(pass)) score += 1;
-    if (/d/.test(pass) || /[^A-Za-z0-9]/.test(pass)) score += 1;
+    if (/\d/.test(pass) || /[^A-Za-z0-9]/.test(pass)) score += 1;
 
     if (score === 1) return { score: 1, label: 'Weak', colorClass: 'strength-weak' };
     if (score === 2) return { score: 2, label: 'Medium', colorClass: 'strength-medium' };
@@ -64,9 +67,20 @@ const Login = () => {
         setValidationError('Email is required.');
         return;
       }
-      const res = await dispatch(registerUser({ username, email, password, role }));
-      if (!res.error) {
-        navigate('/');
+      try {
+        setSubmitting(true);
+        await authService.register({ username, email, password, role });
+        dispatch(logout());
+        setUsername('');
+        setEmail('');
+        setPassword('');
+        setValidationError('');
+        setMode('login');
+        showNotification('Account created successfully. Please sign in.', 'success');
+      } catch (err) {
+        setValidationError(err.response?.data?.message || err.message || 'Registration failed');
+      } finally {
+        setSubmitting(false);
       }
     } else {
       const res = await dispatch(loginUser({ username, password }));
@@ -82,7 +96,7 @@ const Login = () => {
         <div className="login-header">
           <div className="login-security-indicator">
             <ShieldCheck size={14} />
-            {/* <span>256-Bit Encrypted Perimeter</span> */}
+            <span>256-Bit Encrypted Perimeter</span>
           </div>
           <div>
             <div className="logo-badge">DD</div>
@@ -220,9 +234,9 @@ const Login = () => {
             id="login-submit"
             type="submit"
             className="btn-submit"
-            disabled={loading}
+            disabled={loading || submitting}
           >
-            {loading ? 'Authenticating...' : mode === 'login' ? 'Sign In' : 'Create Account'}
+            {submitting ? 'Creating Account...' : (loading ? 'Authenticating...' : (mode === 'login' ? 'Sign In' : 'Create Account'))}
           </button>
         </form>
 
