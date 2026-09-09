@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
@@ -29,32 +30,137 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
 
         http
-                .csrf(csrf -> csrf.disable())
+            .csrf(csrf -> csrf.disable())
 
-                .cors(Customizer.withDefaults())
+            .cors(Customizer.withDefaults())
 
-                .sessionManagement(session ->
-                        session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+            .sessionManagement(session ->
+                session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 
-                .authenticationProvider(authenticationProvider)
+            .authenticationProvider(authenticationProvider)
 
-                .authorizeHttpRequests(auth -> auth
+            .authorizeHttpRequests(auth -> auth
 
-                        .requestMatchers(
-                                "/api/auth/login",
-                                "/api/auth/register",
+                // ==========================
+                // PUBLIC ENDPOINTS
+                // ==========================
+                .requestMatchers(
+                        "/api/auth/login",
+                        "/api/auth/register",
+                        "/swagger-ui/**",
+                        "/swagger-ui.html",
+                        "/v3/api-docs/**"
+                ).permitAll()
 
-                                "/swagger-ui/**",
-                                "/swagger-ui.html",
-                                "/v3/api-docs/**"
+                // ==========================
+                // DOCUMENT APIs
+                // ==========================
 
-                        ).permitAll()
+                // Everyone logged in can view documents
+                .requestMatchers(HttpMethod.GET, "/api/documents/**")
+                    .hasAnyRole(
+                        "CONTENT_CREATOR",
+                        "QUALITY_REVIEWER",
+                        "PROJECT_DIRECTOR"
+                    )
 
-                        .anyRequest().authenticated())
+                // Only Content Creator can create documents
+                .requestMatchers(HttpMethod.POST, "/api/documents")
+                    .hasRole("CONTENT_CREATOR")
 
-                .addFilterBefore(
-                        jwtAuthenticationFilter,
-                        UsernamePasswordAuthenticationFilter.class);
+                // Creator or Director can update documents
+                .requestMatchers(HttpMethod.PUT, "/api/documents/**")
+                    .hasAnyRole(
+                        "CONTENT_CREATOR",
+                        "PROJECT_DIRECTOR"
+                    )
+
+                // Creator or Director can delete documents
+                .requestMatchers(HttpMethod.DELETE, "/api/documents/**")
+                    .hasAnyRole(
+                        "CONTENT_CREATOR",
+                        "PROJECT_DIRECTOR"
+                    )
+
+                // Submit for Review
+                .requestMatchers(HttpMethod.POST, "/api/documents/*/submit")
+                    .hasRole("CONTENT_CREATOR")
+
+                // ==========================
+                // WORKSPACE APIs
+                // ==========================
+
+                // View workspace
+                .requestMatchers(HttpMethod.GET, "/api/workspaces/**")
+                    .hasAnyRole(
+                        "CONTENT_CREATOR",
+                        "QUALITY_REVIEWER",
+                        "PROJECT_DIRECTOR"
+                    )
+
+                // Only Director creates workspace
+                .requestMatchers(HttpMethod.POST, "/api/workspaces/**")
+                    .hasRole("PROJECT_DIRECTOR")
+
+                .requestMatchers(HttpMethod.PUT, "/api/workspaces/**")
+                    .hasRole("PROJECT_DIRECTOR")
+
+                .requestMatchers(HttpMethod.DELETE, "/api/workspaces/**")
+                    .hasRole("PROJECT_DIRECTOR")
+
+                // ==========================
+                // REVIEW APIs
+                // ==========================
+
+                // Reviewer sees assigned reviews
+                .requestMatchers("/api/reviews/pending")
+                    .hasRole("QUALITY_REVIEWER")
+
+                // Director sees all pending reviews
+                .requestMatchers("/api/reviews/all-pending")
+                    .hasRole("PROJECT_DIRECTOR")
+
+                // Reviewer + Director can approve/reject
+                .requestMatchers(HttpMethod.POST, "/api/reviews/*/decision")
+                    .hasAnyRole(
+                        "QUALITY_REVIEWER",
+                        "PROJECT_DIRECTOR"
+                    )
+
+                // Reviewer escalates
+                .requestMatchers(HttpMethod.POST, "/api/reviews/*/escalate")
+                    .hasRole("QUALITY_REVIEWER")
+
+                .requestMatchers(HttpMethod.GET, "/api/reviews/**")
+                    .hasAnyRole(
+                        "QUALITY_REVIEWER",
+                        "PROJECT_DIRECTOR"
+                    )
+
+                // ==========================
+                // VERSION APIs
+                // ==========================
+                .requestMatchers("/api/versions/**")
+                    .hasAnyRole(
+                        "CONTENT_CREATOR",
+                        "QUALITY_REVIEWER",
+                        "PROJECT_DIRECTOR"
+                    )
+
+                // ==========================
+                // AUDIT LOGS
+                // ==========================
+                .requestMatchers("/api/audit/**")
+                    .hasRole("PROJECT_DIRECTOR")
+
+                // Everything else needs login
+                .anyRequest().authenticated()
+            )
+
+            .addFilterBefore(
+                jwtAuthenticationFilter,
+                UsernamePasswordAuthenticationFilter.class
+            );
 
         return http.build();
     }
@@ -65,22 +171,22 @@ public class SecurityConfig {
         CorsConfiguration configuration = new CorsConfiguration();
 
         configuration.setAllowedOrigins(List.of(
-                "http://localhost:3000",
-                "http://localhost:5173"
+            "http://localhost:3000",
+            "http://localhost:5173"
         ));
 
         configuration.setAllowedMethods(List.of(
-                "GET",
-                "POST",
-                "PUT",
-                "DELETE",
-                "PATCH",
-                "OPTIONS"
+            "GET",
+            "POST",
+            "PUT",
+            "DELETE",
+            "PATCH",
+            "OPTIONS"
         ));
 
         configuration.setAllowedHeaders(List.of(
-                "Authorization",
-                "Content-Type"
+            "Authorization",
+            "Content-Type"
         ));
 
         configuration.setAllowCredentials(true);
