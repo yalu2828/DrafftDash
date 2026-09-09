@@ -991,7 +991,7 @@ public DocumentResponseDto updateDocument(
     version.setDocument(document);
     version.setVersionNumber(nextVersion);
     version.setCommitMessage("Document updated");
-    version.setContentDelta);
+    version.setContentDelta(dto.getDescription());
     version.setAuthor(creator);
     version.setVersionStatus(VersionStatus.DRAFT);
 
