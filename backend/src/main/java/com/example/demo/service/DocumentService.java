@@ -868,37 +868,170 @@ public class DocumentService {
 // CREATE DOCUMENT
 // CONTENT CREATOR ONLY
 // =========================================================
+// @Transactional
+// public DocumentResponseDto createDocument(
+//         DocumentRequestDto dto,
+//         String username)
+//         throws ResourceNotFoundException {
+
+//     Workspace workspace = workspaceRepository.findById(dto.getWorkspaceId())
+//             .orElseThrow(() ->
+//                     new ResourceNotFoundException("Workspace not found"));
+
+//     SystemUser creator = systemUserRepository.findByUsername(username)
+//             .orElseThrow(() ->
+//                     new ResourceNotFoundException("User not found"));
+
+//     // RBAC: Only Content Creator can create documents
+//     if (creator.getRole() != UserRole.CONTENT_CREATOR) {
+//         throw new RuntimeException("Only Content Creator can create documents.");
+//     }
+
+//     // Workspace must be ACTIVE
+//     if (workspace.getStatus() != com.example.demo.entity.WorkspaceStatus.ACTIVE) {
+//         throw new RuntimeException("Cannot create document in an archived workspace.");
+//     }
+
+//     // Creator must belong to workspace
+//     if (!workspaceMemberRepository.existsByWorkspaceAndUser(workspace, creator)) {
+//         throw new RuntimeException("You are not a member of this workspace.");
+//     }
+
+//     Document document = new Document();
+
+//     document.setTitle(dto.getTitle());
+//     document.setWorkspace(workspace);
+//     document.setCreatedBy(creator);
+//     document.setLastModifiedBy(creator);
+//     document.setCurrentStatus(DocumentStatus.DRAFT);
+
+//     document = documentRepository.save(document);
+
+//     // -------- Create Version 1 automatically --------
+//     DocumentVersion version = new DocumentVersion();
+
+//     version.setDocument(document);
+//     version.setVersionNumber(1);
+//     version.setCommitMessage("Initial Draft");
+//     version.setContentDelta(dto.getDescription());
+//     version.setAuthor(creator);
+//     version.setVersionStatus(VersionStatus.DRAFT);
+
+//     documentVersionRepository.save(version);
+
+//     DocumentResponseDto response = new DocumentResponseDto();
+
+//     response.setId(document.getId());
+//     response.setTitle(document.getTitle());
+
+//     response.setWorkspaceId(workspace.getId());
+//     response.setWorkspaceName(workspace.getName());
+
+//     response.setCurrentStatus(document.getCurrentStatus());
+
+//     response.setCreatedAt(document.getCreatedAt());
+//     response.setUpdatedTime(document.getUpdatedAt());
+
+//     response.setCreatedByUsername(creator.getUsername());
+//     response.setLastModifiedByUsername(creator.getUsername());
+
+//     return response;
+// }
+
+
+// // =========================================================
+// // UPDATE DOCUMENT
+// // CONTENT CREATOR (OWNER) ONLY
+// // =========================================================
+// @Transactional
+// public DocumentResponseDto updateDocument(
+//         Long docId,
+//         DocumentRequestDto dto,
+//         String username)
+//         throws ResourceNotFoundException {
+
+//     Document document = documentRepository.findById(docId)
+//             .orElseThrow(() ->
+//                     new ResourceNotFoundException("Document not found"));
+
+//     SystemUser creator = systemUserRepository.findByUsername(username)
+//             .orElseThrow(() ->
+//                     new ResourceNotFoundException("User not found"));
+
+//     // RBAC: Only owner can update
+//     if (!document.getCreatedBy().getId().equals(creator.getId())) {
+//         throw new RuntimeException("Only the document owner can update this document.");
+//     }
+
+//     // Cannot edit while under review or approved
+//     if (document.getCurrentStatus() == DocumentStatus.IN_REVIEW ||
+//         document.getCurrentStatus() == DocumentStatus.APPROVED ||
+//         document.getCurrentStatus() == DocumentStatus.ARCHIVED) {
+
+//         throw new RuntimeException(
+//                 "Cannot edit a document that is under review, approved or archived.");
+//     }
+
+//     Workspace workspace = workspaceRepository.findById(dto.getWorkspaceId())
+//             .orElseThrow(() ->
+//                     new ResourceNotFoundException("Workspace not found"));
+
+//     document.setTitle(dto.getTitle());
+//     document.setWorkspace(workspace);
+//     document.setLastModifiedBy(creator);
+
+//     document = documentRepository.save(document);
+
+//     // -------- Create New Draft Version --------
+//     int nextVersion =
+//             documentVersionRepository.countByDocument(document) + 1;
+
+//     DocumentVersion version = new DocumentVersion();
+
+//     version.setDocument(document);
+//     version.setVersionNumber(nextVersion);
+//     version.setCommitMessage("Document updated");
+//     version.setContentDelta(dto.getDescription());
+//     version.setAuthor(creator);
+//     version.setVersionStatus(VersionStatus.DRAFT);
+
+//     documentVersionRepository.save(version);
+
+//     DocumentResponseDto response = new DocumentResponseDto();
+
+//     response.setId(document.getId());
+//     response.setTitle(document.getTitle());
+
+//     response.setWorkspaceId(workspace.getId());
+//     response.setWorkspaceName(workspace.getName());
+
+//     response.setCurrentStatus(document.getCurrentStatus());
+
+//     response.setCreatedAt(document.getCreatedAt());
+//     response.setUpdatedTime(document.getUpdatedAt());
+
+//     response.setCreatedByUsername(document.getCreatedBy().getUsername());
+//     response.setLastModifiedByUsername(creator.getUsername());
+
+//     return response;
+// }
 @Transactional
-public DocumentResponseDto createDocument(
-        DocumentRequestDto dto,
-        String username)
+public DocumentResponseDto createDocument(DocumentRequestDto dto, String username)
         throws ResourceNotFoundException {
 
-    Workspace workspace = workspaceRepository.findById(dto.getWorkspaceId())
-            .orElseThrow(() ->
-                    new ResourceNotFoundException("Workspace not found"));
+    System.out.println("===== CREATE DOCUMENT API =====");
+    System.out.println("Username = " + username);
+    System.out.println("Title = " + dto.getTitle());
+    System.out.println("Description = " + dto.getDescription());
+    System.out.println("WorkspaceId = " + dto.getWorkspaceId());
 
     SystemUser creator = systemUserRepository.findByUsername(username)
-            .orElseThrow(() ->
-                    new ResourceNotFoundException("User not found"));
+            .orElseThrow(() -> new ResourceNotFoundException("User not found"));
 
-    // RBAC: Only Content Creator can create documents
-    if (creator.getRole() != UserRole.CONTENT_CREATOR) {
-        throw new RuntimeException("Only Content Creator can create documents.");
-    }
-
-    // Workspace must be ACTIVE
-    if (workspace.getStatus() != com.example.demo.entity.WorkspaceStatus.ACTIVE) {
-        throw new RuntimeException("Cannot create document in an archived workspace.");
-    }
-
-    // Creator must belong to workspace
-    if (!workspaceMemberRepository.existsByWorkspaceAndUser(workspace, creator)) {
-        throw new RuntimeException("You are not a member of this workspace.");
-    }
+    Workspace workspace = workspaceRepository.findById(dto.getWorkspaceId())
+            .orElseThrow(() -> new ResourceNotFoundException("Workspace not found"));
 
     Document document = new Document();
-
     document.setTitle(dto.getTitle());
     document.setWorkspace(workspace);
     document.setCreatedBy(creator);
@@ -907,115 +1040,30 @@ public DocumentResponseDto createDocument(
 
     document = documentRepository.save(document);
 
-    // -------- Create Version 1 automatically --------
-    DocumentVersion version = new DocumentVersion();
+    System.out.println("Document Saved Successfully. ID = " + document.getId());
 
+    DocumentVersion version = new DocumentVersion();
     version.setDocument(document);
     version.setVersionNumber(1);
+    version.setContentDelta(dto.getDescription());
     version.setCommitMessage("Initial Draft");
-    version.setContentDelta(dto.getDescription());
     version.setAuthor(creator);
     version.setVersionStatus(VersionStatus.DRAFT);
 
     documentVersionRepository.save(version);
 
-    DocumentResponseDto response = new DocumentResponseDto();
+    System.out.println("Version Saved Successfully.");
 
+    DocumentResponseDto response = new DocumentResponseDto();
     response.setId(document.getId());
     response.setTitle(document.getTitle());
-
     response.setWorkspaceId(workspace.getId());
     response.setWorkspaceName(workspace.getName());
-
     response.setCurrentStatus(document.getCurrentStatus());
-
-    response.setCreatedAt(document.getCreatedAt());
-    response.setUpdatedTime(document.getUpdatedAt());
-
     response.setCreatedByUsername(creator.getUsername());
-    response.setLastModifiedByUsername(creator.getUsername());
 
     return response;
 }
-
-
-// =========================================================
-// UPDATE DOCUMENT
-// CONTENT CREATOR (OWNER) ONLY
-// =========================================================
-@Transactional
-public DocumentResponseDto updateDocument(
-        Long docId,
-        DocumentRequestDto dto,
-        String username)
-        throws ResourceNotFoundException {
-
-    Document document = documentRepository.findById(docId)
-            .orElseThrow(() ->
-                    new ResourceNotFoundException("Document not found"));
-
-    SystemUser creator = systemUserRepository.findByUsername(username)
-            .orElseThrow(() ->
-                    new ResourceNotFoundException("User not found"));
-
-    // RBAC: Only owner can update
-    if (!document.getCreatedBy().getId().equals(creator.getId())) {
-        throw new RuntimeException("Only the document owner can update this document.");
-    }
-
-    // Cannot edit while under review or approved
-    if (document.getCurrentStatus() == DocumentStatus.IN_REVIEW ||
-        document.getCurrentStatus() == DocumentStatus.APPROVED ||
-        document.getCurrentStatus() == DocumentStatus.ARCHIVED) {
-
-        throw new RuntimeException(
-                "Cannot edit a document that is under review, approved or archived.");
-    }
-
-    Workspace workspace = workspaceRepository.findById(dto.getWorkspaceId())
-            .orElseThrow(() ->
-                    new ResourceNotFoundException("Workspace not found"));
-
-    document.setTitle(dto.getTitle());
-    document.setWorkspace(workspace);
-    document.setLastModifiedBy(creator);
-
-    document = documentRepository.save(document);
-
-    // -------- Create New Draft Version --------
-    int nextVersion =
-            documentVersionRepository.countByDocument(document) + 1;
-
-    DocumentVersion version = new DocumentVersion();
-
-    version.setDocument(document);
-    version.setVersionNumber(nextVersion);
-    version.setCommitMessage("Document updated");
-    version.setContentDelta(dto.getDescription());
-    version.setAuthor(creator);
-    version.setVersionStatus(VersionStatus.DRAFT);
-
-    documentVersionRepository.save(version);
-
-    DocumentResponseDto response = new DocumentResponseDto();
-
-    response.setId(document.getId());
-    response.setTitle(document.getTitle());
-
-    response.setWorkspaceId(workspace.getId());
-    response.setWorkspaceName(workspace.getName());
-
-    response.setCurrentStatus(document.getCurrentStatus());
-
-    response.setCreatedAt(document.getCreatedAt());
-    response.setUpdatedTime(document.getUpdatedAt());
-
-    response.setCreatedByUsername(document.getCreatedBy().getUsername());
-    response.setLastModifiedByUsername(creator.getUsername());
-
-    return response;
-}
-
 // =========================================================
 // SUBMIT DOCUMENT FOR REVIEW
 // CONTENT CREATOR ONLY
