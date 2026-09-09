@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import Navbar from './components/layout/Navbar';
@@ -16,12 +16,48 @@ import './App.css';
 
 const App = () => {
   const { token } = useSelector((state) => state.auth || {});
+  const [theme, setTheme] = useState(() => {
+    try {
+      if (typeof window !== 'undefined' && window.localStorage) {
+        return localStorage.getItem('theme') || localStorage.getItem('draftdash_theme') || 'dark';
+      }
+    } catch (e) {}
+    return 'dark';
+  });
+
+  useEffect(() => {
+    try {
+      if (typeof document !== 'undefined') {
+        document.documentElement.setAttribute('data-theme', theme);
+        if (document.body) {
+          document.body.className = `${theme}-theme`;
+        }
+      }
+      if (typeof window !== 'undefined' && window.localStorage) {
+        localStorage.setItem('theme', theme);
+        localStorage.setItem('draftdash_theme', theme);
+      }
+    } catch (e) {}
+  }, [theme]);
+
+  const toggleTheme = () => {
+    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  };
 
   return (
     <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-      <div className="app-root">
+      <div className="app-root" data-theme={theme}>
+        {/* Animated Cybersecurity Background Grid & Glowing Blobs */}
+        <div className="cyber-background-grid" aria-hidden="true">
+          <div className="cyber-glow-blob blob-1" />
+          <div className="cyber-glow-blob blob-2" />
+          <div className="cyber-glow-blob blob-3" />
+          <div className="cyber-scanline" />
+          <div className="cyber-grid-overlay" />
+        </div>
+
         <NotificationStack />
-        <Navbar />
+        <Navbar theme={theme} onToggleTheme={toggleTheme} />
 
         <main className="main-content-area">
           {!token ? (
