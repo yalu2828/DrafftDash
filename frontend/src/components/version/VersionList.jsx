@@ -19,6 +19,7 @@ export default function VersionList() {
 
   const [activeDocId, setActiveDocId] = useState(urlDocId || null);
   const [isFormOpen, setIsFormOpen] = useState(false);
+  const [expandedVersionId, setExpandedVersionId] = useState(null);
 
   useEffect(() => {
     dispatch(fetchDocuments());
@@ -46,15 +47,29 @@ export default function VersionList() {
 
   const runCompare = (v1, v2) => {
     if (activeDocId) {
-      dispatch(compareVersions({ docId: Number(activeDocId), v1, v2 }));
+      dispatch(compareVersions({ docId: Number(activeDocId), v1: Number(v1), v2: Number(v2) }));
     }
   };
 
+  const toggleExpand = (id) => {
+    setExpandedVersionId((prev) => (prev === id ? null : id));
+  };
+
   const activeDoc = documents.find((d) => String(d.id) === String(activeDocId));
+  const latestVersion = items && items.length > 0 ? items[0] : null;
 
   return (
     <div style={{ maxWidth: '1280px', margin: '32px auto', padding: '0 24px' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px', flexWrap: 'wrap', gap: '16px' }}>
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          marginBottom: '24px',
+          flexWrap: 'wrap',
+          gap: '16px',
+        }}
+      >
         <div>
           <h1 style={{ margin: 0, fontSize: '24px', fontWeight: 800, color: 'var(--text-primary, #f8fafc)' }}>
             Document Version History
@@ -116,98 +131,176 @@ export default function VersionList() {
             color: 'var(--text-primary, #f8fafc)',
           }}
         >
-          <h4 style={{ margin: '0 0 8px 0', fontSize: '15px' }}>
-            Comparison Result: v{compareResult.versionA?.versionNumber} vs v{compareResult.versionB?.versionNumber}
-          </h4>
-          <p style={{ margin: 0, fontSize: '14px', color: 'var(--text-secondary, #94a3b8)' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <h4 style={{ margin: 0, fontSize: '15px' }}>
+              Comparison Result: v{compareResult.versionA?.versionNumber ?? compareResult.v1 ?? 'A'} vs v
+              {compareResult.versionB?.versionNumber ?? compareResult.v2 ?? 'B'}
+            </h4>
+            <span style={{ fontSize: '12px', color: 'var(--text-secondary, #94a3b8)' }}>
+              Total words: {compareResult.versionB?.wordCount ?? 'N/A'}
+            </span>
+          </div>
+          <p style={{ margin: '8px 0 0 0', fontSize: '14px', color: 'var(--text-secondary, #94a3b8)' }}>
             Word Count Delta: <strong style={{ color: '#38bdf8' }}>{compareResult.wordCountDelta}</strong> | Shift:{' '}
             <strong style={{ color: '#38bdf8' }}>{compareResult.changePercentage}%</strong>
           </p>
+          {compareResult.diffSummary && (
+            <div
+              style={{
+                marginTop: '12px',
+                padding: '10px 14px',
+                background: 'var(--input-bg, #0b0f19)',
+                borderRadius: '8px',
+                fontSize: '12px',
+                fontFamily: 'monospace',
+                color: 'var(--text-primary, #f8fafc)',
+              }}
+            >
+              {compareResult.diffSummary}
+            </div>
+          )}
         </div>
       )}
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
         {items && items.length > 0 ? (
-          items.map((v) => (
-            <div
-              key={v.id}
-              style={{
-                background: 'var(--card-bg, #0f172a)',
-                color: 'var(--text-primary, #f8fafc)',
-                padding: '20px 24px',
-                borderRadius: '12px',
-                border: '1px solid var(--border-color, #1e293b)',
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                boxShadow: '0 4px 6px -1px rgba(0,0,0,0.1)',
-              }}
-            >
-              <div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                  <span
-                    style={{
-                      fontWeight: 800,
-                      fontSize: '14px',
-                      background: 'rgba(99, 102, 241, 0.15)',
-                      color: '#818cf8',
-                      padding: '3px 10px',
-                      borderRadius: '8px',
-                      border: '1px solid rgba(99, 102, 241, 0.3)',
-                    }}
-                  >
-                    v{v.versionNumber}
-                  </span>
-                  <span style={{ fontSize: '15px', fontWeight: 600, color: 'var(--text-primary, #f8fafc)' }}>
-                    {v.commitMessage || 'Version Commit'}
-                  </span>
-                </div>
-                <div style={{ fontSize: '13px', color: 'var(--text-secondary, #94a3b8)', marginTop: '8px' }}>
-                  Author: <strong style={{ color: 'var(--text-primary, #e2e8f0)' }}>{v.authorUsername}</strong> | Status:{' '}
-                  <span
-                    style={{
-                      padding: '2px 8px',
-                      borderRadius: '6px',
-                      fontSize: '11px',
-                      fontWeight: 700,
-                      background:
-                        v.versionStatus === 'APPROVED'
-                          ? 'rgba(22, 163, 74, 0.2)'
-                          : v.versionStatus === 'SUBMITTED'
-                          ? 'rgba(234, 179, 8, 0.2)'
-                          : 'rgba(100, 116, 139, 0.2)',
-                      color:
-                        v.versionStatus === 'APPROVED'
-                          ? '#4ade80'
-                          : v.versionStatus === 'SUBMITTED'
-                          ? '#fde047'
-                          : '#cbd5e1',
-                    }}
-                  >
-                    {v.versionStatus}
-                  </span>
-                </div>
-              </div>
+          items.map((v) => {
+            const isExpanded = expandedVersionId === v.id;
+            const isTopVersion = latestVersion && latestVersion.id === v.id;
 
-              {items.length > 1 && (
-                <button
-                  onClick={() => runCompare(items[1].versionNumber, items[0].versionNumber)}
-                  style={{
-                    padding: '8px 14px',
-                    borderRadius: '8px',
-                    border: '1px solid var(--border-color, #334155)',
-                    background: 'var(--card-subtle, #1e293b)',
-                    color: 'var(--text-primary, #f8fafc)',
-                    cursor: 'pointer',
-                    fontSize: '12px',
-                    fontWeight: 600,
-                  }}
-                >
-                  Compare Latest
-                </button>
-              )}
-            </div>
-          ))
+            return (
+              <div
+                key={v.id}
+                style={{
+                  background: 'var(--card-bg, #0f172a)',
+                  color: 'var(--text-primary, #f8fafc)',
+                  padding: '20px 24px',
+                  borderRadius: '12px',
+                  border: '1px solid var(--border-color, #1e293b)',
+                  boxShadow: '0 4px 6px -1px rgba(0,0,0,0.1)',
+                  transition: 'background-color 0.2s ease, border-color 0.2s ease',
+                }}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
+                  <div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                      <span
+                        style={{
+                          fontWeight: 800,
+                          fontSize: '14px',
+                          background: 'rgba(99, 102, 241, 0.15)',
+                          color: '#818cf8',
+                          padding: '3px 10px',
+                          borderRadius: '8px',
+                          border: '1px solid rgba(99, 102, 241, 0.3)',
+                        }}
+                      >
+                        v{v.versionNumber}
+                      </span>
+                      <span style={{ fontSize: '15px', fontWeight: 600, color: 'var(--text-primary, #f8fafc)' }}>
+                        {v.commitMessage || 'Version Commit'}
+                      </span>
+                    </div>
+                    <div style={{ fontSize: '13px', color: 'var(--text-secondary, #94a3b8)', marginTop: '8px' }}>
+                      Author: <strong style={{ color: 'var(--text-primary, #e2e8f0)' }}>{v.authorUsername}</strong> | Status:{' '}
+                      <span
+                        style={{
+                          padding: '2px 8px',
+                          borderRadius: '6px',
+                          fontSize: '11px',
+                          fontWeight: 700,
+                          background:
+                            v.versionStatus === 'APPROVED'
+                              ? 'rgba(22, 163, 74, 0.2)'
+                              : v.versionStatus === 'SUBMITTED'
+                              ? 'rgba(234, 179, 8, 0.2)'
+                              : v.versionStatus === 'REJECTED'
+                              ? 'rgba(239, 68, 68, 0.2)'
+                              : 'rgba(100, 116, 139, 0.2)',
+                          color:
+                            v.versionStatus === 'APPROVED'
+                              ? '#4ade80'
+                              : v.versionStatus === 'SUBMITTED'
+                              ? '#fde047'
+                              : v.versionStatus === 'REJECTED'
+                              ? '#f87171'
+                              : '#cbd5e1',
+                        }}
+                      >
+                        {v.versionStatus}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
+                    <button
+                      type="button"
+                      onClick={() => toggleExpand(v.id)}
+                      style={{
+                        padding: '8px 14px',
+                        borderRadius: '8px',
+                        border: '1px solid var(--border-color, #334155)',
+                        background: isExpanded ? 'rgba(99, 102, 241, 0.15)' : 'var(--card-subtle, #1e293b)',
+                        color: 'var(--text-primary, #f8fafc)',
+                        cursor: 'pointer',
+                        fontSize: '12px',
+                        fontWeight: 600,
+                      }}
+                    >
+                      {isExpanded ? 'Hide Content' : 'View Content'}
+                    </button>
+
+                    {items.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (isTopVersion) {
+                            runCompare(items[1].versionNumber, latestVersion.versionNumber);
+                          } else {
+                            runCompare(v.versionNumber, latestVersion.versionNumber);
+                          }
+                        }}
+                        style={{
+                          padding: '8px 14px',
+                          borderRadius: '8px',
+                          border: '1px solid var(--border-color, #334155)',
+                          background: 'var(--card-subtle, #1e293b)',
+                          color: 'var(--text-primary, #f8fafc)',
+                          cursor: 'pointer',
+                          fontSize: '12px',
+                          fontWeight: 600,
+                        }}
+                      >
+                        Compare Latest
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                {isExpanded && (
+                  <div
+                    style={{
+                      marginTop: '16px',
+                      padding: '16px',
+                      background: 'var(--input-bg, #0b0f19)',
+                      borderRadius: '8px',
+                      border: '1px solid var(--border-color, #1e293b)',
+                      color: 'var(--text-primary, #f8fafc)',
+                      fontSize: '13px',
+                      lineHeight: '1.6',
+                      whiteSpace: 'pre-wrap',
+                      wordBreak: 'break-word',
+                    }}
+                  >
+                    <div style={{ fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', color: 'var(--text-muted, #64748b)', marginBottom: '8px' }}>
+                      Version Text & Modifications
+                    </div>
+                    {v.contentDelta || <em>No text delta logged for this version commit.</em>}
+                  </div>
+                )}
+              </div>
+            );
+          })
         ) : (
           <div
             style={{
