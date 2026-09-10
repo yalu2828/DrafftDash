@@ -1,71 +1,11 @@
-// // import axios from './api';
-
-// // const reviewService = {
-// //   getPending: async () => {
-// //     const res = await axios.get('/api/reviews/pending');
-// //     return res.data;
-// //   },
-// //   getAllPending: async () => {
-// //     const res = await axios.get('/api/reviews/all-pending');
-// //     return res.data;
-// //   },
-// //   getById: async (id) => {
-// //     const res = await axios.get(`/api/reviews/${id}`);
-// //     return res.data;
-// //   },
-// //   decide: async (id, dto) => {
-// //     const res = await axios.post(`/api/reviews/${id}/decision`, dto);
-// //     return res.data;
-// //   },
-// //   escalate: async (id) => {
-// //     const res = await axios.post(`/api/reviews/${id}/escalate`);
-// //     return res.data;
-// //   }
-// // };
-
-// // export default reviewService;
-
-// import api from "./api";
-
-// const API = "/reviews";
-
-// export default {
-//   getPendingReviews: () =>
-//     api.get(`${API}/pending`).then((r) => r.data),
-
-//   getReviewById: (id) =>
-//     api.get(`${API}/${id}`).then((r) => r.data),
-
-//   finalizeReview: (id, dto) =>
-//     api.post(`${API}/${id}/decision`, dto).then((r) => r.data),
-
-//   escalateReview: (id) =>
-//     api.post(`${API}/${id}/escalate`).then((r) => r.data),
-// };
-
-import axios from './api';
+import api from './api';
 
 const reviewService = {
-  getPending: async () => {
-    const res = await axios.get('/api/reviews/pending');
-    return res.data;
-  },
-  getAllPending: async () => {
-    const res = await axios.get('/api/reviews/all-pending');
-    return res.data;
-  },
-  getById: async (id) => {
-    const res = await axios.get(`/api/reviews/${id}`);
-    return res.data;
-  },
-  decide: async (id, dto) => {
-    const res = await axios.post(`/api/reviews/${id}/decision`, dto);
-    return res.data;
-  },
-  escalate: async (id) => {
-    const res = await axios.post(`/api/reviews/${id}/escalate`);
-    return res.data;
-  }
+  getPending: () => api.get('/api/reviews/pending').then(res => res.data),
+  getAllPending: () => api.get('/api/reviews/all-pending').then(res => res.data),
+  getById: (id) => api.get(`/api/reviews/${id}`).then(res => res.data),
+  decide: (id, dto) => api.post(`/api/reviews/${id}/decision`, dto).then(res => res.data),
+  escalate: (id) => api.post(`/api/reviews/${id}/escalate`).then(res => res.data),
 };
 
 export default reviewService;
