@@ -131,7 +131,9 @@ package com.example.demo.service;
 
 import com.example.demo.dto.AuditLogResponseDto;
 import com.example.demo.entity.AuditActionType;
+import com.example.demo.entity.AuditLog;
 import com.example.demo.entity.SystemUser;
+import com.example.demo.exception.ResourceNotFoundException;
 import com.example.demo.repository.SystemUserRepository;
 
 import org.springframework.stereotype.Service;
@@ -151,15 +153,15 @@ public AuditLogService(AuditService auditService,
     this.systemUserRepository = systemUserRepository;
 }   
 
-    public void recordAction(Long actorId, AuditActionType actionType, String targetEntity, Long targetId, String description) {
-        try {
-            auditService.log(actorId != null ? String.valueOf(actorId) : "system",
-                    actionType != null ? actionType.name() : "ACTION",
-                    targetEntity, targetId, description);
-        } catch (Exception ignored) {
-            // Catches and logs all exceptions to ensure database audit failures never abort active transactions
-        }
-    }
+    // public void recordAction(Long actorId, AuditActionType actionType, String targetEntity, Long targetId, String description) {
+    //     try {
+    //         auditService.log(actorId != null ? String.valueOf(actorId) : "system",
+    //                 actionType != null ? actionType.name() : "ACTION",
+    //                 targetEntity, targetId, description);
+    //     } catch (Exception ignored) {
+    //         // Catches and logs all exceptions to ensure database audit failures never abort active transactions
+    //     }
+    // }
 
     public void recordAction(Long actorId,
                          AuditActionType actionType,
@@ -167,22 +169,42 @@ public AuditLogService(AuditService auditService,
                          Long targetId,
                          String description) {
 
-    String username = "SYSTEM";
+    SystemUser actor = systemUserRepository.findById(actorId)
+            .orElseThrow(() -> new ResourceNotFoundException("Actor not found"));
 
-    if (actorId != null) {
-        username = systemUserRepository.findById(actorId)
-                .map(SystemUser::getUsername)
-                .orElse("SYSTEM");
-    }
+    AuditLog auditLog = new AuditLog();
 
-    auditService.log(
-            username,
-            actionType.name(),
-            targetEntity,
-            targetId,
-            description
-    );
+    auditLog.setActor(actor);
+    auditLog.setActionType(actionType);
+    auditLog.setTargetEntity(targetEntity);
+    auditLog.setTargetId(targetId);
+    auditLog.setDescription(description);
+
+    auditLogRepository.save(auditLog);
 }
+
+//     public void recordAction(Long actorId,
+//                          AuditActionType actionType,
+//                          String targetEntity,
+//                          Long targetId,
+//                          String description) {
+
+//     String username = "SYSTEM";
+
+//     if (actorId != null) {
+//         username = systemUserRepository.findById(actorId)
+//                 .map(SystemUser::getUsername)
+//                 .orElse("SYSTEM");
+//     }
+
+//     auditService.log(
+//             username,
+//             actionType.name(),
+//             targetEntity,
+//             targetId,
+//             description
+//     );
+// }
     public List<AuditLogResponseDto> getAuditTrailForDocument(Long docId) {
         return auditService.getAuditTrailForDocument(docId);
     }
