@@ -12,17 +12,17 @@ export default function Login() {
 
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const { loading, error } = useSelector((state) => state.auth);
+  const { loading, error } = useSelector((state) => state.auth || {});
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     dispatch(clearAuthError());
     if (mode === 'login') {
       const res = await dispatch(loginUser({ username, password }));
-      if (!res.error) navigate('/');
+      if (!res?.error) navigate('/');
     } else {
       const res = await dispatch(registerUser({ username, email, password, role }));
-      if (!res.error) navigate('/');
+      if (!res?.error) navigate('/');
     }
   };
 
@@ -35,7 +35,7 @@ export default function Login() {
           background: '#ffffff',
           borderRadius: '16px',
           padding: '36px',
-          boxShadow: '0 10px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.04)',
+          boxShadow: '0 10px 25px -5px rgba(0, 0, 0, 0.08)',
           border: '1px solid #e2e8f0',
         }}
       >
@@ -119,7 +119,7 @@ export default function Login() {
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               placeholder="e.g. director"
-              style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '14px' }}
+              style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '14px', boxSizing: 'border-box' }}
             />
           </div>
 
@@ -135,7 +135,7 @@ export default function Login() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="name@draftdash.com"
-                style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '14px' }}
+                style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '14px', boxSizing: 'border-box' }}
               />
             </div>
           )}
@@ -151,7 +151,7 @@ export default function Login() {
               placeholder="Minimum 8 characters"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '14px' }}
+              style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '14px', boxSizing: 'border-box' }}
             />
           </div>
 
@@ -164,7 +164,7 @@ export default function Login() {
                 id="login-role"
                 value={role}
                 onChange={(e) => setRole(e.target.value)}
-                style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '14px' }}
+                style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '14px', boxSizing: 'border-box' }}
               >
                 <option value="CONTENT_CREATOR">CONTENT_CREATOR</option>
                 <option value="QUALITY_REVIEWER">QUALITY_REVIEWER</option>
