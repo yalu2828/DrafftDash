@@ -12,15 +12,15 @@ export default function EmptyState({
       style={{
         textAlign: 'center',
         padding: '48px 24px',
-        background: '#f8fafc',
+        background: 'rgba(15, 23, 42, 0.6)',
         borderRadius: '12px',
-        border: '1px dashed #cbd5e1',
+        border: '1px dashed #334155',
         margin: '24px 0',
       }}
     >
       <div style={{ fontSize: '40px', marginBottom: '12px' }}>{icon}</div>
-      <h3 style={{ margin: '0 0 6px 0', fontSize: '16px', fontWeight: 600, color: '#1e293b' }}>{title}</h3>
-      <p style={{ margin: '0 0 16px 0', fontSize: '14px', color: '#64748b' }}>{description}</p>
+      <h3 style={{ margin: '0 0 6px 0', fontSize: '16px', fontWeight: 600, color: '#f8fafc' }}>{title}</h3>
+      <p style={{ margin: '0 0 16px 0', fontSize: '14px', color: '#94a3b8' }}>{description}</p>
       {ctaLabel && onCta && (
         <button
           onClick={onCta}

@@ -4,38 +4,73 @@ import { useSelector, useDispatch } from 'react-redux';
 import { logout } from '../../store/slices/authSlice';
 
 export default function Navbar() {
-  const { username, role } = useSelector((state) => state.auth);
+  const auth = useSelector((state) => state.auth || {});
+  const { username, role } = auth;
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
   const handleLogout = () => {
     dispatch(logout());
-    navigate('/login');
+    if (navigate) navigate('/login');
   };
 
   const navLinkStyle = ({ isActive }) => ({
     textDecoration: 'none',
-    color: isActive ? '#4f46e5' : '#475569',
+    color: isActive ? '#38bdf8' : '#94a3b8',
     fontWeight: isActive ? 700 : 500,
-    fontSize: '14px',
-    padding: '8px 12px',
+    fontSize: '13px',
+    padding: '7px 12px',
     borderRadius: '6px',
-    background: isActive ? '#eef2ff' : 'transparent',
+    background: isActive ? 'rgba(56, 189, 248, 0.1)' : 'transparent',
+    border: isActive ? '1px solid rgba(56, 189, 248, 0.2)' : '1px solid transparent',
     transition: 'all 0.15s ease',
   });
 
   return (
-    <header style={{ background: '#ffffff', borderBottom: '1px solid #e2e8f0', position: 'sticky', top: 0, zIndex: 100 }}>
-      <div style={{ maxWidth: '1280px', margin: '0 auto', padding: '0 24px', height: '64px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '32px' }}>
-          <NavLink to="/" style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span style={{ width: '32px', height: '32px', borderRadius: '8px', background: '#4f46e5', color: '#fff', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontWeight: 800, fontSize: '15px' }}>
+    <header
+      style={{
+        background: '#0f172a',
+        borderBottom: '1px solid #1e293b',
+        position: 'sticky',
+        top: 0,
+        zIndex: 100,
+      }}
+    >
+      <div
+        style={{
+          maxWidth: '1280px',
+          margin: '0 auto',
+          padding: '0 24px',
+          height: '64px',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+        }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', gap: '28px' }}>
+          <NavLink to="/" style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <span
+              style={{
+                width: '32px',
+                height: '32px',
+                borderRadius: '8px',
+                background: 'linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%)',
+                color: '#fff',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                fontWeight: 800,
+                fontSize: '15px',
+              }}
+            >
               DD
             </span>
-            <span style={{ fontSize: '18px', fontWeight: 800, color: '#0f172a', letterSpacing: '-0.5px' }}>DraftDash</span>
+            <span style={{ fontSize: '18px', fontWeight: 800, color: '#f8fafc', letterSpacing: '-0.3px' }}>
+              DraftDash
+            </span>
           </NavLink>
 
-          <nav style={{ display: 'flex', gap: '8px' }}>
+          <nav style={{ display: 'flex', gap: '6px' }}>
             <NavLink to="/" style={navLinkStyle}>Home</NavLink>
             <NavLink to="/workspaces" style={navLinkStyle}>Workspaces</NavLink>
             <NavLink to="/documents" style={navLinkStyle}>Documents</NavLink>
@@ -55,10 +90,21 @@ export default function Navbar() {
         </div>
 
         {username && (
-          <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-            <span style={{ fontSize: '13px', color: '#64748b' }}>
-              Welcome back, <strong style={{ color: '#0f172a' }}>{username}</strong>
-              <span style={{ marginLeft: '8px', padding: '2px 8px', borderRadius: '12px', background: '#f1f5f9', fontSize: '11px', fontWeight: 600, color: '#475569' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+            <span style={{ fontSize: '13px', color: '#94a3b8' }}>
+              Welcome back, <strong style={{ color: '#f1f5f9' }}>{username}</strong>
+              <span
+                style={{
+                  marginLeft: '8px',
+                  padding: '2px 8px',
+                  borderRadius: '12px',
+                  background: 'rgba(99, 102, 241, 0.15)',
+                  border: '1px solid rgba(99, 102, 241, 0.3)',
+                  fontSize: '11px',
+                  fontWeight: 600,
+                  color: '#818cf8',
+                }}
+              >
                 {role}
               </span>
             </span>
@@ -68,9 +114,9 @@ export default function Navbar() {
               style={{
                 padding: '6px 14px',
                 borderRadius: '6px',
-                border: '1px solid #cbd5e1',
-                background: '#ffffff',
-                color: '#475569',
+                border: '1px solid #334155',
+                background: '#1e293b',
+                color: '#f8fafc',
                 fontSize: '13px',
                 fontWeight: 600,
                 cursor: 'pointer',

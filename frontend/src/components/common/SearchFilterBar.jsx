@@ -21,9 +21,12 @@ export default function SearchFilterBar({
           flex: 1,
           padding: '10px 14px',
           borderRadius: '8px',
-          border: '1px solid #cbd5e1',
+          border: '1px solid #334155',
+          background: '#0f172a',
+          color: '#f8fafc',
           fontSize: '14px',
           boxSizing: 'border-box',
+          outline: 'none',
         }}
       />
       <select
@@ -33,9 +36,11 @@ export default function SearchFilterBar({
         style={{
           padding: '10px 14px',
           borderRadius: '8px',
-          border: '1px solid #cbd5e1',
+          border: '1px solid #334155',
+          background: '#0f172a',
+          color: '#f8fafc',
           fontSize: '14px',
-          background: '#fff',
+          outline: 'none',
         }}
       >
         <option value="">All Statuses</option>
@@ -53,8 +58,9 @@ export default function SearchFilterBar({
           style={{
             padding: '10px 16px',
             borderRadius: '8px',
-            border: '1px solid #cbd5e1',
-            background: '#f1f5f9',
+            border: '1px solid #334155',
+            background: '#1e293b',
+            color: '#f8fafc',
             fontSize: '14px',
             fontWeight: 600,
             cursor: 'pointer',
