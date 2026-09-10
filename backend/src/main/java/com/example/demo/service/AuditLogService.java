@@ -132,6 +132,7 @@ package com.example.demo.service;
 import com.example.demo.dto.AuditLogResponseDto;
 import com.example.demo.entity.AuditActionType;
 import com.example.demo.entity.SystemUser;
+import com.example.demo.repository.SystemUserRepository;
 
 import org.springframework.stereotype.Service;
 
@@ -144,7 +145,16 @@ public class AuditLogService {
 
     public AuditLogService(AuditService auditService) {
         this.auditService = auditService;
+        this.systemUserRepository = null;
     }
+
+    private final SystemUserRepository systemUserRepository;
+
+public AuditLogService(AuditService auditService,
+                       SystemUserRepository systemUserRepository) {
+    this.auditService = auditService;
+    this.systemUserRepository = systemUserRepository;
+}   
 
     // public void recordAction(Long actorId, AuditActionType actionType, String targetEntity, Long targetId, String description) {
     //     try {
