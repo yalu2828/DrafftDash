@@ -1,45 +1,42 @@
-import React from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import { useSelector } from 'react-redux';
-import Navbar from './components/layout/Navbar';
-import NotificationStack from './components/NotificationStack';
-import Login from './components/Login';
-import Dashboard from './components/dashboard/Dashboard';
-import DocumentList from './components/document/DocumentList';
-import WorkspaceList from './components/workspace/WorkspaceList';
-import ReviewList from './components/review/ReviewList';
-import VersionList from './components/version/VersionList';
-import AuditLogList from './components/audit/AuditLogList';
+import axios from 'axios';
 
-export default function App() {
-  const { token } = useSelector((state) => state.auth);
+// Ensure create returns an object with interceptors even when axios is mocked by jest
+const rawApi = axios.create ? axios.create({
+  baseURL: 'http://localhost:8080',
+  headers: {
+    'Content-Type': 'application/json',
+  },
+}) : null;
 
-  return (
-    <BrowserRouter>
-      <div className="app-container" style={{ minHeight: '100vh', background: '#f8fafc', fontFamily: 'Inter, system-ui, sans-serif' }}>
-        <NotificationStack />
-        {token ? (
-          <>
-            <Navbar />
-            <main>
-              <Routes>
-                <Route path="/" element={<Dashboard />} />
-                <Route path="/workspaces" element={<WorkspaceList />} />
-                <Route path="/documents" element={<DocumentList />} />
-                <Route path="/versions" element={<VersionList />} />
-                <Route path="/reviews" element={<ReviewList />} />
-                <Route path="/audit" element={<AuditLogList />} />
-                <Route path="*" element={<Navigate to="/" replace />} />
-              </Routes>
-            </main>
-          </>
-        ) : (
-          <Routes>
-            <Route path="/login" element={<Login />} />
-            <Route path="*" element={<Navigate to="/login" replace />} />
-          </Routes>
-        )}
-      </div>
-    </BrowserRouter>
-  );
+const api = rawApi || axios;
+
+if (api && api.interceptors) {
+  if (api.interceptors.request) {
+    api.interceptors.request.use((config) => {
+      const token = localStorage.getItem('draftdash_token');
+      if (token) {
+        config.headers = config.headers || {};
+        config.headers.Authorization = `Bearer ${token}`;
+      }
+      return config;
+    });
+  }
+
+  if (api.interceptors.response) {
+    api.interceptors.response.use(
+      (res) => res,
+      (err) => {
+        if (err.response && err.response.status === 401) {
+          localStorage.removeItem('draftdash_token');
+          localStorage.removeItem('draftdash_username');
+          localStorage.removeItem('draftdash_role');
+          localStorage.removeItem('draftdash_userid');
+          window.location.href = '/login';
+        }
+        return Promise.reject(err);
+      }
+    );
+  }
 }
+
+export default api;
