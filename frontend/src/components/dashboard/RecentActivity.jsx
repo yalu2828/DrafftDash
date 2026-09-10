@@ -4,7 +4,7 @@ import { fetchRecentActivity } from '../../store/slices/auditSlice';
 
 export default function RecentActivity() {
   const dispatch = useDispatch();
-  const { recentActivity } = useSelector((state) => state.audit);
+  const { recentActivity } = useSelector((state) => state.audit || {});
 
   useEffect(() => {
     dispatch(fetchRecentActivity());
@@ -28,26 +28,50 @@ export default function RecentActivity() {
   };
 
   return (
-    <div style={{ background: '#ffffff', borderRadius: '12px', border: '1px solid #e2e8f0', padding: '20px' }}>
-      <h3 style={{ margin: '0 0 16px 0', fontSize: '16px', fontWeight: 700, color: '#0f172a' }}>
+    <div
+      style={{
+        background: 'var(--card-bg, #0f172a)',
+        borderRadius: '12px',
+        border: '1px solid var(--border-color, #1e293b)',
+        padding: '20px',
+        color: 'var(--text-primary, #f8fafc)',
+        transition: 'background-color 0.2s ease, border-color 0.2s ease',
+      }}
+    >
+      <h3 style={{ margin: '0 0 16px 0', fontSize: '16px', fontWeight: 700, color: 'var(--text-primary, #f8fafc)' }}>
         Recent Platform Activity
       </h3>
       <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
         {recentActivity && recentActivity.length > 0 ? (
           recentActivity.slice(0, 8).map((act) => (
-            <div key={act.id} style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px', borderBottom: '1px solid #f8fafc', paddingBottom: '8px' }}>
+            <div
+              key={act.id}
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                fontSize: '13px',
+                borderBottom: '1px solid var(--border-color, #1e293b)',
+                paddingBottom: '8px',
+              }}
+            >
               <div>
-                <strong style={{ color: '#1e293b' }}>{act.actorUsername}</strong>
-                <span style={{ color: '#64748b', marginLeft: '6px' }}>{mapActionLabel(act.actionType)}</span>
-                <div style={{ fontSize: '12px', color: '#94a3b8' }}>{act.description}</div>
+                <strong style={{ color: 'var(--text-primary, #f8fafc)' }}>{act.actorUsername}</strong>
+                <span style={{ color: 'var(--text-secondary, #94a3b8)', marginLeft: '6px' }}>
+                  {mapActionLabel(act.actionType)}
+                </span>
+                <div style={{ fontSize: '12px', color: 'var(--text-muted, #64748b)' }}>{act.description}</div>
               </div>
-              <span style={{ color: '#94a3b8', fontSize: '11px', whiteSpace: 'nowrap' }}>
-                {act.performedAt ? new Date(act.performedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Recently'}
+              <span style={{ color: 'var(--text-muted, #64748b)', fontSize: '11px', whiteSpace: 'nowrap' }}>
+                {act.performedAt
+                  ? new Date(act.performedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                  : 'Recently'}
               </span>
             </div>
           ))
         ) : (
-          <p style={{ margin: 0, fontSize: '13px', color: '#64748b' }}>No recent activity logged yet.</p>
+          <p style={{ margin: 0, fontSize: '13px', color: 'var(--text-secondary, #94a3b8)' }}>
+            No recent activity logged yet.
+          </p>
         )}
       </div>
     </div>
