@@ -115,7 +115,7 @@ public class VersionResponseDto {
         private int versionNumber;
         private String contentDelta;
         private String commitMessage;
-        private VersionStatus versionStatus = VersionStatus.DRAFT;
+        private WorkspaceStatus versionStatus = VersionStatus.DRAFT;
         private String authorUsername;
         private LocalDateTime createdAt;
         private ReviewDecision reviewDecision;
