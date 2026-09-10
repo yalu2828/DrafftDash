@@ -115,7 +115,7 @@ public class VersionResponseDto {
         private int versionNumber;
         private String contentDelta;
         private String commitMessage;
-        private WorkspaceStatus versionStatus = VersionStatus.DRAFT;
+        private VersionStatus versionStatus = VersionStatus.DRAFT;
         private String authorUsername;
         private LocalDateTime createdAt;
         private ReviewDecision reviewDecision;
@@ -128,7 +128,7 @@ public class VersionResponseDto {
         public Builder contentDelta(String contentDelta) { this.contentDelta = contentDelta; return this; }
         public Builder content(String content) { this.contentDelta = content; return this; }
         public Builder commitMessage(String commitMessage) { this.commitMessage = commitMessage; return this; }
-        public Builder versionStatus(WorkspaceStatus active) { this.versionStatus = active; return this; }
+        public Builder versionStatus(VersionStatus active) { this.versionStatus = active; return this; }
         public Builder versionStatus(String statusStr) {
             if (statusStr != null) {
                 try {
@@ -153,6 +153,10 @@ public class VersionResponseDto {
 
         public VersionResponseDto build() {
             return new VersionResponseDto(id, documentId, documentTitle, versionNumber, contentDelta, commitMessage, versionStatus, authorUsername, createdAt, reviewDecision, reviewerUsername);
+        }
+        public Builder versionStatus(WorkspaceStatus active) {
+            // TODO Auto-generated method stub
+            throw new UnsupportedOperationException("Unimplemented method 'versionStatus'");
         }
     }
 }
