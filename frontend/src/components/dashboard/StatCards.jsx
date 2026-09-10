@@ -1,167 +1,40 @@
-// import React from 'react';
-// import { useSelector } from 'react-redux';
-// import { 
-//   FolderKanban, 
-//   FileText, 
-//   FileEdit, 
-//   Clock, 
-//   CheckCircle2, 
-//   AlertCircle 
-// } from 'lucide-react';
-
-// const StatCards = () => {
-//   const { role } = useSelector((state) => state.auth || {});
-//   const workspaces = useSelector((state) => state.workspaces?.items || []);
-//   const documents = useSelector((state) => state.documents?.items || []);
-//   const reviews = useSelector((state) => state.reviews?.items || []);
-
-//   const activeWorkspacesCount = workspaces.filter((w) => w.status !== 'ARCHIVED').length;
-//   const totalDocsCount = documents.length;
-//   const draftDocsCount = documents.filter((d) => d.currentStatus === 'DRAFT').length;
-//   const inReviewDocsCount = documents.filter((d) => d.currentStatus === 'IN_REVIEW').length;
-//   const approvedDocsCount = documents.filter((d) => d.currentStatus === 'APPROVED').length;
-//   const pendingReviewsCount = reviews.length;
-
-//   const cards = [
-//     {
-//       title: 'Active Workspaces',
-//       count: activeWorkspacesCount,
-//       accentClass: 'accent-card-blue',
-//       icon: <FolderKanban size={18} color="#3b82f6" />
-//     },
-//     {
-//       title: 'Total Documents',
-//       count: totalDocsCount,
-//       accentClass: 'accent-card-indigo',
-//       icon: <FileText size={18} color="#6366f1" />
-//     },
-//     {
-//       title: 'Draft Documents',
-//       count: draftDocsCount,
-//       accentClass: 'accent-card-amber',
-//       icon: <FileEdit size={18} color="#f59e0b" />
-//     },
-//     {
-//       title: 'Under Review',
-//       count: inReviewDocsCount,
-//       accentClass: 'accent-card-purple',
-//       icon: <Clock size={18} color="#7c3aed" />
-//     },
-//     {
-//       title: 'Approved Documents',
-//       count: approvedDocsCount,
-//       accentClass: 'accent-card-emerald',
-//       icon: <CheckCircle2 size={18} color="#10b981" />
-//     },
-//     {
-//       title: 'Pending Reviews',
-//       count: pendingReviewsCount,
-//       accentClass: 'accent-card-rose',
-//       icon: <AlertCircle size={18} color="#ef4444" />
-//     }
-//   ];
-
-//   const visibleCards = role === 'CONTENT_CREATOR'
-//     ? cards.filter((card) => card.title !== 'Pending Reviews')
-//     : cards;
-
-//   return (
-//     <div className="stat-cards-grid">
-//       {visibleCards.map((card) => (
-//         <div key={card.title} className={`stat-card-widget ${card.accentClass}`}>
-//           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-//             <span className="stat-card-title">{card.title}</span>
-//             {card.icon}
-//           </div>
-//           <span className="stat-card-number">{card.count}</span>
-//         </div>
-//       ))}
-//     </div>
-//   );
-// };
-
-// export default StatCards;
-
 import React from 'react';
-import { useSelector } from 'react-redux';
-import { 
-  FolderKanban, 
-  FileText, 
-  FileEdit, 
-  Clock, 
-  CheckCircle2, 
-  AlertCircle 
-} from 'lucide-react';
 
-const StatCards = () => {
-  const { role } = useSelector((state) => state.auth || {});
-  const workspaces = useSelector((state) => state.workspaces?.items || []);
-  const documents = useSelector((state) => state.documents?.items || []);
-  const reviews = useSelector((state) => state.reviews?.items || []);
-
-  const activeWorkspacesCount = workspaces.filter((w) => w.status !== 'ARCHIVED').length;
-  const totalDocsCount = documents.length;
-  const draftDocsCount = documents.filter((d) => d.currentStatus === 'DRAFT').length;
-  const inReviewDocsCount = documents.filter((d) => d.currentStatus === 'IN_REVIEW').length;
-  const approvedDocsCount = documents.filter((d) => d.currentStatus === 'APPROVED').length;
-  const pendingReviewsCount = reviews.length;
+export default function StatCards({ workspaces = [], documents = [], reviews = [] }) {
+  const activeWorkspaces = workspaces.filter((w) => w.status === 'ACTIVE').length;
+  const totalDocs = documents.length;
+  const draftDocs = documents.filter((d) => d.currentStatus === 'DRAFT').length;
+  const inReviewDocs = documents.filter((d) => d.currentStatus === 'IN_REVIEW').length;
+  const approvedDocs = documents.filter((d) => d.currentStatus === 'APPROVED').length;
+  const pendingReviews = reviews.filter((r) => r.decision === 'PENDING').length;
 
   const cards = [
-    {
-      title: 'Active Workspaces',
-      count: activeWorkspacesCount,
-      accentClass: 'accent-card-blue',
-      icon: <FolderKanban size={18} color="#3b82f6" />
-    },
-    {
-      title: 'Total Documents',
-      count: totalDocsCount,
-      accentClass: 'accent-card-indigo',
-      icon: <FileText size={18} color="#6366f1" />
-    },
-    {
-      title: 'Draft Documents',
-      count: draftDocsCount,
-      accentClass: 'accent-card-amber',
-      icon: <FileEdit size={18} color="#f59e0b" />
-    },
-    {
-      title: 'Under Review',
-      count: inReviewDocsCount,
-      accentClass: 'accent-card-purple',
-      icon: <Clock size={18} color="#7c3aed" />
-    },
-    {
-      title: 'Approved Documents',
-      count: approvedDocsCount,
-      accentClass: 'accent-card-emerald',
-      icon: <CheckCircle2 size={18} color="#10b981" />
-    },
-    {
-      title: 'Pending Reviews',
-      count: pendingReviewsCount,
-      accentClass: 'accent-card-rose',
-      icon: <AlertCircle size={18} color="#ef4444" />
-    }
+    { label: 'Active Workspaces', count: activeWorkspaces, color: '#4f46e5' },
+    { label: 'Total Documents', count: totalDocs, color: '#0ea5e9' },
+    { label: 'Drafts', count: draftDocs, color: '#64748b' },
+    { label: 'Under Review', count: inReviewDocs, color: '#f59e0b' },
+    { label: 'Approved', count: approvedDocs, color: '#10b981' },
+    { label: 'Pending Reviews', count: pendingReviews, color: '#ec4899' },
   ];
 
-  const visibleCards = role === 'CONTENT_CREATOR'
-    ? cards.filter((card) => card.title !== 'Pending Reviews')
-    : cards;
-
   return (
-    <div className="stat-cards-grid">
-      {visibleCards.map((card) => (
-        <div key={card.title} className={`stat-card-widget ${card.accentClass}`}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span className="stat-card-title">{card.title}</span>
-            {card.icon}
-          </div>
-          <span className="stat-card-number">{card.count}</span>
+    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '16px', margin: '24px 0' }}>
+      {cards.map((card, idx) => (
+        <div
+          key={idx}
+          style={{
+            background: '#ffffff',
+            borderRadius: '12px',
+            border: '1px solid #e2e8f0',
+            borderLeft: `4px solid ${card.color}`,
+            padding: '16px 20px',
+            boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
+          }}
+        >
+          <span style={{ fontSize: '13px', color: '#64748b', fontWeight: 600 }}>{card.label}</span>
+          <div style={{ fontSize: '26px', fontWeight: 800, color: '#0f172a', marginTop: '6px' }}>{card.count}</div>
         </div>
       ))}
     </div>
   );
-};
-
-export default StatCards;
+}

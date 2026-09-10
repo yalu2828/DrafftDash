@@ -1,265 +1,44 @@
-// import React, { useState } from 'react';
-// import { useDispatch } from 'react-redux';
-// import { createWorkspace } from '../../store/slices/workspaceSlice';
-// import { showNotification } from '../NotificationStack';
-
-// const WorkspaceForm = ({ onClose, onCreated }) => {
-//   const dispatch = useDispatch();
-//   const [name, setName] = useState('');
-//   const [description, setDescription] = useState('');
-//   const [capacity, setCapacity] = useState(10);
-//   const [submitting, setSubmitting] = useState(false);
-//   const [error, setError] = useState('');
-
-//   const handleSubmit = async (e) => {
-//     e.preventDefault();
-//     if (!name.trim()) {
-//       setError('Workspace name is required.');
-//       return;
-//     }
-//     const cap = Number(capacity);
-//     if (isNaN(cap) || cap < 1 || cap > 100) {
-//       setError('Capacity limit must be between 1 and 100.');
-//       return;
-//     }
-
-//     setSubmitting(true);
-//     setError('');
-
-//     try {
-//       await dispatch(
-//         createWorkspace({
-//           name: name.trim(),
-//           description: description.trim(),
-//           capacityLimit: cap
-//         })
-//       ).unwrap();
-
-//       showNotification('Workspace created successfully.', 'success');
-//       if (onCreated) onCreated();
-//       if (onClose) onClose();
-//     } catch (err) {
-//       setError(err?.message || 'Failed to create workspace.');
-//     } finally {
-//       setSubmitting(false);
-//     }
-//   };
-
-//   return (
-//     <div className="modal-overlay" role="dialog" aria-modal="true">
-//       <div className="modal-content">
-//         <div className="modal-header">
-//           <h2 className="modal-title">New Workspace</h2>
-//           <button
-//             type="button"
-//             className="modal-close-btn"
-//             aria-label="Close"
-//             onClick={onClose}
-//           >
-//             ×
-//           </button>
-//         </div>
-
-//         {error && (
-//           <div className="form-error-banner" role="alert">
-//             <span>⚠️ {error}</span>
-//           </div>
-//         )}
-
-//         <form onSubmit={handleSubmit} className="modal-form">
-//           <div className="form-group">
-//             <label htmlFor="ws-name">Workspace Name</label>
-//             <input
-//               id="ws-name"
-//               type="text"
-//               className="form-input"
-//               value={name}
-//               onChange={(e) => setName(e.target.value)}
-//               placeholder="e.g. Platform Operations"
-//               required
-//             />
-//           </div>
-
-//           <div className="form-group">
-//             <label htmlFor="ws-description">Description</label>
-//             <textarea
-//               id="ws-description"
-//               className="form-input"
-//               rows="3"
-//               value={description}
-//               onChange={(e) => setDescription(e.target.value)}
-//               placeholder="Brief description of the workspace's scope..."
-//             />
-//           </div>
-
-//           <div className="form-group">
-//             <label htmlFor="ws-capacity">Capacity Limit (1 - 100)</label>
-//             <input
-//               id="ws-capacity"
-//               type="number"
-//               min="1"
-//               max="100"
-//               className="form-input"
-//               value={capacity}
-//               onChange={(e) => setCapacity(e.target.value)}
-//               required
-//             />
-//           </div>
-
-//           <div className="modal-footer">
-//             <button
-//               type="button"
-//               className="btn-secondary"
-//               onClick={onClose}
-//             >
-//               Cancel
-//             </button>
-//             <button
-//               id="ws-submit"
-//               type="submit"
-//               className="btn-primary"
-//               disabled={submitting}
-//             >
-//               {submitting ? 'Creating...' : 'Create Workspace'}
-//             </button>
-//           </div>
-//         </form>
-//       </div>
-//     </div>
-//   );
-// };
-
-// export default WorkspaceForm;
-
 import React, { useState } from 'react';
 import { useDispatch } from 'react-redux';
 import { createWorkspace } from '../../store/slices/workspaceSlice';
 import { showNotification } from '../NotificationStack';
 
-const WorkspaceForm = ({ onClose, onCreated }) => {
-  const dispatch = useDispatch();
+export default function WorkspaceForm({ onClose }) {
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
-  const [capacity, setCapacity] = useState(10);
-  const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState('');
+  const [capacityLimit, setCapacityLimit] = useState(10);
+  const dispatch = useDispatch();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!name.trim()) {
-      setError('Workspace name is required.');
-      return;
-    }
-    const cap = Number(capacity);
-    if (isNaN(cap) || cap < 1 || cap > 100) {
-      setError('Capacity limit must be between 1 and 100.');
-      return;
-    }
-
-    setSubmitting(true);
-    setError('');
-
-    try {
-      await dispatch(
-        createWorkspace({
-          name: name.trim(),
-          description: description.trim(),
-          capacityLimit: cap
-        })
-      ).unwrap();
-
-      showNotification('Workspace created successfully.', 'success');
-      if (onCreated) onCreated();
-      if (onClose) onClose();
-    } catch (err) {
-      setError(err?.message || 'Failed to create workspace.');
-    } finally {
-      setSubmitting(false);
-    }
+    await dispatch(createWorkspace({ name, description, capacityLimit: Number(capacityLimit) }));
+    showNotification('Workspace created successfully.', 'success');
+    if (onClose) onClose();
   };
 
   return (
-    <div className="modal-overlay" role="dialog" aria-modal="true">
-      <div className="modal-content">
-        <div className="modal-header">
-          <h2 className="modal-title">New Workspace</h2>
-          <button
-            type="button"
-            className="modal-close-btn"
-            aria-label="Close"
-            onClick={onClose}
-          >
-            ×
-          </button>
-        </div>
-
-        {error && (
-          <div className="form-error-banner" role="alert">
-            <span>⚠️ {error}</span>
+    <div style={{ position: 'fixed', inset: 0, background: 'rgba(15, 23, 42, 0.6)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '20px' }}>
+      <div style={{ background: '#ffffff', borderRadius: '16px', width: '100%', maxWidth: '480px', padding: '28px' }}>
+        <h2 style={{ margin: '0 0 16px 0', fontSize: '18px', fontWeight: 700 }}>New Workspace</h2>
+        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+          <div>
+            <label htmlFor="ws-name" style={{ display: 'block', fontSize: '13px', fontWeight: 600, marginBottom: '6px' }}>Name</label>
+            <input id="ws-name" required value={name} onChange={(e) => setName(e.target.value)} style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #cbd5e1' }} />
           </div>
-        )}
-
-        <form onSubmit={handleSubmit} className="modal-form">
-          <div className="form-group">
-            <label htmlFor="ws-name">Workspace Name</label>
-            <input
-              id="ws-name"
-              type="text"
-              className="form-input"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="e.g. Platform Operations"
-              required
-            />
+          <div>
+            <label htmlFor="ws-description" style={{ display: 'block', fontSize: '13px', fontWeight: 600, marginBottom: '6px' }}>Description</label>
+            <textarea id="ws-description" value={description} onChange={(e) => setDescription(e.target.value)} style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #cbd5e1' }} />
           </div>
-
-          <div className="form-group">
-            <label htmlFor="ws-description">Description</label>
-            <textarea
-              id="ws-description"
-              className="form-input"
-              rows="3"
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder="Brief description of the workspace's scope..."
-            />
+          <div>
+            <label htmlFor="ws-capacity" style={{ display: 'block', fontSize: '13px', fontWeight: 600, marginBottom: '6px' }}>Member Capacity (1 - 100)</label>
+            <input id="ws-capacity" type="number" min="1" max="100" value={capacityLimit} onChange={(e) => setCapacityLimit(e.target.value)} style={{ width: '100%', padding: '10px', borderRadius: '8px', border: '1px solid #cbd5e1' }} />
           </div>
-
-          <div className="form-group">
-            <label htmlFor="ws-capacity">Capacity Limit (1 - 100)</label>
-            <input
-              id="ws-capacity"
-              type="number"
-              min="1"
-              max="100"
-              className="form-input"
-              value={capacity}
-              onChange={(e) => setCapacity(e.target.value)}
-              required
-            />
-          </div>
-
-          <div className="modal-footer">
-            <button
-              type="button"
-              className="btn-secondary"
-              onClick={onClose}
-            >
-              Cancel
-            </button>
-            <button
-              id="ws-submit"
-              type="submit"
-              className="btn-primary"
-              disabled={submitting}
-            >
-              {submitting ? 'Creating...' : 'Create Workspace'}
-            </button>
+          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '10px' }}>
+            <button type="button" onClick={onClose} style={{ padding: '8px 14px', borderRadius: '6px', border: '1px solid #cbd5e1', background: '#fff', cursor: 'pointer' }}>Cancel</button>
+            <button id="ws-submit" type="submit" style={{ padding: '8px 16px', borderRadius: '6px', background: '#4f46e5', color: '#fff', border: 'none', fontWeight: 600, cursor: 'pointer' }}>Create Workspace</button>
           </div>
         </form>
       </div>
     </div>
   );
-};
-
-export default WorkspaceForm;
+}

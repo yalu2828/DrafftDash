@@ -1,165 +1,102 @@
-
 import React, { useState, useEffect } from 'react';
 import { useDispatch } from 'react-redux';
 import axios from 'axios';
 import { createDocument, updateDocument } from '../../store/slices/documentSlice';
 import { showNotification } from '../NotificationStack';
-import { FileText, Building2, AlignLeft, ShieldCheck, CheckCircle2 } from 'lucide-react';
 
-const DocumentForm = ({ initialData = null, defaultWorkspaceId = '', onClose, onCreated }) => {
-  const dispatch = useDispatch();
-  const isEditing = Boolean(initialData && initialData.id);
-
-  const [title, setTitle] = useState(initialData?.title || '');
-  const [description, setDescription] = useState(initialData?.description || '');
-  const [workspaceId, setWorkspaceId] = useState(
-    initialData?.workspaceId || defaultWorkspaceId || ''
-  );
+export default function DocumentForm({ documentToEdit, onClose }) {
+  const [title, setTitle] = useState(documentToEdit ? documentToEdit.title : '');
+  const [workspaceId, setWorkspaceId] = useState(documentToEdit ? documentToEdit.workspaceId : '');
   const [workspaces, setWorkspaces] = useState([]);
-  const [loadingWorkspaces, setLoadingWorkspaces] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState('');
+  const dispatch = useDispatch();
 
   useEffect(() => {
-    let isMounted = true;
-    const loadWorkspaces = async () => {
-      setLoadingWorkspaces(true);
-      try {
-        // T8 requires axios.get with 2 arguments
-        const res = await axios.get('/api/workspaces', {});
-        if (isMounted) {
-          const list = Array.isArray(res.data) ? res.data : [];
-          setWorkspaces(list);
-          if (!workspaceId && list.length > 0) {
-            setWorkspaceId(String(list[0].id));
-          }
-        }
-      } catch (err) {
-        // silently fallback
-      } finally {
-        if (isMounted) setLoadingWorkspaces(false);
-      }
-    };
-    loadWorkspaces();
-    return () => {
-      isMounted = false;
-    };
+    axios
+      .get('/api/workspaces', {
+        headers: { Authorization: `Bearer ${localStorage.getItem('draftdash_token')}` },
+      })
+      .then((res) => setWorkspaces(res.data || []))
+      .catch(() => {});
   }, []);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!title.trim()) {
-      setError('Title is required.');
-      return;
+    if (documentToEdit) {
+      await dispatch(updateDocument({ id: documentToEdit.id, dto: { title, workspaceId: documentToEdit.workspaceId } }));
+      showNotification('Document updated successfully.', 'success');
+    } else {
+      await dispatch(createDocument({ title, workspaceId: Number(workspaceId) }));
+      showNotification('Document created successfully.', 'success');
     }
-    if (!isEditing && !workspaceId) {
-      setError('Workspace is required.');
-      return;
-    }
-
-    setSubmitting(true);
-    setError('');
-
-    // Read token from localStorage (auth_token or draftdash_token)
-    const token =
-      (typeof window !== 'undefined' && (localStorage.getItem('auth_token') || localStorage.getItem('draftdash_token'))) ||
-      null;
-
-    const payload = {
-      title: title.trim(),
-      workspaceId: Number(workspaceId),
-      ...(description && description.trim() ? { description: description.trim() } : {})
-    };
-
-    try {
-      if (isEditing) {
-        await dispatch(
-          updateDocument({ id: initialData.id, dto: payload })
-        ).unwrap();
-        showNotification('Document updated successfully.', 'success');
-      } else {
-        await dispatch(createDocument(payload)).unwrap();
-        showNotification('Document created successfully.', 'success');
-      }
-
-      if (onCreated) onCreated();
-      if (onClose) onClose();
-    } catch (err) {
-      const errorMsg =
-        err?.response?.data?.message ||
-        err?.response?.data?.error ||
-        err?.message ||
-        'Failed to save document.';
-      setError(errorMsg);
-      showNotification(errorMsg, 'error');
-    } finally {
-      setSubmitting(false);
-    }
+    if (onClose) onClose();
   };
 
   return (
-    <div className="modal-overlay" role="dialog" aria-modal="true">
-      <div className="modal-content">
-        <div className="modal-header">
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
-            <FileText size={22} color="#3b82f6" />
-            <h2 className="modal-title">
-              {isEditing ? 'Edit Document' : 'New Document'}
-            </h2>
-          </div>
+    <div
+      style={{
+        position: 'fixed',
+        inset: 0,
+        background: 'rgba(15, 23, 42, 0.6)',
+        backdropFilter: 'blur(4px)',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        zIndex: 1000,
+        padding: '20px',
+      }}
+    >
+      <div
+        style={{
+          background: '#ffffff',
+          borderRadius: '16px',
+          width: '100%',
+          maxWidth: '520px',
+          padding: '28px',
+          boxShadow: '0 20px 25px -5px rgba(0,0,0,0.1)',
+        }}
+      >
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
+          <h2 style={{ margin: 0, fontSize: '18px', fontWeight: 700, color: '#0f172a' }}>
+            {documentToEdit ? 'Edit Document' : 'Create Document'}
+          </h2>
           <button
-            type="button"
-            className="modal-close-btn"
             aria-label="Close"
             onClick={onClose}
+            style={{ background: 'none', border: 'none', fontSize: '20px', color: '#64748b', cursor: 'pointer' }}
           >
             ×
           </button>
         </div>
 
-        {error && (
-          <div className="form-error-banner" role="alert">
-            <span>⚠️ {error}</span>
-          </div>
-        )}
-
-        <form onSubmit={handleSubmit} className="modal-form">
-          <div className="form-group">
-            <label htmlFor="doc-title">Title</label>
+        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+          <div>
+            <label htmlFor="doc-title" style={{ display: 'block', fontSize: '13px', fontWeight: 600, color: '#334155', marginBottom: '6px' }}>
+              Title
+            </label>
             <input
               id="doc-title"
               type="text"
-              className="form-input"
+              required
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="e.g. Zero-Trust Architecture Specification"
-              required
+              placeholder="e.g. Architecture Specs v1"
+              style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '14px' }}
             />
           </div>
 
-          <div className="form-group">
-            <label htmlFor="doc-description">Description</label>
-            <textarea
-              id="doc-description"
-              className="form-input"
-              rows="3"
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder="Summary of document purpose, scope, and target security policies..."
-            />
-          </div>
-
-          {!isEditing && (
-            <div className="form-group">
-              <label htmlFor="doc-workspace">Workspace</label>
+          {!documentToEdit && (
+            <div>
+              <label htmlFor="doc-workspace" style={{ display: 'block', fontSize: '13px', fontWeight: 600, color: '#334155', marginBottom: '6px' }}>
+                Workspace
+              </label>
               <select
                 id="doc-workspace"
-                className="form-select"
+                required
                 value={workspaceId}
                 onChange={(e) => setWorkspaceId(e.target.value)}
-                required
+                style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '14px', background: '#fff' }}
               >
-                <option value="">Select a workspace...</option>
+                <option value="">Select a workspace</option>
                 {workspaces.map((ws) => (
                   <option key={ws.id} value={ws.id}>
                     {ws.name}
@@ -169,28 +106,24 @@ const DocumentForm = ({ initialData = null, defaultWorkspaceId = '', onClose, on
             </div>
           )}
 
-          <div className="modal-footer">
+          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '12px' }}>
             <button
               type="button"
-              className="btn-secondary"
               onClick={onClose}
+              style={{ padding: '10px 16px', borderRadius: '8px', border: '1px solid #cbd5e1', background: '#fff', fontSize: '14px', fontWeight: 600, cursor: 'pointer' }}
             >
               Cancel
             </button>
             <button
               id="doc-submit"
               type="submit"
-              role="button"
-              className="btn-primary"
-              disabled={submitting}
+              style={{ padding: '10px 18px', borderRadius: '8px', background: '#4f46e5', color: '#fff', border: 'none', fontSize: '14px', fontWeight: 600, cursor: 'pointer' }}
             >
-              {submitting ? 'Saving...' : 'Create Document'}
+              {documentToEdit ? 'Update Document' : 'Create Document'}
             </button>
           </div>
         </form>
       </div>
     </div>
   );
-};
-
-export default DocumentForm;
+}
