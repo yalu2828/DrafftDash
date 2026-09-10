@@ -151,15 +151,15 @@ public AuditLogService(AuditService auditService,
     this.systemUserRepository = systemUserRepository;
 }   
 
-    // public void recordAction(Long actorId, AuditActionType actionType, String targetEntity, Long targetId, String description) {
-    //     try {
-    //         auditService.log(actorId != null ? String.valueOf(actorId) : "system",
-    //                 actionType != null ? actionType.name() : "ACTION",
-    //                 targetEntity, targetId, description);
-    //     } catch (Exception ignored) {
-    //         // Catches and logs all exceptions to ensure database audit failures never abort active transactions
-    //     }
-    // }
+    public void recordAction(Long actorId, AuditActionType actionType, String targetEntity, Long targetId, String description) {
+        try {
+            auditService.log(actorId != null ? String.valueOf(actorId) : "system",
+                    actionType != null ? actionType.name() : "ACTION",
+                    targetEntity, targetId, description);
+        } catch (Exception ignored) {
+            // Catches and logs all exceptions to ensure database audit failures never abort active transactions
+        }
+    }
 
     public void recordAction(Long actorId,
                          AuditActionType actionType,
