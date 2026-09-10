@@ -9,7 +9,7 @@ export default function AuditLogList() {
   const queryParams = new URLSearchParams(location.search);
   const docId = queryParams.get('docId');
 
-  const { items, recentActivity } = useSelector((state) => state.audit);
+  const { items, recentActivity } = useSelector((state) => state.audit || {});
   const logs = docId ? items : recentActivity;
 
   useEffect(() => {
@@ -22,30 +22,60 @@ export default function AuditLogList() {
 
   return (
     <div style={{ maxWidth: '1280px', margin: '32px auto', padding: '0 24px' }}>
-      <h1 style={{ margin: '0 0 8px 0', fontSize: '24px', fontWeight: 800 }}>System Audit Trail</h1>
-      <p style={{ margin: '0 0 24px 0', fontSize: '14px', color: '#64748b' }}>Immutable ledger of lifecycle and role authorization actions.</p>
+      <h1 style={{ margin: '0 0 8px 0', fontSize: '24px', fontWeight: 800, color: 'var(--text-primary)' }}>
+        System Audit Trail
+      </h1>
+      <p style={{ margin: '0 0 24px 0', fontSize: '14px', color: 'var(--text-secondary)' }}>
+        Immutable ledger of lifecycle and role authorization actions.
+      </p>
 
-      <div style={{ background: '#fff', borderRadius: '12px', border: '1px solid #e2e8f0', overflow: 'hidden' }}>
+      <div
+        style={{
+          background: 'var(--card-bg)',
+          borderRadius: '12px',
+          border: '1px solid var(--border-color)',
+          overflow: 'hidden',
+          boxShadow: '0 4px 6px -1px rgba(0,0,0,0.1)',
+        }}
+      >
         <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '13px' }}>
           <thead>
-            <tr style={{ background: '#f8fafc', borderBottom: '1px solid #e2e8f0', color: '#475569' }}>
-              <th style={{ padding: '12px 16px' }}>Timestamp</th>
-              <th style={{ padding: '12px 16px' }}>Actor</th>
-              <th style={{ padding: '12px 16px' }}>Action</th>
-              <th style={{ padding: '12px 16px' }}>Target</th>
-              <th style={{ padding: '12px 16px' }}>Description</th>
+            <tr style={{ background: 'var(--table-header-bg)', borderBottom: '1px solid var(--border-color)', color: 'var(--text-secondary)' }}>
+              <th style={{ padding: '14px 18px', fontWeight: 700 }}>Timestamp</th>
+              <th style={{ padding: '14px 18px', fontWeight: 700 }}>Actor</th>
+              <th style={{ padding: '14px 18px', fontWeight: 700 }}>Action</th>
+              <th style={{ padding: '14px 18px', fontWeight: 700 }}>Target</th>
+              <th style={{ padding: '14px 18px', fontWeight: 700 }}>Description</th>
             </tr>
           </thead>
           <tbody>
-            {logs.map((log) => (
-              <tr key={log.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
-                <td style={{ padding: '12px 16px', color: '#64748b' }}>{new Date(log.performedAt).toLocaleString()}</td>
-                <td style={{ padding: '12px 16px', fontWeight: 600 }}>{log.actorUsername}</td>
-                <td style={{ padding: '12px 16px' }}>{log.actionType}</td>
-                <td style={{ padding: '12px 16px', color: '#64748b' }}>{log.targetEntity} #{log.targetId}</td>
-                <td style={{ padding: '12px 16px' }}>{log.description}</td>
+            {logs && logs.length > 0 ? (
+              logs.map((log) => (
+                <tr key={log.id} style={{ borderBottom: '1px solid var(--border-color)' }}>
+                  <td style={{ padding: '14px 18px', color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>
+                    {new Date(log.performedAt).toLocaleString()}
+                  </td>
+                  <td style={{ padding: '14px 18px', fontWeight: 600, color: 'var(--text-primary)' }}>
+                    {log.actorUsername}
+                  </td>
+                  <td style={{ padding: '14px 18px', color: '#818cf8', fontWeight: 600 }}>
+                    {log.actionType}
+                  </td>
+                  <td style={{ padding: '14px 18px', color: 'var(--text-secondary)' }}>
+                    {log.targetEntity} #{log.targetId}
+                  </td>
+                  <td style={{ padding: '14px 18px', color: 'var(--text-primary)' }}>
+                    {log.description}
+                  </td>
+                </tr>
+              ))
+            ) : (
+              <tr>
+                <td colSpan="5" style={{ padding: '32px', textAlign: 'center', color: 'var(--text-secondary)' }}>
+                  No audit logs recorded yet.
+                </td>
               </tr>
-            ))}
+            )}
           </tbody>
         </table>
       </div>
