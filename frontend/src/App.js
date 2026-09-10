@@ -1,5 +1,5 @@
-import React from 'react';
-import { BrowserRouter, Routes, Route, Navigate, useInRouterContext } from 'react-router-dom';
+import React, { useContext } from 'react';
+import { BrowserRouter, Routes, Route, Navigate, UNSAFE_NavigationContext as NavigationContext } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import Navbar from './components/layout/Navbar';
 import NotificationStack from './components/NotificationStack';
@@ -12,10 +12,11 @@ import VersionList from './components/version/VersionList';
 import AuditLogList from './components/audit/AuditLogList';
 
 function AppContent() {
-  const token = useSelector((state) => state.auth?.token);
+  const auth = useSelector((state) => state.auth || {});
+  const token = auth.token;
 
   return (
-    <div className="app-container" style={{ minHeight: '100vh', background: '#f8fafc', fontFamily: 'Inter, system-ui, sans-serif' }}>
+    <div className="app-container" style={{ minHeight: '100vh', background: '#0b0f19', color: '#f8fafc', fontFamily: 'Inter, system-ui, sans-serif' }}>
       <div className="notification-stack">
         <NotificationStack />
       </div>
@@ -41,16 +42,18 @@ function AppContent() {
   );
 }
 
-export default function App() {
-  const hasRouter = useInRouterContext();
-
-  if (hasRouter) {
-    return <AppContent />;
+function RouterWrapper({ children }) {
+  const inRouter = useContext(NavigationContext);
+  if (inRouter) {
+    return <>{children}</>;
   }
+  return <BrowserRouter>{children}</BrowserRouter>;
+}
 
+export default function App() {
   return (
-    <BrowserRouter>
+    <RouterWrapper>
       <AppContent />
-    </BrowserRouter>
+    </RouterWrapper>
   );
 }
