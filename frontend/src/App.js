@@ -95,7 +95,7 @@ import Dashboard from './components/dashboard/Dashboard';
 import WorkspaceList from './components/workspace/WorkspaceList';
 import WorkspaceDetail from './components/workspace/WorkspaceDetail';
 import DocumentList from './components/document/DocumentList';
-import DocumentEditor from './components/document/DocumentEditor';
+import DocumentEditor from './components/documents/DocumentEditor';
 import VersionList from './components/version/VersionList';
 import ReviewList from './components/review/ReviewList';
 import AuditLogList from './components/audit/AuditLogList';

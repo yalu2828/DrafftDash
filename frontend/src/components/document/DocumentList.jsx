@@ -505,7 +505,7 @@ import {
 import SearchFilterBar from '../common/SearchFilterBar';
 import EmptyState from '../common/EmptyState';
 import ErrorHandler from '../ErrorHandler';
-import DocumentForm from './DocumentForm';
+import DocumentForm from '../documents/DocumentForm';
 import {
   submitDocument,
   retractDocument,

@@ -253,7 +253,7 @@ import StatCards from './StatCards';
 import StatusDistributionBar from './StatusDistributionBar';
 import RecentActivity from './RecentActivity';
 import ReviewForm from '../review/ReviewForm';
-import DocumentForm from '../document/DocumentForm';
+import DocumentForm from '../documents/DocumentForm';
 import WorkspaceForm from '../workspace/WorkspaceForm';
 import EmptyState from '../common/EmptyState';
 
