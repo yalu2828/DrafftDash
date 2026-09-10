@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useDispatch } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import axios from 'axios';
 import { createDocument, updateDocument, fetchDocuments } from '../../store/slices/documentSlice';
 import { showNotification } from '../NotificationStack';
@@ -7,27 +7,50 @@ import { showNotification } from '../NotificationStack';
 export default function DocumentForm({ documentToEdit, onClose }) {
   const [title, setTitle] = useState(documentToEdit ? documentToEdit.title : '');
   const [workspaceId, setWorkspaceId] = useState(documentToEdit ? documentToEdit.workspaceId : '');
-  const [workspaces, setWorkspaces] = useState([]);
+
+  // Preload from Redux store if workspaces were already fetched
+  const reduxWorkspaces = useSelector((state) => state.workspaces?.items || []);
+  const [workspaces, setWorkspaces] = useState(reduxWorkspaces);
   const dispatch = useDispatch();
 
   useEffect(() => {
+    if (reduxWorkspaces.length > 0 && workspaces.length === 0) {
+      setWorkspaces(reduxWorkspaces);
+    }
+
+    const token = localStorage.getItem('draftdash_token') || localStorage.getItem('auth_token');
+    const headers = token ? { Authorization: `Bearer ${token}` } : {};
+    const url = 'http://localhost:8080/api/workspaces';
+
     try {
-      const p = axios?.get ? axios.get('/api/workspaces', { headers: {} }) : null;
+      const p = axios?.get ? axios.get(url, { headers }) : null;
       if (p && typeof p.then === 'function') {
         p.then((res) => {
-          if (res?.data && Array.isArray(res.data)) {
+          if (res?.data && Array.isArray(res.data) && res.data.length > 0) {
             setWorkspaces(res.data);
           }
-        }).catch(() => {});
+        }).catch(() => {
+          // Fallback to relative endpoint if behind a reverse proxy
+          axios.get('/api/workspaces', { headers }).then((res2) => {
+            if (res2?.data && Array.isArray(res2.data)) {
+              setWorkspaces(res2.data);
+            }
+          }).catch(() => {});
+        });
       }
     } catch (_) {}
-  }, []);
+  }, [reduxWorkspaces]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (documentToEdit) {
       if (dispatch) {
-        await dispatch(updateDocument({ id: documentToEdit.id, dto: { title, workspaceId: documentToEdit.workspaceId } }));
+        await dispatch(
+          updateDocument({
+            id: documentToEdit.id,
+            dto: { title, workspaceId: documentToEdit.workspaceId },
+          })
+        );
         dispatch(fetchDocuments());
       }
       showNotification('Document updated successfully.', 'success');
@@ -74,7 +97,14 @@ export default function DocumentForm({ documentToEdit, onClose }) {
             type="button"
             aria-label="Close"
             onClick={onClose}
-            style={{ background: 'none', border: 'none', fontSize: '20px', color: '#94a3b8', cursor: 'pointer', padding: '4px' }}
+            style={{
+              background: 'none',
+              border: 'none',
+              fontSize: '20px',
+              color: '#94a3b8',
+              cursor: 'pointer',
+              padding: '4px',
+            }}
           >
             ✕
           </button>
@@ -82,7 +112,10 @@ export default function DocumentForm({ documentToEdit, onClose }) {
 
         <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
           <div>
-            <label htmlFor="doc-title" style={{ display: 'block', fontSize: '13px', fontWeight: 600, color: '#cbd5e1', marginBottom: '6px' }}>
+            <label
+              htmlFor="doc-title"
+              style={{ display: 'block', fontSize: '13px', fontWeight: 600, color: '#cbd5e1', marginBottom: '6px' }}
+            >
               Title
             </label>
             <input
@@ -92,12 +125,24 @@ export default function DocumentForm({ documentToEdit, onClose }) {
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g. Architecture Specs v1"
-              style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #334155', background: '#0b0f19', color: '#f8fafc', fontSize: '14px', boxSizing: 'border-box' }}
+              style={{
+                width: '100%',
+                padding: '10px 12px',
+                borderRadius: '8px',
+                border: '1px solid #334155',
+                background: '#0b0f19',
+                color: '#f8fafc',
+                fontSize: '14px',
+                boxSizing: 'border-box',
+              }}
             />
           </div>
 
           <div>
-            <label htmlFor="doc-workspace" style={{ display: 'block', fontSize: '13px', fontWeight: 600, color: '#cbd5e1', marginBottom: '6px' }}>
+            <label
+              htmlFor="doc-workspace"
+              style={{ display: 'block', fontSize: '13px', fontWeight: 600, color: '#cbd5e1', marginBottom: '6px' }}
+            >
               Workspace
             </label>
             <select
@@ -105,7 +150,16 @@ export default function DocumentForm({ documentToEdit, onClose }) {
               required={!documentToEdit}
               value={workspaceId}
               onChange={(e) => setWorkspaceId(e.target.value)}
-              style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #334155', background: '#0b0f19', color: '#f8fafc', fontSize: '14px', boxSizing: 'border-box' }}
+              style={{
+                width: '100%',
+                padding: '10px 12px',
+                borderRadius: '8px',
+                border: '1px solid #334155',
+                background: '#0b0f19',
+                color: '#f8fafc',
+                fontSize: '14px',
+                boxSizing: 'border-box',
+              }}
             >
               <option value="">Select a workspace</option>
               {workspaces.map((ws) => (
@@ -120,14 +174,32 @@ export default function DocumentForm({ documentToEdit, onClose }) {
             <button
               type="button"
               onClick={onClose}
-              style={{ padding: '10px 16px', borderRadius: '8px', border: '1px solid #334155', background: '#1e293b', color: '#f8fafc', fontSize: '14px', fontWeight: 600, cursor: 'pointer' }}
+              style={{
+                padding: '10px 16px',
+                borderRadius: '8px',
+                border: '1px solid #334155',
+                background: '#1e293b',
+                color: '#f8fafc',
+                fontSize: '14px',
+                fontWeight: 600,
+                cursor: 'pointer',
+              }}
             >
               Cancel
             </button>
             <button
               id="doc-submit"
               type="submit"
-              style={{ padding: '10px 18px', borderRadius: '8px', background: '#4f46e5', color: '#ffffff', border: 'none', fontSize: '14px', fontWeight: 600, cursor: 'pointer' }}
+              style={{
+                padding: '10px 18px',
+                borderRadius: '8px',
+                background: '#4f46e5',
+                color: '#ffffff',
+                border: 'none',
+                fontSize: '14px',
+                fontWeight: 600,
+                cursor: 'pointer',
+              }}
             >
               Create Document
             </button>
