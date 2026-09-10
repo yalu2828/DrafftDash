@@ -348,7 +348,7 @@ public class DocumentService {
                                 : null
                 )
                 .createdAt(document.getCreatedAt())
-                .updatedTime(document.getUpdatedAt())
+                .updatedAt(document.getUpdatedAt())
                 .build();
     }
 }
