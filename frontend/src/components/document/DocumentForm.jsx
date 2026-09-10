@@ -9,7 +9,7 @@ export default function DocumentForm({ documentToEdit, onClose }) {
   const [title, setTitle] = useState(documentToEdit ? documentToEdit.title : '');
   const [workspaceId, setWorkspaceId] = useState(documentToEdit ? documentToEdit.workspaceId : '');
   const [content, setContent] = useState('');
-  const [initialContent, setInitialContent] = useState('');
+  const [commitMessage, setCommitMessage] = useState('');
 
   const reduxWorkspaces = useSelector((state) => state.workspaces?.items || []);
   const [workspaces, setWorkspaces] = useState(reduxWorkspaces);
@@ -41,7 +41,6 @@ export default function DocumentForm({ documentToEdit, onClose }) {
       }
     } catch (_) {}
 
-    // Preload latest version content when editing
     if (documentToEdit?.id) {
       axios
         .get(`http://localhost:8080/api/versions/document/${documentToEdit.id}`, { headers })
@@ -49,7 +48,6 @@ export default function DocumentForm({ documentToEdit, onClose }) {
           if (res.data && res.data.length > 0) {
             const latest = res.data[0];
             setContent(latest.contentDelta || '');
-            setInitialContent(latest.contentDelta || '');
           }
         })
         .catch(() => {});
@@ -58,6 +56,9 @@ export default function DocumentForm({ documentToEdit, onClose }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    const token = localStorage.getItem('draftdash_token') || localStorage.getItem('auth_token');
+    const headers = token ? { Authorization: `Bearer ${token}` } : {};
+
     if (documentToEdit) {
       if (dispatch) {
         await dispatch(
@@ -66,37 +67,52 @@ export default function DocumentForm({ documentToEdit, onClose }) {
             dto: { title, workspaceId: documentToEdit.workspaceId },
           })
         );
-        // Automatically create a new version whenever the content or title was altered
-        if (content !== initialContent || title !== documentToEdit.title) {
-          await dispatch(
-            saveVersion({
-              documentId: documentToEdit.id,
-              contentDelta: content || 'Updated content',
-              commitMessage: `Revised: ${title}`,
-            })
-          );
-        }
-        dispatch(fetchDocuments(documentToEdit.workspaceId));
       }
-      showNotification('Document updated and new version committed.', 'success');
-    } else {
+
+      // Automatically create a new version whenever the document is edited
+      const versionPayload = {
+        documentId: Number(documentToEdit.id),
+        contentDelta: content.trim() ? content : `Updated content for ${title}`,
+        commitMessage: commitMessage.trim() ? commitMessage : `Updated: ${title}`,
+      };
+
+      try {
+        await axios.post('http://localhost:8080/api/versions', versionPayload, { headers });
+      } catch (_) {
+        if (dispatch) await dispatch(saveVersion(versionPayload));
+      }
+
       if (dispatch) {
-        const created = await dispatch(createDocument({ title, workspaceId: Number(workspaceId) }));
-        const newDocId = created?.payload?.id;
-        // Automatically generate version v1 on document creation
-        if (newDocId) {
-          await dispatch(
-            saveVersion({
-              documentId: newDocId,
-              contentDelta: content.trim() ? content : `Draft content for ${title}`,
-              commitMessage: 'Initial document draft v1',
-            })
-          );
-        }
-        dispatch(fetchDocuments(workspaceId));
+        dispatch(fetchDocuments(documentToEdit.workspaceId));
+        dispatch(fetchVersionHistory(documentToEdit.id));
       }
-      showNotification('Document created with initial version v1.', 'success');
+      showNotification('Document updated & new version created automatically.', 'success');
+    } else {
+      let createdDoc = null;
+      if (dispatch) {
+        createdDoc = await dispatch(createDocument({ title, workspaceId: Number(workspaceId) }));
+      }
+
+      const newId = createdDoc?.payload?.id;
+      if (newId) {
+        const versionPayload = {
+          documentId: Number(newId),
+          contentDelta: content.trim() ? content : `Initial content for ${title}`,
+          commitMessage: commitMessage.trim() ? commitMessage : 'Initial version v1',
+        };
+        try {
+          await axios.post('http://localhost:8080/api/versions', versionPayload, { headers });
+        } catch (_) {
+          if (dispatch) await dispatch(saveVersion(versionPayload));
+        }
+        if (dispatch) {
+          dispatch(fetchDocuments(workspaceId));
+          dispatch(fetchVersionHistory(newId));
+        }
+      }
+      showNotification('Document created with version v1.', 'success');
     }
+
     if (onClose) onClose();
   };
 
@@ -105,7 +121,7 @@ export default function DocumentForm({ documentToEdit, onClose }) {
       style={{
         position: 'fixed',
         inset: 0,
-        background: 'rgba(3, 7, 18, 0.75)',
+        background: 'rgba(3, 7, 18, 0.8)',
         backdropFilter: 'blur(8px)',
         display: 'flex',
         alignItems: 'center',
@@ -115,19 +131,20 @@ export default function DocumentForm({ documentToEdit, onClose }) {
       }}
     >
       <div
+        className="themed-card modal-container"
         style={{
-          background: '#0f172a',
+          background: 'var(--card-bg, #0f172a)',
+          color: 'var(--text-primary, #f8fafc)',
           borderRadius: '16px',
           width: '100%',
           maxWidth: '560px',
           padding: '28px',
           boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.8)',
-          border: '1px solid #1e293b',
-          color: '#f8fafc',
+          border: '1px solid var(--border-color, #1e293b)',
         }}
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
-          <h2 style={{ margin: 0, fontSize: '18px', fontWeight: 700, color: '#f8fafc' }}>
+          <h2 style={{ margin: 0, fontSize: '18px', fontWeight: 700, color: 'var(--text-primary, #f8fafc)' }}>
             {documentToEdit ? 'Edit Document' : 'Document Details'}
           </h2>
           <button
@@ -138,7 +155,7 @@ export default function DocumentForm({ documentToEdit, onClose }) {
               background: 'none',
               border: 'none',
               fontSize: '20px',
-              color: '#94a3b8',
+              color: 'var(--text-secondary, #94a3b8)',
               cursor: 'pointer',
               padding: '4px',
             }}
@@ -151,7 +168,7 @@ export default function DocumentForm({ documentToEdit, onClose }) {
           <div>
             <label
               htmlFor="doc-title"
-              style={{ display: 'block', fontSize: '13px', fontWeight: 600, color: '#cbd5e1', marginBottom: '6px' }}
+              style={{ display: 'block', fontSize: '13px', fontWeight: 600, color: 'var(--text-secondary, #cbd5e1)', marginBottom: '6px' }}
             >
               Title
             </label>
@@ -166,9 +183,9 @@ export default function DocumentForm({ documentToEdit, onClose }) {
                 width: '100%',
                 padding: '10px 12px',
                 borderRadius: '8px',
-                border: '1px solid #334155',
-                background: '#0b0f19',
-                color: '#f8fafc',
+                border: '1px solid var(--input-border, #334155)',
+                background: 'var(--input-bg, #0b0f19)',
+                color: 'var(--text-primary, #f8fafc)',
                 fontSize: '14px',
                 boxSizing: 'border-box',
               }}
@@ -178,7 +195,7 @@ export default function DocumentForm({ documentToEdit, onClose }) {
           <div>
             <label
               htmlFor="doc-workspace"
-              style={{ display: 'block', fontSize: '13px', fontWeight: 600, color: '#cbd5e1', marginBottom: '6px' }}
+              style={{ display: 'block', fontSize: '13px', fontWeight: 600, color: 'var(--text-secondary, #cbd5e1)', marginBottom: '6px' }}
             >
               Workspace
             </label>
@@ -191,9 +208,9 @@ export default function DocumentForm({ documentToEdit, onClose }) {
                 width: '100%',
                 padding: '10px 12px',
                 borderRadius: '8px',
-                border: '1px solid #334155',
-                background: '#0b0f19',
-                color: '#f8fafc',
+                border: '1px solid var(--input-border, #334155)',
+                background: 'var(--input-bg, #0b0f19)',
+                color: 'var(--text-primary, #f8fafc)',
                 fontSize: '14px',
                 boxSizing: 'border-box',
               }}
@@ -210,26 +227,52 @@ export default function DocumentForm({ documentToEdit, onClose }) {
           <div>
             <label
               htmlFor="doc-content"
-              style={{ display: 'block', fontSize: '13px', fontWeight: 600, color: '#cbd5e1', marginBottom: '6px' }}
+              style={{ display: 'block', fontSize: '13px', fontWeight: 600, color: 'var(--text-secondary, #cbd5e1)', marginBottom: '6px' }}
             >
-              Document Body (Changes auto-create a version)
+              Document Content (Creates new version automatically)
             </label>
             <textarea
               id="doc-content"
               rows="5"
               value={content}
               onChange={(e) => setContent(e.target.value)}
-              placeholder="Write or edit content here..."
+              placeholder="Enter document text..."
               style={{
                 width: '100%',
                 padding: '10px 12px',
                 borderRadius: '8px',
-                border: '1px solid #334155',
-                background: '#0b0f19',
-                color: '#f8fafc',
+                border: '1px solid var(--input-border, #334155)',
+                background: 'var(--input-bg, #0b0f19)',
+                color: 'var(--text-primary, #f8fafc)',
                 fontSize: '14px',
                 boxSizing: 'border-box',
                 fontFamily: 'inherit',
+              }}
+            />
+          </div>
+
+          <div>
+            <label
+              htmlFor="doc-commit"
+              style={{ display: 'block', fontSize: '13px', fontWeight: 600, color: 'var(--text-secondary, #cbd5e1)', marginBottom: '6px' }}
+            >
+              Version Commit Message
+            </label>
+            <input
+              id="doc-commit"
+              type="text"
+              value={commitMessage}
+              onChange={(e) => setCommitMessage(e.target.value)}
+              placeholder="e.g. Added section 3 specifications"
+              style={{
+                width: '100%',
+                padding: '10px 12px',
+                borderRadius: '8px',
+                border: '1px solid var(--input-border, #334155)',
+                background: 'var(--input-bg, #0b0f19)',
+                color: 'var(--text-primary, #f8fafc)',
+                fontSize: '14px',
+                boxSizing: 'border-box',
               }}
             />
           </div>
@@ -241,9 +284,9 @@ export default function DocumentForm({ documentToEdit, onClose }) {
               style={{
                 padding: '10px 16px',
                 borderRadius: '8px',
-                border: '1px solid #334155',
-                background: '#1e293b',
-                color: '#f8fafc',
+                border: '1px solid var(--border-color, #334155)',
+                background: 'var(--btn-secondary-bg, #1e293b)',
+                color: 'var(--text-primary, #f8fafc)',
                 fontSize: '14px',
                 fontWeight: 600,
                 cursor: 'pointer',
