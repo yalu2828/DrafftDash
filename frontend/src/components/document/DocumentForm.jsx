@@ -2,13 +2,14 @@ import React, { useState, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import axios from 'axios';
 import { createDocument, updateDocument, fetchDocuments } from '../../store/slices/documentSlice';
-import { saveVersion } from '../../store/slices/versionSlice';
+import { saveVersion, fetchVersionHistory } from '../../store/slices/versionSlice';
 import { showNotification } from '../NotificationStack';
 
 export default function DocumentForm({ documentToEdit, onClose }) {
   const [title, setTitle] = useState(documentToEdit ? documentToEdit.title : '');
   const [workspaceId, setWorkspaceId] = useState(documentToEdit ? documentToEdit.workspaceId : '');
   const [content, setContent] = useState('');
+  const [initialContent, setInitialContent] = useState('');
 
   const reduxWorkspaces = useSelector((state) => state.workspaces?.items || []);
   const [workspaces, setWorkspaces] = useState(reduxWorkspaces);
@@ -39,7 +40,21 @@ export default function DocumentForm({ documentToEdit, onClose }) {
         });
       }
     } catch (_) {}
-  }, [reduxWorkspaces]);
+
+    // Preload latest version content when editing
+    if (documentToEdit?.id) {
+      axios
+        .get(`http://localhost:8080/api/versions/document/${documentToEdit.id}`, { headers })
+        .then((res) => {
+          if (res.data && res.data.length > 0) {
+            const latest = res.data[0];
+            setContent(latest.contentDelta || '');
+            setInitialContent(latest.contentDelta || '');
+          }
+        })
+        .catch(() => {});
+    }
+  }, [documentToEdit, reduxWorkspaces]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -51,36 +66,36 @@ export default function DocumentForm({ documentToEdit, onClose }) {
             dto: { title, workspaceId: documentToEdit.workspaceId },
           })
         );
-        // Automatically create a new version tracking changes if text content was modified
-        if (content.trim()) {
+        // Automatically create a new version whenever the content or title was altered
+        if (content !== initialContent || title !== documentToEdit.title) {
           await dispatch(
             saveVersion({
               documentId: documentToEdit.id,
-              contentDelta: content,
-              commitMessage: `Updated content: ${title}`,
+              contentDelta: content || 'Updated content',
+              commitMessage: `Revised: ${title}`,
             })
           );
         }
         dispatch(fetchDocuments(documentToEdit.workspaceId));
       }
-      showNotification('Document updated successfully.', 'success');
+      showNotification('Document updated and new version committed.', 'success');
     } else {
       if (dispatch) {
         const created = await dispatch(createDocument({ title, workspaceId: Number(workspaceId) }));
         const newDocId = created?.payload?.id;
-        // Automatically initialize version 1 for the document
+        // Automatically generate version v1 on document creation
         if (newDocId) {
           await dispatch(
             saveVersion({
               documentId: newDocId,
-              contentDelta: content.trim() ? content : `Initial draft content for ${title}`,
-              commitMessage: 'Initial document creation v1',
+              contentDelta: content.trim() ? content : `Draft content for ${title}`,
+              commitMessage: 'Initial document draft v1',
             })
           );
         }
         dispatch(fetchDocuments(workspaceId));
       }
-      showNotification('Document created successfully.', 'success');
+      showNotification('Document created with initial version v1.', 'success');
     }
     if (onClose) onClose();
   };
@@ -90,7 +105,7 @@ export default function DocumentForm({ documentToEdit, onClose }) {
       style={{
         position: 'fixed',
         inset: 0,
-        background: 'rgba(3, 7, 18, 0.8)',
+        background: 'rgba(3, 7, 18, 0.75)',
         backdropFilter: 'blur(8px)',
         display: 'flex',
         alignItems: 'center',
@@ -108,6 +123,7 @@ export default function DocumentForm({ documentToEdit, onClose }) {
           padding: '28px',
           boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.8)',
           border: '1px solid #1e293b',
+          color: '#f8fafc',
         }}
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
@@ -196,14 +212,14 @@ export default function DocumentForm({ documentToEdit, onClose }) {
               htmlFor="doc-content"
               style={{ display: 'block', fontSize: '13px', fontWeight: 600, color: '#cbd5e1', marginBottom: '6px' }}
             >
-              Document Body / Content (Auto-versioned)
+              Document Body (Changes auto-create a version)
             </label>
             <textarea
               id="doc-content"
-              rows="4"
+              rows="5"
               value={content}
               onChange={(e) => setContent(e.target.value)}
-              placeholder="Enter initial or updated document text..."
+              placeholder="Write or edit content here..."
               style={{
                 width: '100%',
                 padding: '10px 12px',
@@ -213,6 +229,7 @@ export default function DocumentForm({ documentToEdit, onClose }) {
                 color: '#f8fafc',
                 fontSize: '14px',
                 boxSizing: 'border-box',
+                fontFamily: 'inherit',
               }}
             />
           </div>

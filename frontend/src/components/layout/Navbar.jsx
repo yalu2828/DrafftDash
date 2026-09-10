@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { useSelector, useDispatch } from 'react-redux';
 import { logout } from '../../store/slices/authSlice';
@@ -8,6 +8,17 @@ export default function Navbar() {
   const { username, role } = auth;
   const dispatch = useDispatch();
   const navigate = useNavigate();
+
+  const [theme, setTheme] = useState(localStorage.getItem('draftdash_theme') || 'dark');
+
+  useEffect(() => {
+    document.body.className = theme === 'dark' ? 'theme-dark' : 'theme-light';
+    localStorage.setItem('draftdash_theme', theme);
+  }, [theme]);
+
+  const toggleTheme = () => {
+    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  };
 
   const handleLogout = () => {
     dispatch(logout());
@@ -29,11 +40,12 @@ export default function Navbar() {
   return (
     <header
       style={{
-        background: '#0f172a',
-        borderBottom: '1px solid #1e293b',
+        background: theme === 'dark' ? '#0f172a' : '#ffffff',
+        borderBottom: theme === 'dark' ? '1px solid #1e293b' : '1px solid #e2e8f0',
         position: 'sticky',
         top: 0,
         zIndex: 100,
+        transition: 'background 0.2s ease',
       }}
     >
       <div
@@ -65,7 +77,7 @@ export default function Navbar() {
             >
               DD
             </span>
-            <span style={{ fontSize: '18px', fontWeight: 800, color: '#f8fafc', letterSpacing: '-0.3px' }}>
+            <span style={{ fontSize: '18px', fontWeight: 800, color: theme === 'dark' ? '#f8fafc' : '#0f172a', letterSpacing: '-0.3px' }}>
               DraftDash
             </span>
           </NavLink>
@@ -89,43 +101,66 @@ export default function Navbar() {
           </nav>
         </div>
 
-        {username && (
-          <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-            <span style={{ fontSize: '13px', color: '#94a3b8' }}>
-              Welcome back, <strong style={{ color: '#f1f5f9' }}>{username}</strong>
-              <span
+        <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label="Toggle visual theme"
+            style={{
+              background: 'none',
+              border: `1px solid ${theme === 'dark' ? '#334155' : '#cbd5e1'}`,
+              borderRadius: '50%',
+              width: '34px',
+              height: '34px',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              fontSize: '16px',
+              color: theme === 'dark' ? '#f8fafc' : '#0f172a',
+            }}
+          >
+            {theme === 'dark' ? '☀️' : '🌙'}
+          </button>
+
+          {username && (
+            <>
+              <span style={{ fontSize: '13px', color: theme === 'dark' ? '#94a3b8' : '#64748b' }}>
+                Welcome back, <strong style={{ color: theme === 'dark' ? '#f1f5f9' : '#0f172a' }}>{username}</strong>
+                <span
+                  style={{
+                    marginLeft: '8px',
+                    padding: '2px 8px',
+                    borderRadius: '12px',
+                    background: 'rgba(99, 102, 241, 0.15)',
+                    border: '1px solid rgba(99, 102, 241, 0.3)',
+                    fontSize: '11px',
+                    fontWeight: 600,
+                    color: '#818cf8',
+                  }}
+                >
+                  {role}
+                </span>
+              </span>
+              <button
+                onClick={handleLogout}
+                className="btn-logout"
                 style={{
-                  marginLeft: '8px',
-                  padding: '2px 8px',
-                  borderRadius: '12px',
-                  background: 'rgba(99, 102, 241, 0.15)',
-                  border: '1px solid rgba(99, 102, 241, 0.3)',
-                  fontSize: '11px',
+                  padding: '6px 14px',
+                  borderRadius: '6px',
+                  border: `1px solid ${theme === 'dark' ? '#334155' : '#cbd5e1'}`,
+                  background: theme === 'dark' ? '#1e293b' : '#f8fafc',
+                  color: theme === 'dark' ? '#f8fafc' : '#0f172a',
+                  fontSize: '13px',
                   fontWeight: 600,
-                  color: '#818cf8',
+                  cursor: 'pointer',
                 }}
               >
-                {role}
-              </span>
-            </span>
-            <button
-              onClick={handleLogout}
-              className="btn-logout"
-              style={{
-                padding: '6px 14px',
-                borderRadius: '6px',
-                border: '1px solid #334155',
-                background: '#1e293b',
-                color: '#f8fafc',
-                fontSize: '13px',
-                fontWeight: 600,
-                cursor: 'pointer',
-              }}
-            >
-              Sign Out
-            </button>
-          </div>
-        )}
+                Sign Out
+              </button>
+            </>
+          )}
+        </div>
       </div>
     </header>
   );

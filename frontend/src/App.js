@@ -1,4 +1,4 @@
-import React, { useContext } from 'react';
+import React, { useContext, useEffect, useState } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, UNSAFE_NavigationContext as NavigationContext } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import Navbar from './components/layout/Navbar';
@@ -14,9 +14,29 @@ import AuditLogList from './components/audit/AuditLogList';
 function AppContent() {
   const auth = useSelector((state) => state.auth || {});
   const token = auth.token;
+  const [currentTheme, setCurrentTheme] = useState(localStorage.getItem('draftdash_theme') || 'dark');
+
+  useEffect(() => {
+    const handleStorage = () => {
+      setCurrentTheme(localStorage.getItem('draftdash_theme') || 'dark');
+    };
+    window.addEventListener('storage', handleStorage);
+    return () => window.removeEventListener('storage', handleStorage);
+  }, []);
+
+  const isDark = currentTheme === 'dark';
 
   return (
-    <div className="app-container" style={{ minHeight: '100vh', background: '#0b0f19', color: '#f8fafc', fontFamily: 'Inter, system-ui, sans-serif' }}>
+    <div
+      className="app-container"
+      style={{
+        minHeight: '100vh',
+        background: isDark ? '#0b0f19' : '#f8fafc',
+        color: isDark ? '#f8fafc' : '#0f172a',
+        fontFamily: 'Inter, system-ui, sans-serif',
+        transition: 'background 0.2s ease, color 0.2s ease',
+      }}
+    >
       <div className="notification-stack">
         <NotificationStack />
       </div>
