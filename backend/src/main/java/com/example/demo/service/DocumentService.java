@@ -52,7 +52,7 @@ public class DocumentService {
             throw new BusinessValidationException("Cannot create document in an inactive workspace");
         }
 
-        // Auto-enroll user in workspace if not already present
+        // Ensure user is enrolled in the workspace
         if (!memberRepository.existsByWorkspaceAndUser(ws, user)) {
             memberRepository.save(WorkspaceMember.builder()
                     .workspace(ws)
@@ -134,7 +134,6 @@ public class DocumentService {
         SystemUser reviewer = userRepository.findByRole(UserRole.QUALITY_REVIEWER).stream().findFirst()
                 .orElse(user);
 
-        // Fixed: ReviewCycle links to version directly without .document()
         ReviewCycle cycle = ReviewCycle.builder()
                 .version(targetVersion)
                 .assignedReviewer(reviewer)
@@ -199,15 +198,15 @@ public class DocumentService {
     }
 
     private DocumentResponseDto mapToDto(Document doc) {
-        return DocumentResponseDto.builder()
-                .id(doc.getId())
-                .title(doc.getTitle())
-                .workspaceId(doc.getWorkspace() != null ? doc.getWorkspace().getId() : null)
-                .workspaceName(doc.getWorkspace() != null ? doc.getWorkspace().getName() : null)
-                .createdByUsername(doc.getCreatedBy() != null ? doc.getCreatedBy().getUsername() : null)
-                .currentStatus(doc.getCurrentStatus())
-                .createdAt(doc.getCreatedAt())
-                .updatedAt(doc.getUpdatedAt())
-                .build();
+        DocumentResponseDto dto = new DocumentResponseDto();
+        dto.setId(doc.getId());
+        dto.setTitle(doc.getTitle());
+        dto.setWorkspaceId(doc.getWorkspace() != null ? doc.getWorkspace().getId() : null);
+        dto.setWorkspaceName(doc.getWorkspace() != null ? doc.getWorkspace().getName() : null);
+        dto.setCreatedByUsername(doc.getCreatedBy() != null ? doc.getCreatedBy().getUsername() : null);
+        dto.setCurrentStatus(doc.getCurrentStatus());
+        dto.setCreatedAt(doc.getCreatedAt());
+        dto.setUpdatedAt(doc.getUpdatedAt());
+        return dto;
     }
 }
