@@ -14,13 +14,18 @@
 //   </React.StrictMode>
 // );
 import React from "react";
+import ReactDOM from "react-dom/client";
 
-function App() {
+console.log("INDEX JS IS RUNNING");
+
+function Test() {
+  console.log("TEST COMPONENT IS RUNNING");
   return (
-    <div style={{ padding: 40, color: "red", fontSize: 30 }}>
-      APP IS WORKING
-    </div>
+    <h1 style={{ color: "red", padding: "40px" }}>
+      HELLO YAZHINI
+    </h1>
   );
 }
 
-export default App;
+const root = ReactDOM.createRoot(document.getElementById("root"));
+root.render(<Test />);
