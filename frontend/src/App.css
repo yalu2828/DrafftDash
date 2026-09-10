@@ -1604,6 +1604,50 @@ body.light-theme .stat-card-number {
   color: var(--text-secondary);
 }
 
+.label-with-action {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.15rem;
+}
+
+.label-with-action label {
+  margin-bottom: 0;
+}
+
+.label-action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(99, 102, 241, 0.12);
+  border: 1px solid rgba(99, 102, 241, 0.3);
+  color: var(--accent-sky);
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: var(--radius-xs);
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.label-action-btn:hover {
+  background: rgba(99, 102, 241, 0.25);
+  color: #ffffff;
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 10px rgba(99, 102, 241, 0.3);
+}
+
+[data-theme='light'] .label-action-btn {
+  background: rgba(79, 70, 229, 0.08);
+  border-color: rgba(79, 70, 229, 0.22);
+  color: #4f46e5;
+}
+
+[data-theme='light'] .label-action-btn:hover {
+  background: rgba(79, 70, 229, 0.16);
+  color: #312e81;
+}
+
 /* Password Input & Visibility Toggle */
 .password-input-container {
   position: relative;
