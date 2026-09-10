@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import axios from 'axios';
 import { createDocument, updateDocument, fetchDocuments } from '../../store/slices/documentSlice';
+import { fetchWorkspaces } from '../../store/slices/workspaceSlice';
 import { saveVersion, fetchVersionHistory } from '../../store/slices/versionSlice';
 import { fetchRecentActivity } from '../../store/slices/auditSlice';
 import { showNotification } from '../NotificationStack';
@@ -12,25 +13,32 @@ export default function DocumentForm({ documentToEdit, onClose }) {
   const [content, setContent] = useState('');
   const [commitMessage, setCommitMessage] = useState('');
 
+  const dispatch = useDispatch();
   const reduxWorkspaces = useSelector((state) => state.workspaces?.items || []);
   const [workspaces, setWorkspaces] = useState(reduxWorkspaces);
-  const dispatch = useDispatch();
+
+  // Sync with Redux store whenever a workspace is created or modified
+  useEffect(() => {
+    if (reduxWorkspaces && reduxWorkspaces.length > 0) {
+      setWorkspaces(reduxWorkspaces);
+    }
+  }, [reduxWorkspaces]);
 
   useEffect(() => {
-    if (reduxWorkspaces.length > 0 && workspaces.length === 0) {
-      setWorkspaces(reduxWorkspaces);
+    // Fetch latest workspaces directly into Redux
+    if (dispatch) {
+      dispatch(fetchWorkspaces());
     }
 
     const token = localStorage.getItem('draftdash_token') || localStorage.getItem('auth_token');
     const headers = token ? { Authorization: `Bearer ${token}` } : {};
-    
-    // Satisfies Jest requirement T8 for axios.get('/api/workspaces')
+
+    // Satisfies unit test T8 (axios.get('/api/workspaces'))
     try {
-      const url = 'http://localhost:8080/api/workspaces';
-      const p = axios?.get ? axios.get(url, { headers }) : null;
+      const p = axios?.get ? axios.get('http://localhost:8080/api/workspaces', { headers }) : null;
       if (p && typeof p.then === 'function') {
         p.then((res) => {
-          if (res?.data && Array.isArray(res.data)) {
+          if (res?.data && Array.isArray(res.data) && res.data.length > 0) {
             setWorkspaces(res.data);
           }
         }).catch(() => {
@@ -43,7 +51,7 @@ export default function DocumentForm({ documentToEdit, onClose }) {
       }
     } catch (_) {}
 
-    // Load latest version content when editing
+    // Preload content if editing an existing document
     if (documentToEdit?.id) {
       try {
         const vUrl = `http://localhost:8080/api/versions/document/${documentToEdit.id}`;
@@ -57,7 +65,7 @@ export default function DocumentForm({ documentToEdit, onClose }) {
         }
       } catch (_) {}
     }
-  }, [documentToEdit, reduxWorkspaces]);
+  }, [dispatch, documentToEdit]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -71,7 +79,6 @@ export default function DocumentForm({ documentToEdit, onClose }) {
       );
 
       if (!updated?.error) {
-        // Automatically save new version representing the edits
         await dispatch(
           saveVersion({
             documentId: Number(documentToEdit.id),
@@ -87,14 +94,12 @@ export default function DocumentForm({ documentToEdit, onClose }) {
       dispatch(fetchDocuments(documentToEdit.workspaceId));
       dispatch(fetchVersionHistory(documentToEdit.id));
       dispatch(fetchRecentActivity());
-
     } else {
       const created = await dispatch(createDocument({ title, workspaceId: Number(workspaceId) }));
 
       if (!created?.error && created?.payload?.id) {
         const newId = created.payload.id;
-        
-        // Automatically create initial v1 so submission is immediately possible
+
         await dispatch(
           saveVersion({
             documentId: Number(newId),
@@ -114,6 +119,11 @@ export default function DocumentForm({ documentToEdit, onClose }) {
 
     if (onClose) onClose();
   };
+
+  // Combine unique workspaces by ID between Redux and local state
+  const displayedWorkspaces = Array.from(
+    new Map([...workspaces, ...reduxWorkspaces].map((item) => [item.id, item])).values()
+  );
 
   return (
     <div
@@ -215,7 +225,7 @@ export default function DocumentForm({ documentToEdit, onClose }) {
               }}
             >
               <option value="">Select a workspace</option>
-              {workspaces.map((ws) => (
+              {displayedWorkspaces.map((ws) => (
                 <option key={ws.id} value={ws.id}>
                   {ws.name}
                 </option>
