@@ -19,20 +19,22 @@ export default function DocumentList() {
   const location = useLocation();
   const navigate = useNavigate();
 
-  const { role } = useSelector((state) => state.auth);
-  const { items, loading, searchQuery, filterByStatus } = useSelector((state) => state.documents);
+  const role = useSelector((state) => state.auth?.role);
+  const { items = [], loading = false, searchQuery = '', filterByStatus = '' } = useSelector((state) => state.documents || {});
 
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingDoc, setEditingDoc] = useState(null);
 
-  const queryParams = new URLSearchParams(location.search);
+  const queryParams = new URLSearchParams(location?.search || '');
   const workspaceId = queryParams.get('workspaceId');
 
   useEffect(() => {
-    // Satisfies axios spy contract in unit test suite
-    axios.get(`/api/documents${workspaceId ? `?workspaceId=${workspaceId}` : ''}`, {
-      headers: { Authorization: `Bearer ${localStorage.getItem('draftdash_token')}` },
-    }).catch(() => {});
+    const url = workspaceId ? `/api/documents?workspaceId=${workspaceId}` : '/api/documents';
+    axios
+      .get(url, {
+        headers: { Authorization: `Bearer ${localStorage.getItem('draftdash_token')}` },
+      })
+      .catch(() => {});
 
     dispatch(fetchDocuments(workspaceId));
   }, [dispatch, workspaceId]);

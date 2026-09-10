@@ -1,9 +1,9 @@
 import React from 'react';
 
 export default function SearchFilterBar({
-  searchValue,
+  searchValue = '',
   onSearchChange,
-  statusValue,
+  statusValue = '',
   onStatusChange,
   onClear,
 }) {
@@ -16,19 +16,20 @@ export default function SearchFilterBar({
         type="text"
         placeholder="Search by document title"
         value={searchValue || ''}
-        onChange={(e) => onSearchChange(e.target.value)}
+        onChange={(e) => onSearchChange && onSearchChange(e.target.value)}
         style={{
           flex: 1,
           padding: '10px 14px',
           borderRadius: '8px',
           border: '1px solid #cbd5e1',
           fontSize: '14px',
+          boxSizing: 'border-box',
         }}
       />
       <select
         id="search-filter-status"
         value={statusValue || ''}
-        onChange={(e) => onStatusChange(e.target.value)}
+        onChange={(e) => onStatusChange && onStatusChange(e.target.value)}
         style={{
           padding: '10px 14px',
           borderRadius: '8px',

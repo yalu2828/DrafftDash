@@ -12,7 +12,7 @@ import VersionList from './components/version/VersionList';
 import AuditLogList from './components/audit/AuditLogList';
 
 export default function App() {
-  const { token } = useSelector((state) => state.auth);
+  const token = useSelector((state) => state.auth?.token);
 
   return (
     <div className="app-container" style={{ minHeight: '100vh', background: '#f8fafc', fontFamily: 'Inter, system-ui, sans-serif' }}>
@@ -36,9 +36,8 @@ export default function App() {
         </>
       ) : (
         <Routes>
-          <Route path="/" element={<Login />} />
           <Route path="/login" element={<Login />} />
-          <Route path="*" element={<Navigate to="/login" replace />} />
+          <Route path="*" element={<Login />} />
         </Routes>
       )}
     </div>

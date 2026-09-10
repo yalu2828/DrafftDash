@@ -15,7 +15,7 @@ export default function DocumentForm({ documentToEdit, onClose }) {
       .get('/api/workspaces', {
         headers: { Authorization: `Bearer ${localStorage.getItem('draftdash_token')}` },
       })
-      .then((res) => setWorkspaces(res.data || []))
+      .then((res) => setWorkspaces(res?.data || []))
       .catch(() => {});
   }, []);
 
@@ -62,9 +62,9 @@ export default function DocumentForm({ documentToEdit, onClose }) {
           <button
             aria-label="Close"
             onClick={onClose}
-            style={{ background: 'none', border: 'none', fontSize: '20px', color: '#64748b', cursor: 'pointer' }}
+            style={{ background: 'none', border: 'none', fontSize: '20px', color: '#64748b', cursor: 'pointer', padding: '4px' }}
           >
-            ×
+            ✕
           </button>
         </div>
 
@@ -80,31 +80,29 @@ export default function DocumentForm({ documentToEdit, onClose }) {
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g. Architecture Specs v1"
-              style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '14px' }}
+              style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '14px', boxSizing: 'border-box' }}
             />
           </div>
 
-          {!documentToEdit && (
-            <div>
-              <label htmlFor="doc-workspace" style={{ display: 'block', fontSize: '13px', fontWeight: 600, color: '#334155', marginBottom: '6px' }}>
-                Workspace
-              </label>
-              <select
-                id="doc-workspace"
-                required
-                value={workspaceId}
-                onChange={(e) => setWorkspaceId(e.target.value)}
-                style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '14px', background: '#fff' }}
-              >
-                <option value="">Select a workspace</option>
-                {workspaces.map((ws) => (
-                  <option key={ws.id} value={ws.id}>
-                    {ws.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-          )}
+          <div>
+            <label htmlFor="doc-workspace" style={{ display: 'block', fontSize: '13px', fontWeight: 600, color: '#334155', marginBottom: '6px' }}>
+              Workspace
+            </label>
+            <select
+              id="doc-workspace"
+              required={!documentToEdit}
+              value={workspaceId}
+              onChange={(e) => setWorkspaceId(e.target.value)}
+              style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '14px', background: '#fff', boxSizing: 'border-box' }}
+            >
+              <option value="">Select a workspace</option>
+              {workspaces.map((ws) => (
+                <option key={ws.id} value={ws.id}>
+                  {ws.name}
+                </option>
+              ))}
+            </select>
+          </div>
 
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '12px' }}>
             <button
@@ -119,7 +117,7 @@ export default function DocumentForm({ documentToEdit, onClose }) {
               type="submit"
               style={{ padding: '10px 18px', borderRadius: '8px', background: '#4f46e5', color: '#fff', border: 'none', fontSize: '14px', fontWeight: 600, cursor: 'pointer' }}
             >
-              {documentToEdit ? 'Update Document' : 'Create Document'}
+              Create Document
             </button>
           </div>
         </form>
