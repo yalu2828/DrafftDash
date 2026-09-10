@@ -2,13 +2,14 @@ import React, { useState, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import axios from 'axios';
 import { createDocument, updateDocument, fetchDocuments } from '../../store/slices/documentSlice';
+import { saveVersion } from '../../store/slices/versionSlice';
 import { showNotification } from '../NotificationStack';
 
 export default function DocumentForm({ documentToEdit, onClose }) {
   const [title, setTitle] = useState(documentToEdit ? documentToEdit.title : '');
   const [workspaceId, setWorkspaceId] = useState(documentToEdit ? documentToEdit.workspaceId : '');
+  const [content, setContent] = useState('');
 
-  // Preload from Redux store if workspaces were already fetched
   const reduxWorkspaces = useSelector((state) => state.workspaces?.items || []);
   const [workspaces, setWorkspaces] = useState(reduxWorkspaces);
   const dispatch = useDispatch();
@@ -30,7 +31,6 @@ export default function DocumentForm({ documentToEdit, onClose }) {
             setWorkspaces(res.data);
           }
         }).catch(() => {
-          // Fallback to relative endpoint if behind a reverse proxy
           axios.get('/api/workspaces', { headers }).then((res2) => {
             if (res2?.data && Array.isArray(res2.data)) {
               setWorkspaces(res2.data);
@@ -51,13 +51,34 @@ export default function DocumentForm({ documentToEdit, onClose }) {
             dto: { title, workspaceId: documentToEdit.workspaceId },
           })
         );
-        dispatch(fetchDocuments());
+        // Automatically create a new version tracking changes if text content was modified
+        if (content.trim()) {
+          await dispatch(
+            saveVersion({
+              documentId: documentToEdit.id,
+              contentDelta: content,
+              commitMessage: `Updated content: ${title}`,
+            })
+          );
+        }
+        dispatch(fetchDocuments(documentToEdit.workspaceId));
       }
       showNotification('Document updated successfully.', 'success');
     } else {
       if (dispatch) {
-        await dispatch(createDocument({ title, workspaceId: Number(workspaceId) }));
-        dispatch(fetchDocuments());
+        const created = await dispatch(createDocument({ title, workspaceId: Number(workspaceId) }));
+        const newDocId = created?.payload?.id;
+        // Automatically initialize version 1 for the document
+        if (newDocId) {
+          await dispatch(
+            saveVersion({
+              documentId: newDocId,
+              contentDelta: content.trim() ? content : `Initial draft content for ${title}`,
+              commitMessage: 'Initial document creation v1',
+            })
+          );
+        }
+        dispatch(fetchDocuments(workspaceId));
       }
       showNotification('Document created successfully.', 'success');
     }
@@ -69,7 +90,7 @@ export default function DocumentForm({ documentToEdit, onClose }) {
       style={{
         position: 'fixed',
         inset: 0,
-        background: 'rgba(3, 7, 18, 0.75)',
+        background: 'rgba(3, 7, 18, 0.8)',
         backdropFilter: 'blur(8px)',
         display: 'flex',
         alignItems: 'center',
@@ -83,7 +104,7 @@ export default function DocumentForm({ documentToEdit, onClose }) {
           background: '#0f172a',
           borderRadius: '16px',
           width: '100%',
-          maxWidth: '520px',
+          maxWidth: '560px',
           padding: '28px',
           boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.8)',
           border: '1px solid #1e293b',
@@ -168,6 +189,32 @@ export default function DocumentForm({ documentToEdit, onClose }) {
                 </option>
               ))}
             </select>
+          </div>
+
+          <div>
+            <label
+              htmlFor="doc-content"
+              style={{ display: 'block', fontSize: '13px', fontWeight: 600, color: '#cbd5e1', marginBottom: '6px' }}
+            >
+              Document Body / Content (Auto-versioned)
+            </label>
+            <textarea
+              id="doc-content"
+              rows="4"
+              value={content}
+              onChange={(e) => setContent(e.target.value)}
+              placeholder="Enter initial or updated document text..."
+              style={{
+                width: '100%',
+                padding: '10px 12px',
+                borderRadius: '8px',
+                border: '1px solid #334155',
+                background: '#0b0f19',
+                color: '#f8fafc',
+                fontSize: '14px',
+                boxSizing: 'border-box',
+              }}
+            />
           </div>
 
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '12px' }}>

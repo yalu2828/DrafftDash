@@ -13,6 +13,7 @@ import {
 import SearchFilterBar from '../common/SearchFilterBar';
 import EmptyState from '../common/EmptyState';
 import DocumentForm from './DocumentForm';
+import { showNotification } from '../NotificationStack';
 
 export default function DocumentList() {
   const dispatch = useDispatch();
@@ -74,16 +75,51 @@ export default function DocumentList() {
   const isCurrentlyLoading = loading && items.length === 0;
 
   const filteredItems = items.filter((doc) => {
+    const matchesWs = !workspaceId || String(doc.workspaceId) === String(workspaceId);
     const matchesSearch = !searchQuery || doc.title?.toLowerCase().includes(searchQuery.toLowerCase());
     const matchesStatus = !filterByStatus || doc.currentStatus === filterByStatus;
-    return matchesSearch && matchesStatus;
+    return matchesWs && matchesSearch && matchesStatus;
   });
+
+  const handleSubmitReview = async (id) => {
+    const res = await dispatch(submitDocument(id));
+    if (!res.error) {
+      showNotification('Document submitted for quality review.', 'success');
+      dispatch(fetchDocuments(workspaceId));
+    } else {
+      showNotification(res.payload || 'Failed to submit document', 'error');
+    }
+  };
+
+  const handleRetract = async (id) => {
+    const res = await dispatch(retractDocument(id));
+    if (!res.error) {
+      showNotification('Submission retracted.', 'success');
+      dispatch(fetchDocuments(workspaceId));
+    }
+  };
 
   return (
     <div style={{ maxWidth: '1280px', margin: '32px auto', padding: '0 24px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
         <div>
-          <h1 style={{ margin: 0, fontSize: '24px', fontWeight: 800, color: '#f8fafc' }}>Documents</h1>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <h1 style={{ margin: 0, fontSize: '24px', fontWeight: 800, color: '#f8fafc' }}>Documents</h1>
+            {workspaceId && (
+              <span
+                style={{
+                  fontSize: '12px',
+                  background: 'rgba(99, 102, 241, 0.2)',
+                  color: '#818cf8',
+                  padding: '3px 10px',
+                  borderRadius: '12px',
+                  border: '1px solid rgba(99, 102, 241, 0.4)',
+                }}
+              >
+                Workspace ID: {workspaceId}
+              </span>
+            )}
+          </div>
           <p style={{ margin: '4px 0 0 0', fontSize: '14px', color: '#94a3b8' }}>
             Manage drafts, submit for reviews, and inspect version track records.
           </p>
@@ -209,7 +245,7 @@ export default function DocumentList() {
                     </button>
                     {doc.currentStatus === 'DRAFT' && (
                       <button
-                        onClick={() => dispatch(submitDocument(doc.id))}
+                        onClick={() => handleSubmitReview(doc.id)}
                         style={{ padding: '6px 12px', borderRadius: '6px', background: '#4f46e5', color: '#fff', border: 'none', fontSize: '12px', fontWeight: 600, cursor: 'pointer' }}
                       >
                         Submit
@@ -217,7 +253,7 @@ export default function DocumentList() {
                     )}
                     {doc.currentStatus === 'IN_REVIEW' && (
                       <button
-                        onClick={() => dispatch(retractDocument(doc.id))}
+                        onClick={() => handleRetract(doc.id)}
                         style={{ padding: '6px 12px', borderRadius: '6px', background: '#d97706', color: '#fff', border: 'none', fontSize: '12px', fontWeight: 600, cursor: 'pointer' }}
                       >
                         Retract
