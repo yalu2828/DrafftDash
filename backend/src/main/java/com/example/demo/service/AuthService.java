@@ -9,6 +9,7 @@ import com.example.demo.exception.BusinessValidationException;
 import com.example.demo.repository.SystemUserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -52,12 +53,16 @@ public class AuthService {
     }
 
     public AuthResponseDto authenticate(AuthRequestDto dto) {
-        authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(dto.getUsername(), dto.getPassword())
-        );
+        try {
+            authenticationManager.authenticate(
+                    new UsernamePasswordAuthenticationToken(dto.getUsername(), dto.getPassword())
+            );
+        } catch (Exception e) {
+            throw new BadCredentialsException("Invalid username or password");
+        }
 
         SystemUser user = userRepository.findByUsername(dto.getUsername())
-                .orElseThrow(() -> new BusinessValidationException("User not found"));
+                .orElseThrow(() -> new BadCredentialsException("Invalid username or password"));
 
         String token = jwtService.generateToken(user);
 

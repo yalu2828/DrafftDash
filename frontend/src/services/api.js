@@ -1,17 +1,16 @@
 import axios from 'axios';
 
-axios.defaults.baseURL = 'http://localhost:8080';
+const baseURL = 'http://localhost:8080';
 
-const rawApi = axios.create
-  ? axios.create({
-      baseURL: 'http://localhost:8080',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-    })
-  : null;
+// Configure defaults on the global axios
+axios.defaults.baseURL = baseURL;
 
-const api = rawApi || axios;
+const api = axios.create ? axios.create({
+  baseURL,
+  headers: {
+    'Content-Type': 'application/json',
+  },
+}) : axios;
 
 if (api && api.interceptors) {
   if (api.interceptors.request) {
@@ -34,7 +33,6 @@ if (api && api.interceptors) {
           localStorage.removeItem('draftdash_username');
           localStorage.removeItem('draftdash_role');
           localStorage.removeItem('draftdash_userid');
-          window.location.href = '/login';
         }
         return Promise.reject(err);
       }
