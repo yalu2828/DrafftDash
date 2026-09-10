@@ -413,6 +413,8 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
+import io.swagger.v3.oas.models.PathItem.HttpMethod;
+
 import java.util.Arrays;
 import java.util.List;
 
@@ -437,10 +439,41 @@ public class SecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authenticationProvider(authenticationProvider)
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/auth/**").permitAll()
-                        .requestMatchers("/h2-console/**").permitAll()
-                        .anyRequest().authenticated()
-                )
+
+    .requestMatchers("/api/auth/**").permitAll()
+
+    .requestMatchers(HttpMethod.GET, "/api/workspaces/**")
+        .hasAnyRole("PROJECT_DIRECTOR","CONTENT_CREATOR","QUALITY_REVIEWER","GUEST_OBSERVER")
+
+    .requestMatchers(HttpMethod.POST, "/api/workspaces/**")
+        .hasAnyRole("PROJECT_DIRECTOR","CONTENT_CREATOR")
+
+    .requestMatchers(HttpMethod.PUT, "/api/workspaces/**")
+        .hasRole("PROJECT_DIRECTOR")
+
+    .requestMatchers(HttpMethod.DELETE, "/api/workspaces/**")
+        .hasRole("PROJECT_DIRECTOR")
+
+    .requestMatchers(HttpMethod.GET, "/api/documents/**")
+        .hasAnyRole("PROJECT_DIRECTOR","CONTENT_CREATOR","QUALITY_REVIEWER","GUEST_OBSERVER")
+
+    .requestMatchers(HttpMethod.POST, "/api/documents/**")
+        .hasRole("CONTENT_CREATOR")
+
+    .requestMatchers(HttpMethod.PUT, "/api/documents/**")
+        .hasRole("CONTENT_CREATOR")
+
+    .requestMatchers(HttpMethod.GET, "/api/reviews/**")
+        .hasAnyRole("QUALITY_REVIEWER","PROJECT_DIRECTOR")
+
+    .requestMatchers(HttpMethod.POST, "/api/reviews/**")
+        .hasAnyRole("QUALITY_REVIEWER","PROJECT_DIRECTOR")
+
+    .requestMatchers(HttpMethod.GET, "/api/audit/**")
+        .hasRole("PROJECT_DIRECTOR")
+
+    .anyRequest().authenticated()
+)
                 .headers(headers -> headers.frameOptions(frame -> frame.disable()))
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
 
