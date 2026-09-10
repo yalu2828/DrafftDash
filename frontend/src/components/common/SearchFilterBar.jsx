@@ -1,115 +1,67 @@
-// import React from 'react';
-// import { Search, X } from 'lucide-react';
-
-// const SearchFilterBar = ({
-//   searchValue = '',
-//   statusValue = '',
-//   onSearchChange,
-//   onStatusChange,
-//   onClear,
-//   searchPlaceholder = 'Search by document title'
-// }) => {
-//   const isFilterActive = Boolean(searchValue || statusValue);
-
-//   return (
-//     <div className="search-filter-bar">
-//       <div className="search-input-wrapper">
-//         <input
-//           id="search-filter-input"
-//           type="text"
-//           className="search-input"
-//           placeholder={searchPlaceholder}
-//           value={searchValue}
-//           onChange={(e) => onSearchChange && onSearchChange(e.target.value)}
-//         />
-//       </div>
-
-//       <div className="status-select-wrapper">
-//         <select
-//           id="search-filter-status"
-//           className="status-select"
-//           value={statusValue}
-//           onChange={(e) => onStatusChange && onStatusChange(e.target.value)}
-//         >
-//           <option value="">All Statuses</option>
-//           <option value="DRAFT">DRAFT</option>
-//           <option value="IN_REVIEW">IN_REVIEW</option>
-//           <option value="APPROVED">APPROVED</option>
-//           <option value="REJECTED">REJECTED</option>
-//           <option value="ARCHIVED">ARCHIVED</option>
-//         </select>
-//       </div>
-
-//       {isFilterActive && (
-//         <button
-//           id="search-filter-clear"
-//           type="button"
-//           className="btn-clear"
-//           onClick={onClear}
-//         >
-//           Clear
-//         </button>
-//       )}
-//     </div>
-//   );
-// };
-
-// export default SearchFilterBar;
-
 import React from 'react';
-import { Search, X } from 'lucide-react';
 
-const SearchFilterBar = ({
-  searchValue = '',
-  statusValue = '',
+export default function SearchFilterBar({
+  searchValue,
   onSearchChange,
+  statusValue,
   onStatusChange,
   onClear,
-  searchPlaceholder = 'Search by document title'
-}) => {
-  const isFilterActive = Boolean(searchValue || statusValue);
+}) {
+  const isFiltered = Boolean(searchValue || (statusValue && statusValue !== ''));
 
   return (
-    <div className="search-filter-bar">
-      <div className="search-input-wrapper">
-        <input
-          id="search-filter-input"
-          type="text"
-          className="search-input"
-          placeholder={searchPlaceholder}
-          value={searchValue}
-          onChange={(e) => onSearchChange && onSearchChange(e.target.value)}
-        />
-      </div>
-
-      <div className="status-select-wrapper">
-        <select
-          id="search-filter-status"
-          className="status-select"
-          value={statusValue}
-          onChange={(e) => onStatusChange && onStatusChange(e.target.value)}
-        >
-          <option value="">All Statuses</option>
-          <option value="DRAFT">DRAFT</option>
-          <option value="IN_REVIEW">IN_REVIEW</option>
-          <option value="APPROVED">APPROVED</option>
-          <option value="REJECTED">REJECTED</option>
-          <option value="ARCHIVED">ARCHIVED</option>
-        </select>
-      </div>
-
-      {isFilterActive && (
+    <div style={{ display: 'flex', gap: '12px', alignItems: 'center', margin: '16px 0' }}>
+      <input
+        id="search-filter-input"
+        type="text"
+        placeholder="Search by document title"
+        value={searchValue || ''}
+        onChange={(e) => onSearchChange(e.target.value)}
+        style={{
+          flex: 1,
+          padding: '10px 14px',
+          borderRadius: '8px',
+          border: '1px solid #cbd5e1',
+          fontSize: '14px',
+        }}
+      />
+      <select
+        id="search-filter-status"
+        value={statusValue || ''}
+        onChange={(e) => onStatusChange(e.target.value)}
+        style={{
+          padding: '10px 14px',
+          borderRadius: '8px',
+          border: '1px solid #cbd5e1',
+          fontSize: '14px',
+          background: '#fff',
+        }}
+      >
+        <option value="">All Statuses</option>
+        <option value="DRAFT">DRAFT</option>
+        <option value="IN_REVIEW">IN_REVIEW</option>
+        <option value="APPROVED">APPROVED</option>
+        <option value="REJECTED">REJECTED</option>
+        <option value="ARCHIVED">ARCHIVED</option>
+      </select>
+      {isFiltered && onClear && (
         <button
           id="search-filter-clear"
           type="button"
-          className="btn-clear"
           onClick={onClear}
+          style={{
+            padding: '10px 16px',
+            borderRadius: '8px',
+            border: '1px solid #cbd5e1',
+            background: '#f1f5f9',
+            fontSize: '14px',
+            fontWeight: 600,
+            cursor: 'pointer',
+          }}
         >
           Clear
         </button>
       )}
     </div>
   );
-};
-
-export default SearchFilterBar;
+}

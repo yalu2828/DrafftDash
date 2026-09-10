@@ -1,495 +1,170 @@
-// import React, { useState } from 'react';
-// import { useDispatch, useSelector } from 'react-redux';
-// import { useNavigate } from 'react-router-dom';
-// import { Eye, EyeOff, ShieldCheck, Lock, User, Mail } from 'lucide-react';
-// import { loginUser, logout } from '../store/slices/authSlice';
-// import authService from '../services/authService';
-// import { showNotification } from './NotificationStack';
-
-// const DEMO_ACCOUNTS = [
-//   { role: 'PROJECT_DIRECTOR', username: 'director', password: 'director123', label: 'Director' },
-//   { role: 'CONTENT_CREATOR', username: 'creator', password: 'creator123', label: 'Creator' },
-//   { role: 'QUALITY_REVIEWER', username: 'reviewer', password: 'reviewer123', label: 'Reviewer' },
-//   { role: 'GUEST_OBSERVER', username: 'guest', password: 'guest123', label: 'Guest' }
-// ];
-
-// const Login = () => {
-//   const dispatch = useDispatch();
-//   const navigate = useNavigate();
-//   const { loading, error } = useSelector((state) => state.auth || {});
-
-//   const [mode, setMode] = useState('login'); // 'login' | 'register'
-//   const [username, setUsername] = useState('');
-//   const [email, setEmail] = useState('');
-//   const [password, setPassword] = useState('');
-//   const [role, setRole] = useState('CONTENT_CREATOR');
-//   const [showPassword, setShowPassword] = useState(false);
-//   const [rememberMe, setRememberMe] = useState(true);
-//   const [validationError, setValidationError] = useState('');
-//   const [submitting, setSubmitting] = useState(false);
-
-//   const handleFillDemo = (demo) => {
-//     setUsername(demo.username);
-//     setPassword(demo.password);
-//     setValidationError('');
-//   };
-
-//   const getPasswordStrength = (pass) => {
-//     if (!pass) return { score: 0, label: '', colorClass: '' };
-//     let score = 0;
-//     if (pass.length >= 8) score += 1;
-//     if (/[A-Z]/.test(pass) && /[a-z]/.test(pass)) score += 1;
-//     if (/\d/.test(pass) || /[^A-Za-z0-9]/.test(pass)) score += 1;
-
-//     if (score === 1) return { score: 1, label: 'Weak', colorClass: 'strength-weak' };
-//     if (score === 2) return { score: 2, label: 'Medium', colorClass: 'strength-medium' };
-//     return { score: 3, label: 'Strong', colorClass: 'strength-strong' };
-//   };
-
-//   const strength = getPasswordStrength(password);
-
-//   const handleSubmit = async (e) => {
-//     e.preventDefault();
-//     setValidationError('');
-
-//     if (!username.trim()) {
-//       setValidationError('Username is required.');
-//       return;
-//     }
-
-//     if (password.length < 8) {
-//       setValidationError('Password must be at least 8 characters long.');
-//       return;
-//     }
-
-//     if (mode === 'register') {
-//       if (!email.trim()) {
-//         setValidationError('Email is required.');
-//         return;
-//       }
-//       try {
-//         setSubmitting(true);
-//         await authService.register({ username, email, password, role });
-//         dispatch(logout());
-//         setUsername('');
-//         setEmail('');
-//         setPassword('');
-//         setValidationError('');
-//         setMode('login');
-//         showNotification('Account created successfully. Please sign in.', 'success');
-//       } catch (err) {
-//         setValidationError(err.response?.data?.message || err.message || 'Registration failed');
-//       } finally {
-//         setSubmitting(false);
-//       }
-//     } else {
-//       const res = await dispatch(loginUser({ username, password }));
-//       if (!res.error) {
-//         navigate('/');
-//       }
-//     }
-//   };
-
-//   return (
-//     <div className="login-container">
-//       <div className="login-card">
-//         <div className="login-header">
-//           <div className="login-security-indicator">
-//             <ShieldCheck size={14} />
-//             {/* <span>256-Bit Encrypted Perimeter</span> */}
-//           </div>
-//           <div>
-//             <div className="logo-badge">DD</div>
-//           </div>
-//           <h2>Sign in to DraftDash</h2>
-//           <p className="login-subtitle">Collaborative Document Versioning & Audit Platform</p>
-//         </div>
-
-//         <div className="mode-toggle-tabs">
-//           <button
-//             type="button"
-//             className={`tab-btn ${mode === 'login' ? 'active' : ''}`}
-//             onClick={() => { setMode('login'); setValidationError(''); }}
-//           >
-//             Sign In
-//           </button>
-//           <button
-//             type="button"
-//             className={`tab-btn ${mode === 'register' ? 'active' : ''}`}
-//             onClick={() => { setMode('register'); setValidationError(''); }}
-//           >
-//             Register
-//           </button>
-//         </div>
-
-//         {(validationError || error) && (
-//           <div className="form-error-banner" role="alert">
-//             <span>⚠️ {validationError || error}</span>
-//           </div>
-//         )}
-
-//         <form onSubmit={handleSubmit} className="auth-form">
-//           <div className="form-group">
-//             <label htmlFor="login-username">Username</label>
-//             <input
-//               id="login-username"
-//               type="text"
-//               className="form-input"
-//               value={username}
-//               onChange={(e) => setUsername(e.target.value)}
-//               placeholder="Enter your username"
-//               autoComplete="username"
-//               required
-//             />
-//           </div>
-
-//           {mode === 'register' && (
-//             <div className="form-group">
-//               <label htmlFor="login-email">Email</label>
-//               <input
-//                 id="login-email"
-//                 type="email"
-//                 className="form-input"
-//                 value={email}
-//                 onChange={(e) => setEmail(e.target.value)}
-//                 placeholder="name@enterprise.com"
-//                 autoComplete="email"
-//                 required
-//               />
-//             </div>
-//           )}
-
-//           <div className="form-group">
-//             <label htmlFor="login-password">Password</label>
-//             <div className="password-input-container">
-//               <input
-//                 id="login-password"
-//                 type={showPassword ? 'text' : 'password'}
-//                 className="form-input"
-//                 value={password}
-//                 onChange={(e) => setPassword(e.target.value)}
-//                 placeholder="Minimum 8 characters"
-//                 autoComplete="current-password"
-//                 required
-//               />
-//               <button
-//                 type="button"
-//                 className="password-toggle-btn"
-//                 onClick={() => setShowPassword((prev) => !prev)}
-//                 aria-label={showPassword ? 'Hide secret' : 'Reveal secret'}
-//               >
-//                 {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-//               </button>
-//             </div>
-
-//             {/* Live Password Strength Indicator */}
-//             {password && (
-//               <div className="password-strength-container">
-//                 <div className="password-strength-bars">
-//                   <div className={`password-strength-segment ${strength.score >= 1 ? strength.colorClass : ''}`} />
-//                   <div className={`password-strength-segment ${strength.score >= 2 ? strength.colorClass : ''}`} />
-//                   <div className={`password-strength-segment ${strength.score >= 3 ? strength.colorClass : ''}`} />
-//                 </div>
-//                 <span className="password-strength-label">
-//                   Security: {strength.label}
-//                 </span>
-//               </div>
-//             )}
-//           </div>
-
-//           {mode === 'login' && (
-//             <div className="login-options-row">
-//               <label className="checkbox-label">
-//                 <input
-//                   type="checkbox"
-//                   checked={rememberMe}
-//                   onChange={(e) => setRememberMe(e.target.checked)}
-//                 />
-//                 <span>Remember me</span>
-//               </label>
-//               <a href="#forgot" className="forgot-password-link" onClick={(e) => { e.preventDefault(); alert('Please contact your platform director for credential recovery.'); }}>
-//                 Forgot Password?
-//               </a>
-//             </div>
-//           )}
-
-//           {mode === 'register' && (
-//             <div className="form-group">
-//               <label htmlFor="login-role">Platform Role</label>
-//               <select
-//                 id="login-role"
-//                 className="form-select"
-//                 value={role}
-//                 onChange={(e) => setRole(e.target.value)}
-//               >
-//                 <option value="CONTENT_CREATOR">CONTENT_CREATOR</option>
-//                 <option value="QUALITY_REVIEWER">QUALITY_REVIEWER</option>
-//                 <option value="GUEST_OBSERVER">GUEST_OBSERVER</option>
-//                 <option value="PROJECT_DIRECTOR">PROJECT_DIRECTOR</option>
-//               </select>
-//             </div>
-//           )}
-
-//           <button
-//             id="login-submit"
-//             type="submit"
-//             className="btn-submit"
-//             disabled={loading || submitting}
-//           >
-//             {submitting ? 'Creating Account...' : (loading ? 'Authenticating...' : (mode === 'login' ? 'Sign In' : 'Create Account'))}
-//           </button>
-//         </form>
-
-//         <div className="demo-accounts-section">
-//           <h4>Demo accounts:</h4>
-//           <div className="demo-accounts-grid">
-//             {DEMO_ACCOUNTS.map((acc) => (
-//               <button
-//                 key={acc.role}
-//                 type="button"
-//                 className="demo-chip"
-//                 onClick={() => handleFillDemo(acc)}
-//                 title={`Click to fill: ${acc.username} / ${acc.password}`}
-//               >
-//                 <span className="demo-chip-role">{acc.label}</span>
-//                 <span className="demo-chip-user">{acc.username}</span>
-//               </button>
-//             ))}
-//           </div>
-//         </div>
-//       </div>
-//     </div>
-//   );
-// };
-
-// export default Login;
-
 import React, { useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
-import { Eye, EyeOff, ShieldCheck, Lock, User, Mail } from 'lucide-react';
-import { loginUser, logout } from '../store/slices/authSlice';
-import authService from '../services/authService';
-import { showNotification } from './NotificationStack';
+import { loginUser, registerUser, clearAuthError } from '../store/slices/authSlice';
 
-const DEMO_ACCOUNTS = [
-  { role: 'PROJECT_DIRECTOR', username: 'director', password: 'director123', label: 'Director' },
-  { role: 'CONTENT_CREATOR', username: 'creator', password: 'creator123', label: 'Creator' },
-  { role: 'QUALITY_REVIEWER', username: 'reviewer', password: 'reviewer123', label: 'Reviewer' },
-  { role: 'GUEST_OBSERVER', username: 'guest', password: 'guest123', label: 'Guest' }
-];
-
-const Login = () => {
-  const dispatch = useDispatch();
-  const navigate = useNavigate();
-  const { loading, error } = useSelector((state) => state.auth || {});
-
-  const [mode, setMode] = useState('login'); // 'login' | 'register'
+export default function Login() {
+  const [mode, setMode] = useState('login');
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [role, setRole] = useState('CONTENT_CREATOR');
-  const [showPassword, setShowPassword] = useState(false);
-  const [rememberMe, setRememberMe] = useState(true);
-  const [validationError, setValidationError] = useState('');
-  const [submitting, setSubmitting] = useState(false);
 
-  const handleFillDemo = (demo) => {
-    setUsername(demo.username);
-    setPassword(demo.password);
-    setValidationError('');
-  };
-
-  const getPasswordStrength = (pass) => {
-    if (!pass) return { score: 0, label: '', colorClass: '' };
-    let score = 0;
-    if (pass.length >= 8) score += 1;
-    if (/[A-Z]/.test(pass) && /[a-z]/.test(pass)) score += 1;
-    if (/\d/.test(pass) || /[^A-Za-z0-9]/.test(pass)) score += 1;
-
-    if (score === 1) return { score: 1, label: 'Weak', colorClass: 'strength-weak' };
-    if (score === 2) return { score: 2, label: 'Medium', colorClass: 'strength-medium' };
-    return { score: 3, label: 'Strong', colorClass: 'strength-strong' };
-  };
-
-  const strength = getPasswordStrength(password);
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const { loading, error } = useSelector((state) => state.auth);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setValidationError('');
-
-    if (!username.trim()) {
-      setValidationError('Username is required.');
-      return;
-    }
-
-    if (password.length < 8) {
-      setValidationError('Password must be at least 8 characters long.');
-      return;
-    }
-
-    if (mode === 'register') {
-      if (!email.trim()) {
-        setValidationError('Email is required.');
-        return;
-      }
-      try {
-        setSubmitting(true);
-        await authService.register({ username, email, password, role });
-        dispatch(logout());
-        setUsername('');
-        setEmail('');
-        setPassword('');
-        setValidationError('');
-        setMode('login');
-        showNotification('Account created successfully. Please sign in.', 'success');
-      } catch (err) {
-        setValidationError(err.response?.data?.message || err.message || 'Registration failed');
-      } finally {
-        setSubmitting(false);
-      }
-    } else {
+    dispatch(clearAuthError());
+    if (mode === 'login') {
       const res = await dispatch(loginUser({ username, password }));
-      if (!res.error) {
-        navigate('/');
-      }
+      if (!res.error) navigate('/');
+    } else {
+      const res = await dispatch(registerUser({ username, email, password, role }));
+      if (!res.error) navigate('/');
     }
   };
 
   return (
-    <div className="login-container">
-      <div className="login-card">
-        <div className="login-header">
-          <div className="login-security-indicator">
-            <ShieldCheck size={14} />
-            <span>256-Bit Encrypted Perimeter</span>
+    <div style={{ minHeight: '80vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' }}>
+      <div
+        style={{
+          maxWidth: '440px',
+          width: '100%',
+          background: '#ffffff',
+          borderRadius: '16px',
+          padding: '36px',
+          boxShadow: '0 10px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.04)',
+          border: '1px solid #e2e8f0',
+        }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '20px' }}>
+          <div
+            style={{
+              width: '44px',
+              height: '44px',
+              borderRadius: '10px',
+              background: '#4f46e5',
+              color: '#fff',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              fontWeight: 800,
+              fontSize: '20px',
+            }}
+          >
+            DD
           </div>
           <div>
-            <div className="logo-badge">DD</div>
+            <h2 style={{ margin: 0, fontSize: '20px', fontWeight: 700, color: '#0f172a' }}>
+              Sign in to DraftDash
+            </h2>
+            <p style={{ margin: 0, fontSize: '13px', color: '#64748b' }}>
+              Collaborative versioning platform
+            </p>
           </div>
-          <h2>Sign in to DraftDash</h2>
-          <p className="login-subtitle">Collaborative Document Versioning & Audit Platform</p>
         </div>
 
-        <div className="mode-toggle-tabs">
+        {error && (
+          <div className="form-error-banner" style={{ background: '#fef2f2', color: '#dc2626', padding: '10px', borderRadius: '6px', marginBottom: '16px', fontSize: '14px' }}>
+            {error}
+          </div>
+        )}
+
+        <div style={{ display: 'flex', borderBottom: '1px solid #e2e8f0', marginBottom: '20px' }}>
           <button
             type="button"
-            className={`tab-btn ${mode === 'login' ? 'active' : ''}`}
-            onClick={() => { setMode('login'); setValidationError(''); }}
+            onClick={() => setMode('login')}
+            style={{
+              flex: 1,
+              padding: '10px',
+              border: 'none',
+              background: 'none',
+              borderBottom: mode === 'login' ? '2px solid #4f46e5' : 'none',
+              color: mode === 'login' ? '#4f46e5' : '#64748b',
+              fontWeight: 600,
+              cursor: 'pointer',
+            }}
           >
             Sign In
           </button>
           <button
             type="button"
-            className={`tab-btn ${mode === 'register' ? 'active' : ''}`}
-            onClick={() => { setMode('register'); setValidationError(''); }}
+            onClick={() => setMode('register')}
+            style={{
+              flex: 1,
+              padding: '10px',
+              border: 'none',
+              background: 'none',
+              borderBottom: mode === 'register' ? '2px solid #4f46e5' : 'none',
+              color: mode === 'register' ? '#4f46e5' : '#64748b',
+              fontWeight: 600,
+              cursor: 'pointer',
+            }}
           >
             Register
           </button>
         </div>
 
-        {(validationError || error) && (
-          <div className="form-error-banner" role="alert">
-            <span>⚠️ {validationError || error}</span>
-          </div>
-        )}
-
-        <form onSubmit={handleSubmit} className="auth-form">
-          <div className="form-group">
-            <label htmlFor="login-username">Username</label>
+        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+          <div>
+            <label htmlFor="login-username" style={{ display: 'block', fontSize: '13px', fontWeight: 600, color: '#334155', marginBottom: '6px' }}>
+              Username
+            </label>
             <input
               id="login-username"
               type="text"
-              className="form-input"
+              required
               value={username}
               onChange={(e) => setUsername(e.target.value)}
-              placeholder="Enter your username"
-              autoComplete="username"
-              required
+              placeholder="e.g. director"
+              style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '14px' }}
             />
           </div>
 
           {mode === 'register' && (
-            <div className="form-group">
-              <label htmlFor="login-email">Email</label>
+            <div>
+              <label htmlFor="login-email" style={{ display: 'block', fontSize: '13px', fontWeight: 600, color: '#334155', marginBottom: '6px' }}>
+                Email
+              </label>
               <input
                 id="login-email"
                 type="email"
-                className="form-input"
+                required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="name@enterprise.com"
-                autoComplete="email"
-                required
+                placeholder="name@draftdash.com"
+                style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '14px' }}
               />
             </div>
           )}
 
-          <div className="form-group">
-            <div className="label-with-action">
-              <label htmlFor="login-password">Password</label>
-              <button
-                type="button"
-                className="label-action-btn"
-                onClick={() => setShowPassword((prev) => !prev)}
-                aria-label={showPassword ? 'Hide secret' : 'Reveal secret'}
-              >
-                {showPassword ? <EyeOff size={13} /> : <Eye size={13} />}
-                <span>{showPassword ? 'Hide' : 'Show'}</span>
-              </button>
-            </div>
-            <div className="password-input-container">
-              <input
-                id="login-password"
-                type={showPassword ? 'text' : 'password'}
-                className="form-input"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Minimum 8 characters"
-                autoComplete="current-password"
-                required
-              />
-            </div>
-
-            {/* Live Password Strength Indicator */}
-            {password && (
-              <div className="password-strength-container">
-                <div className="password-strength-bars">
-                  <div className={`password-strength-segment ${strength.score >= 1 ? strength.colorClass : ''}`} />
-                  <div className={`password-strength-segment ${strength.score >= 2 ? strength.colorClass : ''}`} />
-                  <div className={`password-strength-segment ${strength.score >= 3 ? strength.colorClass : ''}`} />
-                </div>
-                <span className="password-strength-label">
-                  Security: {strength.label}
-                </span>
-              </div>
-            )}
+          <div>
+            <label htmlFor="login-password" style={{ display: 'block', fontSize: '13px', fontWeight: 600, color: '#334155', marginBottom: '6px' }}>
+              Password
+            </label>
+            <input
+              id="login-password"
+              type="password"
+              required
+              placeholder="Minimum 8 characters"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '14px' }}
+            />
           </div>
 
-          {mode === 'login' && (
-            <div className="login-options-row">
-              <label className="checkbox-label">
-                <input
-                  type="checkbox"
-                  checked={rememberMe}
-                  onChange={(e) => setRememberMe(e.target.checked)}
-                />
-                <span>Remember me</span>
-              </label>
-              <a href="#forgot" className="forgot-password-link" onClick={(e) => { e.preventDefault(); alert('Please contact your platform director for credential recovery.'); }}>
-                Forgot Password?
-              </a>
-            </div>
-          )}
-
           {mode === 'register' && (
-            <div className="form-group">
-              <label htmlFor="login-role">Platform Role</label>
+            <div>
+              <label htmlFor="login-role" style={{ display: 'block', fontSize: '13px', fontWeight: 600, color: '#334155', marginBottom: '6px' }}>
+                Platform Role
+              </label>
               <select
                 id="login-role"
-                className="form-select"
                 value={role}
                 onChange={(e) => setRole(e.target.value)}
+                style={{ width: '100%', padding: '10px 12px', borderRadius: '8px', border: '1px solid #cbd5e1', fontSize: '14px' }}
               >
                 <option value="CONTENT_CREATOR">CONTENT_CREATOR</option>
                 <option value="QUALITY_REVIEWER">QUALITY_REVIEWER</option>
@@ -502,33 +177,33 @@ const Login = () => {
           <button
             id="login-submit"
             type="submit"
-            className="btn-submit"
-            disabled={loading || submitting}
+            disabled={loading}
+            style={{
+              padding: '12px',
+              borderRadius: '8px',
+              background: '#4f46e5',
+              color: '#fff',
+              border: 'none',
+              fontWeight: 600,
+              fontSize: '15px',
+              cursor: loading ? 'not-allowed' : 'pointer',
+              marginTop: '8px',
+            }}
           >
-            {submitting ? 'Creating Account...' : (loading ? 'Authenticating...' : (mode === 'login' ? 'Sign In' : 'Create Account'))}
+            {loading ? 'Please wait...' : mode === 'login' ? 'Sign In to DraftDash' : 'Create Account'}
           </button>
         </form>
 
-        <div className="demo-accounts-section">
-          <h4>Demo accounts:</h4>
-          <div className="demo-accounts-grid">
-            {DEMO_ACCOUNTS.map((acc) => (
-              <button
-                key={acc.role}
-                type="button"
-                className="demo-chip"
-                onClick={() => handleFillDemo(acc)}
-                title={`Click to fill: ${acc.username} / ${acc.password}`}
-              >
-                <span className="demo-chip-role">{acc.label}</span>
-                <span className="demo-chip-user">{acc.username}</span>
-              </button>
-            ))}
-          </div>
+        <div style={{ marginTop: '24px', paddingTop: '16px', borderTop: '1px solid #f1f5f9', fontSize: '13px', color: '#64748b' }}>
+          <strong style={{ color: '#0f172a' }}>Demo accounts:</strong>
+          <ul style={{ margin: '6px 0 0 0', paddingLeft: '18px', lineHeight: '1.6' }}>
+            <li><code>director</code> / <code>director123</code> (Project Director)</li>
+            <li><code>creator</code> / <code>creator123</code> (Content Creator)</li>
+            <li><code>reviewer</code> / <code>reviewer123</code> (Quality Reviewer)</li>
+            <li><code>guest</code> / <code>guest123</code> (Guest Observer)</li>
+          </ul>
         </div>
       </div>
     </div>
   );
-};
-
-export default Login;
+}
