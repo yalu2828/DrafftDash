@@ -280,6 +280,7 @@ package com.example.demo.controller;
 import com.example.demo.dto.DocumentRequestDto;
 import com.example.demo.dto.DocumentResponseDto;
 import com.example.demo.dto.VersionResponseDto;
+import com.example.demo.exception.ResourceNotFoundException;
 import com.example.demo.service.DocumentService;
 import com.example.demo.service.VersionService;
 import jakarta.validation.Valid;
@@ -290,6 +291,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/documents")
@@ -321,6 +323,30 @@ public class DocumentController {
     public ResponseEntity<DocumentResponseDto> getById(@PathVariable Long id) {
         return ResponseEntity.ok(documentService.getDocumentById(id));
     }
+    // =====================================================
+// COMPATIBILITY METHODS (For DocumentController)
+// =====================================================
+
+@Transactional(readOnly = true)
+public List<DocumentResponseDto> getAllDocuments(Long workspaceId) {
+
+    List<Document> docs = (workspaceId == null)
+            ? documentRepository.findAll()
+            : documentRepository.findByWorkspaceId(workspaceId);
+
+    return docs.stream()
+            .map(this::mapToDto)
+            .collect(Collectors.toList());
+}
+
+@Transactional(readOnly = true)
+public DocumentResponseDto getDocumentById(Long id) {
+
+    Document document = documentRepository.findById(id)
+            .orElseThrow(() -> new ResourceNotFoundException("Document not found"));
+
+    return mapToDto(document);
+}
 
     @PutMapping("/{id}")
     @PreAuthorize("hasAuthority('CONTENT_CREATOR') or hasAuthority('PROJECT_DIRECTOR')")
