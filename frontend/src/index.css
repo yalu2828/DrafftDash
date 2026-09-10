@@ -1,25 +1,33 @@
 ﻿@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
 :root {
-  --bg-primary: #0b0f19;
+  --bg-primary: #080c16;
   --card-bg: #0f172a;
+  --card-subtle: #1e293b;
   --text-primary: #f8fafc;
   --text-secondary: #94a3b8;
+  --text-muted: #64748b;
   --border-color: #1e293b;
   --input-bg: #0b0f19;
   --input-border: #334155;
-  --btn-secondary-bg: #1e293b;
+  --accent-color: #4f46e5;
+  --table-header-bg: #0b0f19;
+  --table-border: #1e293b;
 }
 
 body.theme-light {
   --bg-primary: #f8fafc;
   --card-bg: #ffffff;
+  --card-subtle: #f1f5f9;
   --text-primary: #0f172a;
-  --text-secondary: #64748b;
+  --text-secondary: #475569;
+  --text-muted: #94a3b8;
   --border-color: #e2e8f0;
-  --input-bg: #f8fafc;
+  --input-bg: #ffffff;
   --input-border: #cbd5e1;
-  --btn-secondary-bg: #f1f5f9;
+  --accent-color: #4f46e5;
+  --table-header-bg: #f1f5f9;
+  --table-border: #e2e8f0;
 }
 
 * {
@@ -33,4 +41,19 @@ body {
   background-color: var(--bg-primary);
   color: var(--text-primary);
   transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+/* Global table & container styling */
+table {
+  color: var(--text-primary);
+}
+
+th {
+  background-color: var(--table-header-bg);
+  color: var(--text-secondary);
+}
+
+td {
+  border-color: var(--table-border);
+  color: var(--text-primary);
 }

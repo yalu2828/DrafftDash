@@ -11,10 +11,10 @@ import RecentActivity from './RecentActivity';
 export default function Dashboard() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const { username, role } = useSelector((state) => state.auth);
-  const workspaces = useSelector((state) => state.workspaces.items);
-  const documents = useSelector((state) => state.documents.items);
-  const reviews = useSelector((state) => state.reviews.items);
+  const { username, role } = useSelector((state) => state.auth || {});
+  const workspaces = useSelector((state) => state.workspaces?.items || []);
+  const documents = useSelector((state) => state.documents?.items || []);
+  const reviews = useSelector((state) => state.reviews?.items || []);
 
   useEffect(() => {
     dispatch(fetchWorkspaces());
@@ -29,10 +29,10 @@ export default function Dashboard() {
   return (
     <div style={{ maxWidth: '1280px', margin: '32px auto', padding: '0 24px' }}>
       <div style={{ marginBottom: '24px' }}>
-        <h1 style={{ margin: 0, fontSize: '26px', fontWeight: 800, color: '#0f172a' }}>
+        <h1 style={{ margin: 0, fontSize: '26px', fontWeight: 800, color: 'var(--text-primary)' }}>
           Welcome, {username || 'Operator'}
         </h1>
-        <p style={{ margin: '4px 0 0 0', fontSize: '14px', color: '#64748b' }}>
+        <p style={{ margin: '4px 0 0 0', fontSize: '14px', color: 'var(--text-secondary)' }}>
           Real-time collaborative documentation control and quality telemetry.
         </p>
       </div>
@@ -43,12 +43,21 @@ export default function Dashboard() {
         <div>
           <StatusDistributionBar documents={documents} />
 
-          <div style={{ background: '#fff', borderRadius: '12px', border: '1px solid #e2e8f0', padding: '20px' }}>
+          <div
+            style={{
+              background: 'var(--card-bg)',
+              borderRadius: '12px',
+              border: '1px solid var(--border-color)',
+              padding: '20px',
+            }}
+          >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-              <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 700, color: '#0f172a' }}>Active Workspaces</h3>
+              <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 700, color: 'var(--text-primary)' }}>
+                Active Workspaces
+              </h3>
               <button
                 onClick={() => navigate('/workspaces')}
-                style={{ background: 'none', border: 'none', color: '#4f46e5', fontWeight: 600, fontSize: '13px', cursor: 'pointer' }}
+                style={{ background: 'none', border: 'none', color: '#818cf8', fontWeight: 600, fontSize: '13px', cursor: 'pointer' }}
               >
                 View all →
               </button>
@@ -61,13 +70,13 @@ export default function Dashboard() {
                   style={{
                     padding: '14px',
                     borderRadius: '8px',
-                    border: '1px solid #e2e8f0',
+                    border: '1px solid var(--border-color)',
                     cursor: 'pointer',
-                    background: '#f8fafc',
+                    background: 'var(--card-subtle)',
                   }}
                 >
-                  <strong style={{ fontSize: '14px', color: '#0f172a', display: 'block' }}>{ws.name}</strong>
-                  <span style={{ fontSize: '12px', color: '#64748b' }}>Max {ws.capacityLimit} members</span>
+                  <strong style={{ fontSize: '14px', color: 'var(--text-primary)', display: 'block' }}>{ws.name}</strong>
+                  <span style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>Max {ws.capacityLimit} members</span>
                 </div>
               ))}
             </div>
