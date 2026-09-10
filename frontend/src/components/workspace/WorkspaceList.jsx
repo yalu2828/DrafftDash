@@ -1,345 +1,91 @@
-// import React, { useState, useEffect, useMemo } from 'react';
-// import { useSelector, useDispatch } from 'react-redux';
-// import { useNavigate, Link } from 'react-router-dom';
-// import axios from 'axios';
-// import { archiveWorkspace } from '../../store/slices/workspaceSlice';
-// import SearchFilterBar from '../common/SearchFilterBar';
-// import EmptyState from '../common/EmptyState';
-// import ErrorHandler from '../ErrorHandler';
-// import CapacityBar from '../common/CapacityBar';
-// import WorkspaceForm from './WorkspaceForm';
-// import { showNotification } from '../NotificationStack';
-
-// const WorkspaceList = () => {
-//   const dispatch = useDispatch();
-//   const navigate = useNavigate();
-//   const { role } = useSelector((state) => state.auth || {});
-
-//   const [workspaces, setWorkspaces] = useState([]);
-//   const [loading, setLoading] = useState(true);
-//   const [error, setError] = useState(null);
-//   const [search, setSearch] = useState('');
-//   const [statusFilter, setStatusFilter] = useState('');
-//   const [isFormOpen, setIsFormOpen] = useState(false);
-
-//   const canCreate = role === 'PROJECT_DIRECTOR';
-//   const isDirector = role === 'PROJECT_DIRECTOR';
-
-//   const loadWorkspaces = async () => {
-//     setLoading(true);
-//     setError(null);
-//     try {
-//       const res = await axios.get('/api/workspaces');
-//       setWorkspaces(Array.isArray(res.data) ? res.data : []);
-//     } catch (err) {
-//       setError(err.response?.data?.message || 'Failed to load workspaces.');
-//     } finally {
-//       setLoading(false);
-//     }
-//   };
-
-//   useEffect(() => {
-//     loadWorkspaces();
-//   }, []);
-
-//   const filteredWorkspaces = useMemo(() => {
-//     return workspaces.filter((ws) => {
-//       const matchesSearch = !search || ws.name?.toLowerCase().includes(search.toLowerCase());
-//       const matchesStatus = !statusFilter || ws.status === statusFilter;
-//       return matchesSearch && matchesStatus;
-//     });
-//   }, [workspaces, search, statusFilter]);
-
-//   const handleArchive = async (id, name) => {
-//     if (window.confirm(`Are you sure you want to archive workspace "${name}"?`)) {
-//       try {
-//         await dispatch(archiveWorkspace(id)).unwrap();
-//         showNotification(`Workspace "${name}" archived.`, 'success');
-//         loadWorkspaces();
-//       } catch (err) {
-//         setError(err?.message || 'Failed to archive workspace');
-//       }
-//     }
-//   };
-
-//   return (
-//     <div className="workspace-list-container">
-//       <div className="page-header">
-//         <div>
-//           <h1 className="page-title">Workspaces</h1>
-//           <p className="page-subtitle">Collaborative spaces for team documentation</p>
-//         </div>
-
-//         {canCreate && (
-//           <button
-//             type="button"
-//             className="btn-primary"
-//             onClick={() => setIsFormOpen(true)}
-//           >
-//             + New Workspace
-//           </button>
-//         )}
-//       </div>
-
-//       <ErrorHandler message={error} onDismiss={() => setError(null)} />
-
-//       <SearchFilterBar
-//         searchValue={search}
-//         statusValue={statusFilter}
-//         onSearchChange={setSearch}
-//         onStatusChange={setStatusFilter}
-//         onClear={() => {
-//           setSearch('');
-//           setStatusFilter('');
-//         }}
-//         searchPlaceholder="Search by workspace name..."
-//       />
-
-//       {loading && (
-//         <div className="loading-state">
-//           <div className="spinner" />
-//           <span>Loading workspaces...</span>
-//         </div>
-//       )}
-
-//       {!loading && filteredWorkspaces.length === 0 && (
-//         <EmptyState
-//           title="No workspaces found"
-//           description="Create your first collaborative workspace."
-//           ctaLabel={canCreate ? '+ New Workspace' : undefined}
-//           onCta={canCreate ? () => setIsFormOpen(true) : undefined}
-//         />
-//       )}
-
-//       {!loading && filteredWorkspaces.length > 0 && (
-//         <div className="workspace-grid">
-//           {filteredWorkspaces.map((ws) => (
-//             <div key={ws.id} className="workspace-card">
-//               <div className="ws-card-header">
-//                 <span className={`status-badge status-${ws.status?.toLowerCase() || 'active'}`}>
-//                   {ws.status || 'ACTIVE'}
-//                 </span>
-//                 <span className="ws-owner">Owner: @{ws.ownerUsername || 'director'}</span>
-//               </div>
-
-//               <h3 className="ws-name">
-//                 <Link to={`/workspaces/${ws.id}`} className="workspace-link">
-//                   {ws.name}
-//                 </Link>
-//               </h3>
-
-//               <p className="ws-description">
-//                 {ws.description || 'No description provided.'}
-//               </p>
-
-//               <div className="ws-capacity-wrap">
-//                 <CapacityBar
-//                   current={ws.memberCount || 1}
-//                   limit={ws.capacityLimit || 10}
-//                 />
-//               </div>
-
-//               <div className="ws-card-footer">
-//                 <Link to={`/documents?workspaceId=${ws.id}`} className="btn-secondary btn-sm">
-//                   View Documents
-//                 </Link>
-
-//                 {isDirector && ws.status !== 'ARCHIVED' && (
-//                   <button
-//                     type="button"
-//                     className="btn-danger btn-sm"
-//                     onClick={() => handleArchive(ws.id, ws.name)}
-//                   >
-//                     Archive
-//                   </button>
-//                 )}
-//               </div>
-//             </div>
-//           ))}
-//         </div>
-//       )}
-
-//       {isFormOpen && (
-//         <WorkspaceForm
-//           onClose={() => setIsFormOpen(false)}
-//           onCreated={loadWorkspaces}
-//         />
-//       )}
-//     </div>
-//   );
-// };
-
-// export default WorkspaceList;
-
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
-import { useNavigate, Link } from 'react-router-dom';
-import axios from 'axios';
-import { archiveWorkspace } from '../../store/slices/workspaceSlice';
+import { useNavigate } from 'react-router-dom';
+import { fetchWorkspaces, archiveWorkspace, setWorkspaceSearch, setWorkspaceFilter } from '../../store/slices/workspaceSlice';
 import SearchFilterBar from '../common/SearchFilterBar';
-import EmptyState from '../common/EmptyState';
-import ErrorHandler from '../ErrorHandler';
 import CapacityBar from '../common/CapacityBar';
 import WorkspaceForm from './WorkspaceForm';
-import { showNotification } from '../NotificationStack';
 
-const WorkspaceList = () => {
+export default function WorkspaceList() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const { role } = useSelector((state) => state.auth || {});
-
-  const [workspaces, setWorkspaces] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-  const [search, setSearch] = useState('');
-  const [statusFilter, setStatusFilter] = useState('');
-  const [isFormOpen, setIsFormOpen] = useState(false);
-
-  const canCreate = role === 'PROJECT_DIRECTOR';
-  const isDirector = role === 'PROJECT_DIRECTOR';
-
-  const loadWorkspaces = async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const res = await axios.get('/api/workspaces');
-      setWorkspaces(Array.isArray(res.data) ? res.data : []);
-    } catch (err) {
-      setError(err.response?.data?.message || 'Failed to load workspaces.');
-    } finally {
-      setLoading(false);
-    }
-  };
+  const { role } = useSelector((state) => state.auth);
+  const { items, searchQuery, filterByStatus, loading } = useSelector((state) => state.workspaces);
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
   useEffect(() => {
-    loadWorkspaces();
-  }, []);
+    dispatch(fetchWorkspaces());
+  }, [dispatch]);
 
-  const filteredWorkspaces = useMemo(() => {
-    return workspaces.filter((ws) => {
-      const matchesSearch = !search || ws.name?.toLowerCase().includes(search.toLowerCase());
-      const matchesStatus = !statusFilter || ws.status === statusFilter;
-      return matchesSearch && matchesStatus;
-    });
-  }, [workspaces, search, statusFilter]);
+  const canCreate = role === 'PROJECT_DIRECTOR' || role === 'CONTENT_CREATOR';
+  const isDirector = role === 'PROJECT_DIRECTOR';
 
-  const handleArchive = async (id, name) => {
-    if (window.confirm(`Are you sure you want to archive workspace "${name}"?`)) {
-      try {
-        await dispatch(archiveWorkspace(id)).unwrap();
-        showNotification(`Workspace "${name}" archived.`, 'success');
-        loadWorkspaces();
-      } catch (err) {
-        setError(err?.message || 'Failed to archive workspace');
-      }
-    }
-  };
+  const filtered = (items || []).filter((ws) => {
+    const matchesSearch = !searchQuery || ws.name?.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesStatus = !filterByStatus || ws.status === filterByStatus;
+    return matchesSearch && matchesStatus;
+  });
 
   return (
-    <div className="workspace-list-container">
-      <div className="page-header">
+    <div style={{ maxWidth: '1280px', margin: '32px auto', padding: '0 24px' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <div>
-          <h1 className="page-title">Workspaces</h1>
-          <p className="page-subtitle">Collaborative spaces for team documentation</p>
+          <h1 style={{ margin: 0, fontSize: '24px', fontWeight: 800 }}>Workspaces</h1>
+          <p style={{ margin: '4px 0 0 0', fontSize: '14px', color: '#64748b' }}>Project scopes, capacity limits, and member controls.</p>
         </div>
-
         {canCreate && (
           <button
-            type="button"
-            className="btn-primary"
-            onClick={() => setIsFormOpen(true)}
+            onClick={() => setIsModalOpen(true)}
+            style={{ padding: '10px 18px', borderRadius: '8px', background: '#4f46e5', color: '#fff', border: 'none', fontWeight: 600, cursor: 'pointer' }}
           >
             + New Workspace
           </button>
         )}
       </div>
 
-      <ErrorHandler message={error} onDismiss={() => setError(null)} />
-
       <SearchFilterBar
-        searchValue={search}
-        statusValue={statusFilter}
-        onSearchChange={setSearch}
-        onStatusChange={setStatusFilter}
+        searchValue={searchQuery}
+        onSearchChange={(v) => dispatch(setWorkspaceSearch(v))}
+        statusValue={filterByStatus}
+        onStatusChange={(v) => dispatch(setWorkspaceFilter(v))}
         onClear={() => {
-          setSearch('');
-          setStatusFilter('');
+          dispatch(setWorkspaceSearch(''));
+          dispatch(setWorkspaceFilter(''));
         }}
-        searchPlaceholder="Search by workspace name..."
       />
 
-      {loading && (
-        <div className="loading-state">
-          <div className="spinner" />
-          <span>Loading workspaces...</span>
-        </div>
-      )}
-
-      {!loading && filteredWorkspaces.length === 0 && (
-        <EmptyState
-          title="No workspaces found"
-          description="Create your first collaborative workspace."
-          ctaLabel={canCreate ? '+ New Workspace' : undefined}
-          onCta={canCreate ? () => setIsFormOpen(true) : undefined}
-        />
-      )}
-
-      {!loading && filteredWorkspaces.length > 0 && (
-        <div className="workspace-grid">
-          {filteredWorkspaces.map((ws) => (
-            <div key={ws.id} className="workspace-card">
-              <div className="ws-card-header">
-                <span className={`status-badge status-${ws.status?.toLowerCase() || 'active'}`}>
-                  {ws.status || 'ACTIVE'}
-                </span>
-                <span className="ws-owner">Owner: @{ws.ownerUsername || 'director'}</span>
-              </div>
-
-              <h3 className="ws-name">
-                <Link to={`/workspaces/${ws.id}`} className="workspace-link">
-                  {ws.name}
-                </Link>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '20px', marginTop: '20px' }}>
+        {filtered.map((ws) => (
+          <div key={ws.id} style={{ background: '#fff', borderRadius: '12px', border: '1px solid #e2e8f0', padding: '20px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+              <h3
+                onClick={() => navigate(`/documents?workspaceId=${ws.id}`)}
+                style={{ margin: 0, fontSize: '16px', fontWeight: 700, color: '#4f46e5', cursor: 'pointer' }}
+              >
+                {ws.name}
               </h3>
-
-              <p className="ws-description">
-                {ws.description || 'No description provided.'}
-              </p>
-
-              <div className="ws-capacity-wrap">
-                <CapacityBar
-                  current={ws.memberCount || 1}
-                  limit={ws.capacityLimit || 10}
-                />
-              </div>
-
-              <div className="ws-card-footer">
-                <Link to={`/documents?workspaceId=${ws.id}`} className="btn-secondary btn-sm">
-                  View Documents
-                </Link>
-
-                {isDirector && ws.status !== 'ARCHIVED' && (
-                  <button
-                    type="button"
-                    className="btn-danger btn-sm"
-                    onClick={() => handleArchive(ws.id, ws.name)}
-                  >
-                    Archive
-                  </button>
-                )}
-              </div>
+              <span style={{ fontSize: '11px', fontWeight: 700, padding: '2px 8px', borderRadius: '12px', background: ws.status === 'ACTIVE' ? '#dcfce7' : '#fee2e2', color: ws.status === 'ACTIVE' ? '#166534' : '#991b1b' }}>
+                {ws.status}
+              </span>
             </div>
-          ))}
-        </div>
-      )}
+            <p style={{ fontSize: '13px', color: '#64748b', margin: '10px 0' }}>{ws.description || 'No description provided.'}</p>
+            <CapacityBar current={1} limit={ws.capacityLimit} />
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '16px', borderTop: '1px solid #f1f5f9', paddingTop: '12px' }}>
+              <span style={{ fontSize: '12px', color: '#94a3b8' }}>Owner: {ws.ownerUsername || 'director'}</span>
+              {isDirector && ws.status === 'ACTIVE' && (
+                <button
+                  onClick={() => dispatch(archiveWorkspace(ws.id))}
+                  style={{ padding: '4px 10px', borderRadius: '6px', background: '#fee2e2', color: '#991b1b', border: 'none', fontSize: '12px', fontWeight: 600, cursor: 'pointer' }}
+                >
+                  Archive
+                </button>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
 
-      {isFormOpen && (
-        <WorkspaceForm
-          onClose={() => setIsFormOpen(false)}
-          onCreated={loadWorkspaces}
-        />
-      )}
+      {isModalOpen && <WorkspaceForm onClose={() => setIsModalOpen(false)} />}
     </div>
   );
-};
-
-export default WorkspaceList;
+}
