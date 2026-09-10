@@ -9,10 +9,16 @@ export default function Navbar() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
-  const [theme, setTheme] = useState(localStorage.getItem('draftdash_theme') || 'dark');
+  const [theme, setTheme] = useState(() => localStorage.getItem('draftdash_theme') || 'dark');
 
   useEffect(() => {
-    document.body.className = theme === 'dark' ? 'theme-dark' : 'theme-light';
+    if (theme === 'light') {
+      document.documentElement.setAttribute('data-theme', 'light');
+      document.body.className = 'theme-light';
+    } else {
+      document.documentElement.setAttribute('data-theme', 'dark');
+      document.body.className = 'theme-dark';
+    }
     localStorage.setItem('draftdash_theme', theme);
   }, [theme]);
 
@@ -27,25 +33,25 @@ export default function Navbar() {
 
   const navLinkStyle = ({ isActive }) => ({
     textDecoration: 'none',
-    color: isActive ? '#38bdf8' : '#94a3b8',
+    color: isActive ? '#38bdf8' : 'var(--text-secondary, #94a3b8)',
     fontWeight: isActive ? 700 : 500,
     fontSize: '13px',
     padding: '7px 12px',
     borderRadius: '6px',
-    background: isActive ? 'rgba(56, 189, 248, 0.1)' : 'transparent',
-    border: isActive ? '1px solid rgba(56, 189, 248, 0.2)' : '1px solid transparent',
+    background: isActive ? 'rgba(56, 189, 248, 0.12)' : 'transparent',
+    border: isActive ? '1px solid rgba(56, 189, 248, 0.25)' : '1px solid transparent',
     transition: 'all 0.15s ease',
   });
 
   return (
     <header
       style={{
-        background: theme === 'dark' ? '#0f172a' : '#ffffff',
-        borderBottom: theme === 'dark' ? '1px solid #1e293b' : '1px solid #e2e8f0',
+        background: 'var(--nav-bg, #0f172a)',
+        borderBottom: '1px solid var(--border-color, #1e293b)',
         position: 'sticky',
         top: 0,
         zIndex: 100,
-        transition: 'background 0.2s ease',
+        transition: 'background-color 0.25s ease, border-color 0.25s ease',
       }}
     >
       <div
@@ -67,7 +73,7 @@ export default function Navbar() {
                 height: '32px',
                 borderRadius: '8px',
                 background: 'linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%)',
-                color: '#fff',
+                color: '#ffffff',
                 display: 'inline-flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -77,7 +83,14 @@ export default function Navbar() {
             >
               DD
             </span>
-            <span style={{ fontSize: '18px', fontWeight: 800, color: theme === 'dark' ? '#f8fafc' : '#0f172a', letterSpacing: '-0.3px' }}>
+            <span
+              style={{
+                fontSize: '18px',
+                fontWeight: 800,
+                color: 'var(--text-primary, #f8fafc)',
+                letterSpacing: '-0.3px',
+              }}
+            >
               DraftDash
             </span>
           </NavLink>
@@ -105,19 +118,21 @@ export default function Navbar() {
           <button
             type="button"
             onClick={toggleTheme}
-            aria-label="Toggle visual theme"
+            aria-label="Toggle theme"
+            title={`Switch to ${theme === 'dark' ? 'Light' : 'Dark'} mode`}
             style={{
-              background: 'none',
-              border: `1px solid ${theme === 'dark' ? '#334155' : '#cbd5e1'}`,
+              background: 'var(--card-subtle, #1e293b)',
+              border: '1px solid var(--border-color, #334155)',
               borderRadius: '50%',
-              width: '34px',
-              height: '34px',
+              width: '36px',
+              height: '36px',
               cursor: 'pointer',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              fontSize: '16px',
-              color: theme === 'dark' ? '#f8fafc' : '#0f172a',
+              fontSize: '17px',
+              color: 'var(--text-primary, #f8fafc)',
+              transition: 'all 0.2s ease',
             }}
           >
             {theme === 'dark' ? '☀️' : '🌙'}
@@ -125,8 +140,8 @@ export default function Navbar() {
 
           {username && (
             <>
-              <span style={{ fontSize: '13px', color: theme === 'dark' ? '#94a3b8' : '#64748b' }}>
-                Welcome back, <strong style={{ color: theme === 'dark' ? '#f1f5f9' : '#0f172a' }}>{username}</strong>
+              <span style={{ fontSize: '13px', color: 'var(--text-secondary, #94a3b8)' }}>
+                Welcome back, <strong style={{ color: 'var(--text-primary, #f1f5f9)' }}>{username}</strong>
                 <span
                   style={{
                     marginLeft: '8px',
@@ -148,9 +163,9 @@ export default function Navbar() {
                 style={{
                   padding: '6px 14px',
                   borderRadius: '6px',
-                  border: `1px solid ${theme === 'dark' ? '#334155' : '#cbd5e1'}`,
-                  background: theme === 'dark' ? '#1e293b' : '#f8fafc',
-                  color: theme === 'dark' ? '#f8fafc' : '#0f172a',
+                  border: '1px solid var(--border-color, #334155)',
+                  background: 'var(--card-subtle, #1e293b)',
+                  color: 'var(--text-primary, #f8fafc)',
                   fontSize: '13px',
                   fontWeight: 600,
                   cursor: 'pointer',
