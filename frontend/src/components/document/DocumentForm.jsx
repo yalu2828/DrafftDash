@@ -3,6 +3,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import axios from 'axios';
 import { createDocument, updateDocument, fetchDocuments } from '../../store/slices/documentSlice';
 import { saveVersion, fetchVersionHistory } from '../../store/slices/versionSlice';
+import { fetchRecentActivity } from '../../store/slices/auditSlice';
 import { showNotification } from '../NotificationStack';
 
 export default function DocumentForm({ documentToEdit, onClose }) {
@@ -46,8 +47,7 @@ export default function DocumentForm({ documentToEdit, onClose }) {
         .get(`http://localhost:8080/api/versions/document/${documentToEdit.id}`, { headers })
         .then((res) => {
           if (res.data && res.data.length > 0) {
-            const latest = res.data[0];
-            setContent(latest.contentDelta || '');
+            setContent(res.data[0].contentDelta || '');
           }
         })
         .catch(() => {});
@@ -60,16 +60,19 @@ export default function DocumentForm({ documentToEdit, onClose }) {
     const headers = token ? { Authorization: `Bearer ${token}` } : {};
 
     if (documentToEdit) {
-      if (dispatch) {
-        await dispatch(
-          updateDocument({
-            id: documentToEdit.id,
-            dto: { title, workspaceId: documentToEdit.workspaceId },
-          })
-        );
+      const updated = await dispatch(
+        updateDocument({
+          id: documentToEdit.id,
+          dto: { title, workspaceId: documentToEdit.workspaceId },
+        })
+      );
+
+      if (updated?.error) {
+        showNotification(updated.payload || 'Failed to update document', 'error');
+        return;
       }
 
-      // Automatically create a new version whenever the document is edited
+      // Save new version
       const versionPayload = {
         documentId: Number(documentToEdit.id),
         contentDelta: content.trim() ? content : `Updated content for ${title}`,
@@ -79,36 +82,38 @@ export default function DocumentForm({ documentToEdit, onClose }) {
       try {
         await axios.post('http://localhost:8080/api/versions', versionPayload, { headers });
       } catch (_) {
-        if (dispatch) await dispatch(saveVersion(versionPayload));
+        await dispatch(saveVersion(versionPayload));
       }
 
-      if (dispatch) {
-        dispatch(fetchDocuments(documentToEdit.workspaceId));
-        dispatch(fetchVersionHistory(documentToEdit.id));
-      }
-      showNotification('Document updated & new version created automatically.', 'success');
+      dispatch(fetchDocuments(documentToEdit.workspaceId));
+      dispatch(fetchVersionHistory(documentToEdit.id));
+      dispatch(fetchRecentActivity());
+      showNotification('Document updated & version created.', 'success');
     } else {
-      let createdDoc = null;
-      if (dispatch) {
-        createdDoc = await dispatch(createDocument({ title, workspaceId: Number(workspaceId) }));
+      const created = await dispatch(createDocument({ title, workspaceId: Number(workspaceId) }));
+
+      if (created?.error) {
+        showNotification(created.payload || 'Failed to create document', 'error');
+        return;
       }
 
-      const newId = createdDoc?.payload?.id;
+      const newId = created?.payload?.id;
       if (newId) {
         const versionPayload = {
           documentId: Number(newId),
           contentDelta: content.trim() ? content : `Initial content for ${title}`,
           commitMessage: commitMessage.trim() ? commitMessage : 'Initial version v1',
         };
+
         try {
           await axios.post('http://localhost:8080/api/versions', versionPayload, { headers });
         } catch (_) {
-          if (dispatch) await dispatch(saveVersion(versionPayload));
+          await dispatch(saveVersion(versionPayload));
         }
-        if (dispatch) {
-          dispatch(fetchDocuments(workspaceId));
-          dispatch(fetchVersionHistory(newId));
-        }
+
+        dispatch(fetchDocuments(workspaceId));
+        dispatch(fetchVersionHistory(newId));
+        dispatch(fetchRecentActivity());
       }
       showNotification('Document created with version v1.', 'success');
     }
