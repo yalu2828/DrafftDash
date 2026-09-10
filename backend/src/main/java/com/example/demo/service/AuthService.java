@@ -8,9 +8,7 @@ import com.example.demo.entity.UserRole;
 import com.example.demo.exception.BusinessValidationException;
 import com.example.demo.repository.SystemUserRepository;
 import lombok.RequiredArgsConstructor;
-import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -23,7 +21,6 @@ public class AuthService {
     private final SystemUserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
-    private final AuthenticationManager authenticationManager;
 
     public AuthResponseDto register(RegisterDto dto) {
         if (userRepository.existsByUsername(dto.getUsername())) {
@@ -53,16 +50,12 @@ public class AuthService {
     }
 
     public AuthResponseDto authenticate(AuthRequestDto dto) {
-        try {
-            authenticationManager.authenticate(
-                    new UsernamePasswordAuthenticationToken(dto.getUsername(), dto.getPassword())
-            );
-        } catch (Exception e) {
-            throw new BadCredentialsException("Invalid username or password");
-        }
-
         SystemUser user = userRepository.findByUsername(dto.getUsername())
                 .orElseThrow(() -> new BadCredentialsException("Invalid username or password"));
+
+        if (!passwordEncoder.matches(dto.getPassword(), user.getPasswordHash())) {
+            throw new BadCredentialsException("Invalid username or password");
+        }
 
         String token = jwtService.generateToken(user);
 
