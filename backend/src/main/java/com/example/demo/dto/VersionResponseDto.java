@@ -33,6 +33,8 @@ package com.example.demo.dto;
 
 import com.example.demo.entity.ReviewDecision;
 import com.example.demo.entity.VersionStatus;
+import com.example.demo.entity.WorkspaceStatus;
+
 import java.time.LocalDateTime;
 
 public class VersionResponseDto {
@@ -126,7 +128,7 @@ public class VersionResponseDto {
         public Builder contentDelta(String contentDelta) { this.contentDelta = contentDelta; return this; }
         public Builder content(String content) { this.contentDelta = content; return this; }
         public Builder commitMessage(String commitMessage) { this.commitMessage = commitMessage; return this; }
-        public Builder versionStatus(VersionStatus versionStatus) { this.versionStatus = versionStatus; return this; }
+        public Builder versionStatus(WorkspaceStatus active) { this.versionStatus = active; return this; }
         public Builder versionStatus(String statusStr) {
             if (statusStr != null) {
                 try {

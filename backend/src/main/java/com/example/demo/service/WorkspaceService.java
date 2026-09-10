@@ -253,6 +253,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.example.demo.entity.MemberRole;
 import com.example.demo.entity.WorkspaceMember;
+import com.example.demo.entity.WorkspaceStatus;
 import com.example.demo.repository.WorkspaceMemberRepository;
 import java.time.LocalDateTime;
 import java.util.HashMap;

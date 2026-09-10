@@ -238,6 +238,7 @@ import com.example.demo.dto.VersionResponseDto;
 import com.example.demo.entity.Document;
 import com.example.demo.entity.DocumentVersion;
 import com.example.demo.entity.SystemUser;
+import com.example.demo.entity.WorkspaceStatus;
 import com.example.demo.exception.ResourceNotFoundException;
 import com.example.demo.repository.DocumentRepository;
 import com.example.demo.repository.DocumentVersionRepository;
@@ -356,7 +357,7 @@ public class VersionService {
                 .contentDelta(v.getContentDelta())
                 .commitMessage(v.getCommitMessage())
                 .authorUsername(v.getAuthorUsername())
-                .versionstatus(WorkspaceStatus.ACTIVE)
+                .versionStatus(WorkspaceStatus.ACTIVE)
                 .reviewDecision((String) null)
                 .reviewerUsername(null)
                 .createdAt(v.getCreatedAt())
