@@ -52,7 +52,7 @@ public class DocumentService {
             throw new BusinessValidationException("Cannot create document in an inactive workspace");
         }
 
-        // Ensure user is enrolled in the workspace
+        // Auto-enroll user in workspace if not already present
         if (!memberRepository.existsByWorkspaceAndUser(ws, user)) {
             memberRepository.save(WorkspaceMember.builder()
                     .workspace(ws)
@@ -70,6 +70,17 @@ public class DocumentService {
                 .build();
 
         doc = documentRepository.save(doc);
+
+        // Auto-create initial Version 1 so submission and history always exist
+        DocumentVersion v1 = DocumentVersion.builder()
+                .document(doc)
+                .versionNumber(1)
+                .contentDelta("Initial draft content for " + doc.getTitle())
+                .commitMessage("Initial document draft v1")
+                .versionStatus(VersionStatus.DRAFT)
+                .author(user)
+                .build();
+        versionRepository.save(v1);
 
         auditLogService.recordAction(user.getId(), AuditActionType.DOCUMENT_CREATED, "Document", doc.getId(),
                 "Created document: " + doc.getTitle());
