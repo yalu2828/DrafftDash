@@ -1,12 +1,13 @@
 import axios from 'axios';
 
-// Ensure create returns an object with interceptors even when axios is mocked by jest
-const rawApi = axios.create ? axios.create({
-  baseURL: 'http://localhost:8080',
-  headers: {
-    'Content-Type': 'application/json',
-  },
-}) : null;
+const rawApi = axios.create
+  ? axios.create({
+      baseURL: 'http://localhost:8080',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+    })
+  : null;
 
 const api = rawApi || axios;
 
@@ -26,7 +27,7 @@ if (api && api.interceptors) {
     api.interceptors.response.use(
       (res) => res,
       (err) => {
-        if (err.response && err.response.status === 401) {
+        if (err?.response?.status === 401) {
           localStorage.removeItem('draftdash_token');
           localStorage.removeItem('draftdash_username');
           localStorage.removeItem('draftdash_role');

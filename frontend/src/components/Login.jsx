@@ -203,7 +203,7 @@ export default function Login() {
               marginTop: '8px',
             }}
           >
-            {loading ? 'Please wait...' : mode === 'login' ? 'Sign In to DraftDash' : 'Create Account'}
+            {loading ? 'Please wait...' : mode === 'login' ? 'Sign In' : 'Create Account'}
           </button>
         </form>
 
@@ -211,8 +211,8 @@ export default function Login() {
           <strong style={{ color: '#0f172a' }}>Demo accounts:</strong>
           <ul style={{ margin: '6px 0 0 0', paddingLeft: '18px', lineHeight: '1.6' }}>
             <li><code>director</code> / <code>director123</code> (Project Director)</li>
-            <li><code>creator</code> / <code>creator123</code> (Content Creator)[cite: 1]</li>
-            <li><code>reviewer</code> / <code>reviewer123</code> (Quality Reviewer)[cite: 1]</li>
+            <li><code>creator</code> / <code>creator123</code> (Content Creator)</li>
+            <li><code>reviewer</code> / <code>reviewer123</code> (Quality Reviewer)</li>
             <li><code>guest</code> / <code>guest123</code> (Guest Observer)[cite: 1]</li>
           </ul>
         </div>

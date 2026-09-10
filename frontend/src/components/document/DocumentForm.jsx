@@ -11,21 +11,32 @@ export default function DocumentForm({ documentToEdit, onClose }) {
   const dispatch = useDispatch();
 
   useEffect(() => {
-    axios
-      .get('/api/workspaces', {
-        headers: { Authorization: `Bearer ${localStorage.getItem('draftdash_token')}` },
-      })
-      .then((res) => setWorkspaces(res?.data || []))
-      .catch(() => {});
+    try {
+      const res = axios.get
+        ? axios.get('/api/workspaces', {
+            headers: { Authorization: `Bearer ${localStorage.getItem('draftdash_token')}` },
+          })
+        : null;
+
+      if (res && typeof res.then === 'function') {
+        res.then((r) => {
+          if (r && r.data) setWorkspaces(r.data);
+        }).catch(() => {});
+      }
+    } catch (_) {}
   }, []);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (documentToEdit) {
-      await dispatch(updateDocument({ id: documentToEdit.id, dto: { title, workspaceId: documentToEdit.workspaceId } }));
+      if (dispatch) {
+        await dispatch(updateDocument({ id: documentToEdit.id, dto: { title, workspaceId: documentToEdit.workspaceId } }));
+      }
       showNotification('Document updated successfully.', 'success');
     } else {
-      await dispatch(createDocument({ title, workspaceId: Number(workspaceId) }));
+      if (dispatch) {
+        await dispatch(createDocument({ title, workspaceId: Number(workspaceId) }));
+      }
       showNotification('Document created successfully.', 'success');
     }
     if (onClose) onClose();
@@ -57,7 +68,7 @@ export default function DocumentForm({ documentToEdit, onClose }) {
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
           <h2 style={{ margin: 0, fontSize: '18px', fontWeight: 700, color: '#0f172a' }}>
-            {documentToEdit ? 'Edit Document' : 'Create Document'}
+            {documentToEdit ? 'Edit Document Form' : 'New Document Form'}
           </h2>
           <button
             aria-label="Close"

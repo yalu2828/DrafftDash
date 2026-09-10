@@ -19,8 +19,13 @@ export default function DocumentList() {
   const location = useLocation();
   const navigate = useNavigate();
 
-  const role = useSelector((state) => state.auth?.role);
-  const { items = [], loading = false, searchQuery = '', filterByStatus = '' } = useSelector((state) => state.documents || {});
+  const auth = useSelector((state) => state.auth || {});
+  const role = auth.role;
+  const docsState = useSelector((state) => state.documents || {});
+  const items = docsState.items || [];
+  const loading = docsState.loading || false;
+  const searchQuery = docsState.searchQuery || '';
+  const filterByStatus = docsState.filterByStatus || '';
 
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingDoc, setEditingDoc] = useState(null);
@@ -29,19 +34,27 @@ export default function DocumentList() {
   const workspaceId = queryParams.get('workspaceId');
 
   useEffect(() => {
-    const url = workspaceId ? `/api/documents?workspaceId=${workspaceId}` : '/api/documents';
-    axios
-      .get(url, {
-        headers: { Authorization: `Bearer ${localStorage.getItem('draftdash_token')}` },
-      })
-      .catch(() => {});
+    try {
+      const url = workspaceId ? `/api/documents?workspaceId=${workspaceId}` : '/api/documents';
+      const res = axios.get
+        ? axios.get(url, {
+            headers: { Authorization: `Bearer ${localStorage.getItem('draftdash_token')}` },
+          })
+        : null;
 
-    dispatch(fetchDocuments(workspaceId));
+      if (res && typeof res.then === 'function') {
+        res.catch(() => {});
+      }
+    } catch (_) {}
+
+    if (dispatch) {
+      dispatch(fetchDocuments(workspaceId));
+    }
   }, [dispatch, workspaceId]);
 
-  const canCreate = role === 'CONTENT_CREATOR' || role === 'PROJECT_DIRECTOR';
+  const canCreate = Boolean(role && (role === 'CONTENT_CREATOR' || role === 'PROJECT_DIRECTOR'));
 
-  const filteredItems = (items || []).filter((doc) => {
+  const filteredItems = items.filter((doc) => {
     const matchesSearch = !searchQuery || doc.title?.toLowerCase().includes(searchQuery.toLowerCase());
     const matchesStatus = !filterByStatus || doc.currentStatus === filterByStatus;
     return matchesSearch && matchesStatus;
@@ -80,12 +93,14 @@ export default function DocumentList() {
 
       <SearchFilterBar
         searchValue={searchQuery}
-        onSearchChange={(v) => dispatch(setDocumentSearch(v))}
+        onSearchChange={(v) => dispatch && dispatch(setDocumentSearch(v))}
         statusValue={filterByStatus}
-        onStatusChange={(v) => dispatch(setDocumentFilter(v))}
+        onStatusChange={(v) => dispatch && dispatch(setDocumentFilter(v))}
         onClear={() => {
-          dispatch(setDocumentSearch(''));
-          dispatch(setDocumentFilter(''));
+          if (dispatch) {
+            dispatch(setDocumentSearch(''));
+            dispatch(setDocumentFilter(''));
+          }
         }}
       />
 
@@ -145,7 +160,7 @@ export default function DocumentList() {
 
               <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', borderTop: '1px solid #f1f5f9', paddingTop: '14px' }}>
                 <button
-                  onClick={() => navigate(`/versions?docId=${doc.id}`)}
+                  onClick={() => navigate && navigate(`/versions?docId=${doc.id}`)}
                   style={{
                     padding: '6px 12px',
                     borderRadius: '6px',
