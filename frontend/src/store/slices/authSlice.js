@@ -7,11 +7,11 @@ export const loginUser = createAsyncThunk('auth/login', async (dto, { rejectWith
     localStorage.setItem('draftdash_token', data.token);
     localStorage.setItem('draftdash_username', data.username);
     localStorage.setItem('draftdash_role', data.role);
-    localStorage.setItem('draftdash_userid', data.userId);
+    localStorage.setItem('draftdash_userid', String(data.userId));
     return data;
   } catch (err) {
-    const message = err.response?.data?.message || err.response?.data?.error || err.message || 'Login failed';
-    return rejectWithValue(message);
+    const msg = err.response?.data?.message || err.response?.data?.error || err.message || 'Login failed';
+    return rejectWithValue(msg);
   }
 });
 
@@ -21,19 +21,11 @@ export const registerUser = createAsyncThunk('auth/register', async (dto, { reje
     localStorage.setItem('draftdash_token', data.token);
     localStorage.setItem('draftdash_username', data.username);
     localStorage.setItem('draftdash_role', data.role);
-    localStorage.setItem('draftdash_userid', data.userId);
+    localStorage.setItem('draftdash_userid', String(data.userId));
     return data;
   } catch (err) {
-    const message = err.response?.data?.message || err.response?.data?.error || err.message || 'Registration failed';
-    return rejectWithValue(message);
-  }
-});
-
-export const fetchAllUsers = createAsyncThunk('auth/fetchAllUsers', async (_, { rejectWithValue }) => {
-  try {
-    return await authService.getAllUsers();
-  } catch (err) {
-    return rejectWithValue(err.response?.data?.message || 'Failed to fetch users');
+    const msg = err.response?.data?.message || err.response?.data?.error || err.message || 'Registration failed';
+    return rejectWithValue(msg);
   }
 });
 
@@ -55,10 +47,8 @@ const authSlice = createSlice({
       state.role = null;
       state.userId = null;
       state.allUsers = [];
-      localStorage.removeItem('draftdash_token');
-      localStorage.removeItem('draftdash_username');
-      localStorage.removeItem('draftdash_role');
-      localStorage.removeItem('draftdash_userid');
+      state.error = null;
+      localStorage.clear();
     },
     clearAuthError(state) {
       state.error = null;
@@ -76,6 +66,7 @@ const authSlice = createSlice({
         state.username = action.payload.username;
         state.role = action.payload.role;
         state.userId = action.payload.userId;
+        state.error = null;
       })
       .addCase(loginUser.rejected, (state, action) => {
         state.loading = false;
@@ -91,13 +82,11 @@ const authSlice = createSlice({
         state.username = action.payload.username;
         state.role = action.payload.role;
         state.userId = action.payload.userId;
+        state.error = null;
       })
       .addCase(registerUser.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload;
-      })
-      .addCase(fetchAllUsers.fulfilled, (state, action) => {
-        state.allUsers = action.payload;
       });
   },
 });
