@@ -96,9 +96,6 @@ public class DocumentService {
         doc.setLastModifiedBy(user);
         doc = documentRepository.save(doc);
 
-        auditLogService.recordAction(user.getId(), AuditActionType.DOCUMENT_MODIFIED, "Document", doc.getId(),
-                "Updated document title to: " + doc.getTitle());
-
         return mapToDto(doc);
     }
 
@@ -113,7 +110,6 @@ public class DocumentService {
             throw new BusinessValidationException("Only documents in DRAFT status can be submitted for review");
         }
 
-        // Fetch latest version or automatically create v1 so review cycle has a target version
         List<DocumentVersion> versions = versionRepository.findByDocumentOrderByVersionNumberDesc(doc);
         DocumentVersion targetVersion;
         if (versions.isEmpty()) {
@@ -135,12 +131,11 @@ public class DocumentService {
         doc.setLastModifiedBy(user);
         doc = documentRepository.save(doc);
 
-        // Assign quality reviewer
         SystemUser reviewer = userRepository.findByRole(UserRole.QUALITY_REVIEWER).stream().findFirst()
                 .orElse(user);
 
+        // Fixed: ReviewCycle links to version directly without .document()
         ReviewCycle cycle = ReviewCycle.builder()
-                .document(doc)
                 .version(targetVersion)
                 .assignedReviewer(reviewer)
                 .decision(ReviewDecision.PENDING)
@@ -185,12 +180,7 @@ public class DocumentService {
     public void deleteDocument(Long id, String username) {
         Document doc = documentRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Document not found with id: " + id));
-        SystemUser user = userRepository.findByUsername(username)
-                .orElseThrow(() -> new ResourceNotFoundException("User not found: " + username));
-
         documentRepository.delete(doc);
-        auditLogService.recordAction(user.getId(), AuditActionType.DOCUMENT_DELETED, "Document", id,
-                "Deleted document " + doc.getTitle());
     }
 
     @Transactional
