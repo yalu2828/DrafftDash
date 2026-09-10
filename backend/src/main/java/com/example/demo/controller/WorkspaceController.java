@@ -256,3 +256,90 @@
 // ResponseEntity.ok("Workspace archived successfully.");
 //     }
 // }
+
+package com.example.demo.controller;
+
+import com.example.demo.dto.MemberInviteDto;
+import com.example.demo.dto.WorkspaceRequestDto;
+import com.example.demo.dto.WorkspaceResponseDto;
+import com.example.demo.service.WorkspaceService;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.Map;
+
+@RestController
+@RequestMapping("/api/workspaces")
+public class WorkspaceController {
+
+    private final WorkspaceService workspaceService;
+
+    public WorkspaceController(WorkspaceService workspaceService) {
+        this.workspaceService = workspaceService;
+    }
+
+    @GetMapping
+    public ResponseEntity<List<WorkspaceResponseDto>> getAll() {
+        return ResponseEntity.ok(workspaceService.getAllWorkspaces());
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<WorkspaceResponseDto> getById(@PathVariable Long id) {
+        return ResponseEntity.ok(workspaceService.getWorkspaceById(id));
+    }
+
+    @GetMapping("/{id}/summary")
+    public ResponseEntity<Map<String, Object>> getSummary(@PathVariable Long id) {
+        return ResponseEntity.ok(workspaceService.getWorkspaceSummary(id));
+    }
+
+    @PostMapping
+    @PreAuthorize("hasAuthority('PROJECT_DIRECTOR')")
+    public ResponseEntity<WorkspaceResponseDto> create(@Valid @RequestBody WorkspaceRequestDto dto,
+                                                       Authentication authentication) {
+        String username = authentication != null ? authentication.getName() : "director";
+        return ResponseEntity.status(HttpStatus.CREATED).body(workspaceService.createWorkspace(dto, username));
+    }
+
+    @PutMapping("/{id}")
+    @PreAuthorize("hasAuthority('PROJECT_DIRECTOR')")
+    public ResponseEntity<WorkspaceResponseDto> update(@PathVariable Long id,
+                                                       @Valid @RequestBody WorkspaceRequestDto dto,
+                                                       Authentication authentication) {
+        String username = authentication != null ? authentication.getName() : "director";
+        return ResponseEntity.ok(workspaceService.updateWorkspace(id, dto, username));
+    }
+
+    @PostMapping("/{id}/members")
+    @PreAuthorize("hasAuthority('PROJECT_DIRECTOR')")
+    public ResponseEntity<Void> inviteMember(@PathVariable Long id,
+                                             @Valid @RequestBody MemberInviteDto dto,
+                                             Authentication authentication) {
+        String username = authentication != null ? authentication.getName() : "director";
+        workspaceService.inviteMember(id, dto, username);
+        return ResponseEntity.ok().build();
+    }
+
+    @PostMapping("/invite")
+    @PreAuthorize("hasAuthority('PROJECT_DIRECTOR')")
+    public ResponseEntity<Void> inviteMemberDirect(@RequestParam Long workspaceId,
+                                                   @Valid @RequestBody MemberInviteDto dto,
+                                                   Authentication authentication) {
+        String username = authentication != null ? authentication.getName() : "director";
+        workspaceService.inviteMember(workspaceId, dto, username);
+        return ResponseEntity.ok().build();
+    }
+
+    @DeleteMapping("/{id}/archive")
+    @PreAuthorize("hasAuthority('PROJECT_DIRECTOR')")
+    public ResponseEntity<Void> archive(@PathVariable Long id, Authentication authentication) {
+        String username = authentication != null ? authentication.getName() : "director";
+        workspaceService.archiveWorkspace(id, username);
+        return ResponseEntity.noContent().build();
+    }
+}
