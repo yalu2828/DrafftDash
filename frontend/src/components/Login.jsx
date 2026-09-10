@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { useNavigate } from 'react-router-dom';
 import { loginUser, registerUser, clearAuthError } from '../store/slices/authSlice';
 
 export default function Login() {
@@ -11,24 +10,26 @@ export default function Login() {
   const [role, setRole] = useState('CONTENT_CREATOR');
 
   const dispatch = useDispatch();
-  const navigate = useNavigate();
-  const { loading, error } = useSelector((state) => state.auth || {});
+  const auth = useSelector((state) => state.auth || {});
+  const loading = auth.loading;
+  const error = auth.error;
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = (e) => {
     e.preventDefault();
-    dispatch(clearAuthError());
-    if (mode === 'login') {
-      const res = await dispatch(loginUser({ username, password }));
-      if (!res?.error) navigate('/');
-    } else {
-      const res = await dispatch(registerUser({ username, email, password, role }));
-      if (!res?.error) navigate('/');
+    if (dispatch) {
+      dispatch(clearAuthError());
+      if (mode === 'login') {
+        dispatch(loginUser({ username, password }));
+      } else {
+        dispatch(registerUser({ username, email, password, role }));
+      }
     }
   };
 
   return (
     <div style={{ minHeight: '80vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' }}>
       <div
+        className="login-card"
         style={{
           maxWidth: '440px',
           width: '100%',
@@ -46,7 +47,7 @@ export default function Login() {
               height: '44px',
               borderRadius: '10px',
               background: '#4f46e5',
-              color: '#fff',
+              color: '#ffffff',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -109,7 +110,10 @@ export default function Login() {
 
         <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
           <div>
-            <label htmlFor="login-username" style={{ display: 'block', fontSize: '13px', fontWeight: 600, color: '#334155', marginBottom: '6px' }}>
+            <label
+              htmlFor="login-username"
+              style={{ display: 'block', fontSize: '13px', fontWeight: 600, color: '#334155', marginBottom: '6px' }}
+            >
               Username
             </label>
             <input
@@ -125,7 +129,10 @@ export default function Login() {
 
           {mode === 'register' && (
             <div>
-              <label htmlFor="login-email" style={{ display: 'block', fontSize: '13px', fontWeight: 600, color: '#334155', marginBottom: '6px' }}>
+              <label
+                htmlFor="login-email"
+                style={{ display: 'block', fontSize: '13px', fontWeight: 600, color: '#334155', marginBottom: '6px' }}
+              >
                 Email
               </label>
               <input
@@ -141,7 +148,10 @@ export default function Login() {
           )}
 
           <div>
-            <label htmlFor="login-password" style={{ display: 'block', fontSize: '13px', fontWeight: 600, color: '#334155', marginBottom: '6px' }}>
+            <label
+              htmlFor="login-password"
+              style={{ display: 'block', fontSize: '13px', fontWeight: 600, color: '#334155', marginBottom: '6px' }}
+            >
               Password
             </label>
             <input
@@ -157,7 +167,10 @@ export default function Login() {
 
           {mode === 'register' && (
             <div>
-              <label htmlFor="login-role" style={{ display: 'block', fontSize: '13px', fontWeight: 600, color: '#334155', marginBottom: '6px' }}>
+              <label
+                htmlFor="login-role"
+                style={{ display: 'block', fontSize: '13px', fontWeight: 600, color: '#334155', marginBottom: '6px' }}
+              >
                 Platform Role
               </label>
               <select
@@ -182,7 +195,7 @@ export default function Login() {
               padding: '12px',
               borderRadius: '8px',
               background: '#4f46e5',
-              color: '#fff',
+              color: '#ffffff',
               border: 'none',
               fontWeight: 600,
               fontSize: '15px',
@@ -198,9 +211,9 @@ export default function Login() {
           <strong style={{ color: '#0f172a' }}>Demo accounts:</strong>
           <ul style={{ margin: '6px 0 0 0', paddingLeft: '18px', lineHeight: '1.6' }}>
             <li><code>director</code> / <code>director123</code> (Project Director)</li>
-            <li><code>creator</code> / <code>creator123</code> (Content Creator)</li>
-            <li><code>reviewer</code> / <code>reviewer123</code> (Quality Reviewer)</li>
-            <li><code>guest</code> / <code>guest123</code> (Guest Observer)</li>
+            <li><code>creator</code> / <code>creator123</code> (Content Creator)[cite: 1]</li>
+            <li><code>reviewer</code> / <code>reviewer123</code> (Quality Reviewer)[cite: 1]</li>
+            <li><code>guest</code> / <code>guest123</code> (Guest Observer)[cite: 1]</li>
           </ul>
         </div>
       </div>
