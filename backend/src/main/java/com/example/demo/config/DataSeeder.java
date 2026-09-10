@@ -198,7 +198,7 @@ public class DataSeeder implements CommandLineRunner {
                 .description("Primary space for platform operations and security compliance.")
                 .capacityLimit(15)
                 .owner(director)
-                .status("ACTIVE")
+                .status(WorkspaceStatus.ACTIVE)
                 .createdAt(LocalDateTime.now())
                 .build();
         ws1 = workspaceRepository.save(ws1);
@@ -208,7 +208,7 @@ public class DataSeeder implements CommandLineRunner {
                 .description("Central technical documentation repository.")
                 .capacityLimit(20)
                 .owner(director)
-                .status("ACTIVE")
+                .status(WorkspaceStatus.ACTIVE)
                 .createdAt(LocalDateTime.now())
                 .build();
         ws2 = workspaceRepository.save(ws2);

@@ -356,7 +356,7 @@ public class VersionService {
                 .contentDelta(v.getContentDelta())
                 .commitMessage(v.getCommitMessage())
                 .authorUsername(v.getAuthorUsername())
-                .versionStatus("ACTIVE")
+                .versionstatus(WorkspaceStatus.ACTIVE)
                 .reviewDecision((String) null)
                 .reviewerUsername(null)
                 .createdAt(v.getCreatedAt())

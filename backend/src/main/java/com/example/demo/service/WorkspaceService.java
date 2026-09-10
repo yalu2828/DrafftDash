@@ -290,7 +290,7 @@ public class WorkspaceService {
                 .description(dto.getDescription())
                 .owner(owner)
                 .capacityLimit(dto.getCapacityLimit() > 0 ? dto.getCapacityLimit() : 10)
-                .status("ACTIVE")
+                .status(WorkspaceStatus.ACTIVE)
                 .build();
 
         ws = workspaceRepository.save(ws);
@@ -379,7 +379,7 @@ public class WorkspaceService {
     public void archiveWorkspace(Long id, String currentUsername) {
         Workspace ws = workspaceRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Workspace not found with id: " + id));
-        ws.setStatus("ARCHIVED");
+        ws.setStatus(WorkspaceStatus.ARCHIVED);
         workspaceRepository.save(ws);
         auditService.log(currentUsername, "WORKSPACE_ARCHIVED", "Workspace", id, "Archived workspace " + ws.getName());
     }
