@@ -143,11 +143,6 @@ public class AuditLogService {
 
     private final AuditService auditService;
 
-    public AuditLogService(AuditService auditService) {
-        this.auditService = auditService;
-        this.systemUserRepository = null;
-    }
-
     private final SystemUserRepository systemUserRepository;
 
 public AuditLogService(AuditService auditService,
@@ -166,8 +161,11 @@ public AuditLogService(AuditService auditService,
     //     }
     // }
 
-    public void recordAction(Long actorId, AuditActionType actionType,
-                         String targetEntity, Long targetId, String description) {
+    public void recordAction(Long actorId,
+                         AuditActionType actionType,
+                         String targetEntity,
+                         Long targetId,
+                         String description) {
 
     String username = "SYSTEM";
 
