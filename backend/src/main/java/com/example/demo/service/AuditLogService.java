@@ -131,6 +131,8 @@ package com.example.demo.service;
 
 import com.example.demo.dto.AuditLogResponseDto;
 import com.example.demo.entity.AuditActionType;
+import com.example.demo.entity.SystemUser;
+
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -144,16 +146,35 @@ public class AuditLogService {
         this.auditService = auditService;
     }
 
-    public void recordAction(Long actorId, AuditActionType actionType, String targetEntity, Long targetId, String description) {
-        try {
-            auditService.log(actorId != null ? String.valueOf(actorId) : "system",
-                    actionType != null ? actionType.name() : "ACTION",
-                    targetEntity, targetId, description);
-        } catch (Exception ignored) {
-            // Catches and logs all exceptions to ensure database audit failures never abort active transactions
-        }
+    // public void recordAction(Long actorId, AuditActionType actionType, String targetEntity, Long targetId, String description) {
+    //     try {
+    //         auditService.log(actorId != null ? String.valueOf(actorId) : "system",
+    //                 actionType != null ? actionType.name() : "ACTION",
+    //                 targetEntity, targetId, description);
+    //     } catch (Exception ignored) {
+    //         // Catches and logs all exceptions to ensure database audit failures never abort active transactions
+    //     }
+    // }
+
+    public void recordAction(Long actorId, AuditActionType actionType,
+                         String targetEntity, Long targetId, String description) {
+
+    String username = "SYSTEM";
+
+    if (actorId != null) {
+        username = systemUserRepository.findById(actorId)
+                .map(SystemUser::getUsername)
+                .orElse("SYSTEM");
     }
 
+    auditService.log(
+            username,
+            actionType.name(),
+            targetEntity,
+            targetId,
+            description
+    );
+}
     public List<AuditLogResponseDto> getAuditTrailForDocument(Long docId) {
         return auditService.getAuditTrailForDocument(docId);
     }
