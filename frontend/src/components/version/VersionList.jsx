@@ -13,8 +13,8 @@ export default function VersionList() {
   const queryParams = new URLSearchParams(location.search);
   const urlDocId = queryParams.get('docId');
 
-  const { role } = useSelector((state) => state.auth);
-  const { items, compareResult } = useSelector((state) => state.versions);
+  const { role } = useSelector((state) => state.auth || {});
+  const { items = [], compareResult } = useSelector((state) => state.versions || {});
   const documents = useSelector((state) => state.documents?.items || []);
 
   const [activeDocId, setActiveDocId] = useState(urlDocId || null);
@@ -24,7 +24,7 @@ export default function VersionList() {
     dispatch(fetchDocuments());
   }, [dispatch]);
 
-  // If no docId query param, default to the latest document created
+  // Synchronize target document for version retrieval
   useEffect(() => {
     if (urlDocId) {
       setActiveDocId(urlDocId);
@@ -41,7 +41,7 @@ export default function VersionList() {
 
   const handleDocChange = (newId) => {
     setActiveDocId(newId);
-    navigate(`/versions?docId=${newId}`);
+    if (navigate) navigate(`/versions?docId=${newId}`);
   };
 
   const runCompare = (v1, v2) => {
@@ -56,12 +56,12 @@ export default function VersionList() {
     <div style={{ maxWidth: '1280px', margin: '32px auto', padding: '0 24px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px', flexWrap: 'wrap', gap: '16px' }}>
         <div>
-          <h1 style={{ margin: 0, fontSize: '24px', fontWeight: 800, color: 'var(--text-primary)' }}>
+          <h1 style={{ margin: 0, fontSize: '24px', fontWeight: 800, color: 'var(--text-primary, #f8fafc)' }}>
             Document Version History
           </h1>
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginTop: '6px' }}>
-            <span style={{ fontSize: '14px', color: 'var(--text-secondary)' }}>
-              Document: <strong style={{ color: 'var(--text-primary)' }}>{activeDoc?.title || `ID #${activeDocId || 'N/A'}`}</strong>
+            <span style={{ fontSize: '14px', color: 'var(--text-secondary, #94a3b8)' }}>
+              Document: <strong style={{ color: 'var(--text-primary, #f8fafc)' }}>{activeDoc?.title || `ID #${activeDocId || 'N/A'}`}</strong>
             </span>
             {documents.length > 1 && (
               <select
@@ -70,9 +70,9 @@ export default function VersionList() {
                 style={{
                   padding: '4px 8px',
                   borderRadius: '6px',
-                  border: '1px solid var(--input-border)',
-                  background: 'var(--card-bg)',
-                  color: 'var(--text-primary)',
+                  border: '1px solid var(--input-border, #334155)',
+                  background: 'var(--card-bg, #0f172a)',
+                  color: 'var(--text-primary, #f8fafc)',
                   fontSize: '12px',
                 }}
               >
@@ -108,18 +108,18 @@ export default function VersionList() {
       {compareResult && (
         <div
           style={{
-            background: 'var(--card-bg)',
-            border: '1px solid var(--border-color)',
+            background: 'var(--card-bg, #0f172a)',
+            border: '1px solid var(--border-color, #1e293b)',
             borderRadius: '12px',
             padding: '16px 20px',
             marginBottom: '24px',
-            color: 'var(--text-primary)',
+            color: 'var(--text-primary, #f8fafc)',
           }}
         >
           <h4 style={{ margin: '0 0 8px 0', fontSize: '15px' }}>
             Comparison Result: v{compareResult.versionA?.versionNumber} vs v{compareResult.versionB?.versionNumber}
           </h4>
-          <p style={{ margin: 0, fontSize: '14px', color: 'var(--text-secondary)' }}>
+          <p style={{ margin: 0, fontSize: '14px', color: 'var(--text-secondary, #94a3b8)' }}>
             Word Count Delta: <strong style={{ color: '#38bdf8' }}>{compareResult.wordCountDelta}</strong> | Shift:{' '}
             <strong style={{ color: '#38bdf8' }}>{compareResult.changePercentage}%</strong>
           </p>
@@ -132,11 +132,11 @@ export default function VersionList() {
             <div
               key={v.id}
               style={{
-                background: 'var(--card-bg)',
-                color: 'var(--text-primary)',
+                background: 'var(--card-bg, #0f172a)',
+                color: 'var(--text-primary, #f8fafc)',
                 padding: '20px 24px',
                 borderRadius: '12px',
-                border: '1px solid var(--border-color)',
+                border: '1px solid var(--border-color, #1e293b)',
                 display: 'flex',
                 justifyContent: 'space-between',
                 alignItems: 'center',
@@ -149,21 +149,21 @@ export default function VersionList() {
                     style={{
                       fontWeight: 800,
                       fontSize: '14px',
-                      background: 'rgba(99, 102, 241, 0.2)',
+                      background: 'rgba(99, 102, 241, 0.15)',
                       color: '#818cf8',
                       padding: '3px 10px',
                       borderRadius: '8px',
-                      border: '1px solid rgba(99, 102, 241, 0.4)',
+                      border: '1px solid rgba(99, 102, 241, 0.3)',
                     }}
                   >
                     v{v.versionNumber}
                   </span>
-                  <span style={{ fontSize: '15px', fontWeight: 600, color: 'var(--text-primary)' }}>
+                  <span style={{ fontSize: '15px', fontWeight: 600, color: 'var(--text-primary, #f8fafc)' }}>
                     {v.commitMessage || 'Version Commit'}
                   </span>
                 </div>
-                <div style={{ fontSize: '13px', color: 'var(--text-secondary)', marginTop: '8px' }}>
-                  Author: <strong style={{ color: 'var(--text-primary)' }}>{v.authorUsername}</strong> | Status:{' '}
+                <div style={{ fontSize: '13px', color: 'var(--text-secondary, #94a3b8)', marginTop: '8px' }}>
+                  Author: <strong style={{ color: 'var(--text-primary, #e2e8f0)' }}>{v.authorUsername}</strong> | Status:{' '}
                   <span
                     style={{
                       padding: '2px 8px',
@@ -195,9 +195,9 @@ export default function VersionList() {
                   style={{
                     padding: '8px 14px',
                     borderRadius: '8px',
-                    border: '1px solid var(--border-color)',
-                    background: 'var(--card-subtle)',
-                    color: 'var(--text-primary)',
+                    border: '1px solid var(--border-color, #334155)',
+                    background: 'var(--card-subtle, #1e293b)',
+                    color: 'var(--text-primary, #f8fafc)',
                     cursor: 'pointer',
                     fontSize: '12px',
                     fontWeight: 600,
@@ -213,10 +213,10 @@ export default function VersionList() {
             style={{
               padding: '36px',
               textAlign: 'center',
-              background: 'var(--card-bg)',
+              background: 'var(--card-bg, #0f172a)',
               borderRadius: '12px',
-              border: '1px dashed var(--border-color)',
-              color: 'var(--text-secondary)',
+              border: '1px dashed var(--border-color, #334155)',
+              color: 'var(--text-secondary, #94a3b8)',
             }}
           >
             No versions found for this document.
