@@ -413,7 +413,8 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
-import io.swagger.v3.oas.models.PathItem.HttpMethod;
+// import io.swagger.v3.oas.models.PathItem.HttpMethod;
+import org.springframework.http.HttpMethod;
 
 import java.util.Arrays;
 import java.util.List;
