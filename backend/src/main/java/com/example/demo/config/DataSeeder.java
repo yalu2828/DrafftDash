@@ -5,7 +5,7 @@ import com.example.demo.repository.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.CommandLineRunner;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 @Slf4j
@@ -16,19 +16,17 @@ public class DataSeeder implements CommandLineRunner {
     private final SystemUserRepository userRepository;
     private final WorkspaceRepository workspaceRepository;
     private final WorkspaceMemberRepository memberRepository;
+    private final PasswordEncoder passwordEncoder;
 
     @Override
     public void run(String... args) {
-        BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
-
-        // Check if director user already exists with working credentials
-        if (userRepository.findByUsername("director").isEmpty()) {
-            log.info("DraftDash: Seeding demo accounts and workspaces...");
+        if (userRepository.count() == 0) {
+            log.info("Seeding DraftDash platform initial data...");
 
             SystemUser director = userRepository.save(SystemUser.builder()
                     .username("director")
                     .email("director@draftdash.com")
-                    .passwordHash(encoder.encode("director123"))
+                    .passwordHash(passwordEncoder.encode("director123"))
                     .role(UserRole.PROJECT_DIRECTOR)
                     .isActive(true)
                     .build());
@@ -36,7 +34,7 @@ public class DataSeeder implements CommandLineRunner {
             SystemUser creator = userRepository.save(SystemUser.builder()
                     .username("creator")
                     .email("creator@draftdash.com")
-                    .passwordHash(encoder.encode("creator123"))
+                    .passwordHash(passwordEncoder.encode("creator123"))
                     .role(UserRole.CONTENT_CREATOR)
                     .isActive(true)
                     .build());
@@ -44,7 +42,7 @@ public class DataSeeder implements CommandLineRunner {
             SystemUser reviewer = userRepository.save(SystemUser.builder()
                     .username("reviewer")
                     .email("reviewer@draftdash.com")
-                    .passwordHash(encoder.encode("reviewer123"))
+                    .passwordHash(passwordEncoder.encode("reviewer123"))
                     .role(UserRole.QUALITY_REVIEWER)
                     .isActive(true)
                     .build());
@@ -52,7 +50,7 @@ public class DataSeeder implements CommandLineRunner {
             SystemUser guest = userRepository.save(SystemUser.builder()
                     .username("guest")
                     .email("guest@draftdash.com")
-                    .passwordHash(encoder.encode("guest123"))
+                    .passwordHash(passwordEncoder.encode("guest123"))
                     .role(UserRole.GUEST_OBSERVER)
                     .isActive(true)
                     .build());
@@ -82,7 +80,7 @@ public class DataSeeder implements CommandLineRunner {
             memberRepository.save(WorkspaceMember.builder().workspace(hub).user(reviewer).memberRole(MemberRole.REVIEWER).build());
             memberRepository.save(WorkspaceMember.builder().workspace(hub).user(guest).memberRole(MemberRole.OBSERVER).build());
 
-            log.info("DraftDash: Seeding completed successfully.");
+            log.info("DraftDash seeding complete.");
         }
     }
 }
