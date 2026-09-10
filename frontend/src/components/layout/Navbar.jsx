@@ -12,18 +12,26 @@ export default function Navbar() {
   const [theme, setTheme] = useState(() => localStorage.getItem('draftdash_theme') || 'dark');
 
   useEffect(() => {
-    if (theme === 'light') {
-      document.documentElement.setAttribute('data-theme', 'light');
-      document.body.className = 'theme-light';
-    } else {
-      document.documentElement.setAttribute('data-theme', 'dark');
-      document.body.className = 'theme-dark';
-    }
-    localStorage.setItem('draftdash_theme', theme);
-  }, [theme]);
+    const handleThemeChange = (e) => {
+      if (e.detail) setTheme(e.detail);
+    };
+    window.addEventListener('draftdash_theme_change', handleThemeChange);
+    return () => window.removeEventListener('draftdash_theme_change', handleThemeChange);
+  }, []);
 
   const toggleTheme = () => {
-    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+    const nextTheme = theme === 'dark' ? 'light' : 'dark';
+    setTheme(nextTheme);
+    localStorage.setItem('draftdash_theme', nextTheme);
+
+    // Apply directly to root and body for immediate CSS variable cascade
+    document.documentElement.setAttribute('data-theme', nextTheme);
+    document.body.className = nextTheme === 'light' ? 'theme-light' : 'theme-dark';
+    document.body.style.backgroundColor = nextTheme === 'light' ? '#f1f5f9' : '#080c16';
+    document.body.style.color = nextTheme === 'light' ? '#0f172a' : '#f8fafc';
+
+    // Broadcast to entire app so App.js and all views re-render instantly
+    window.dispatchEvent(new CustomEvent('draftdash_theme_change', { detail: nextTheme }));
   };
 
   const handleLogout = () => {
@@ -31,27 +39,30 @@ export default function Navbar() {
     if (navigate) navigate('/login');
   };
 
+  const isDark = theme === 'dark';
+
   const navLinkStyle = ({ isActive }) => ({
     textDecoration: 'none',
-    color: isActive ? '#38bdf8' : 'var(--text-secondary, #94a3b8)',
+    color: isActive ? '#38bdf8' : isDark ? '#94a3b8' : '#475569',
     fontWeight: isActive ? 700 : 500,
     fontSize: '13px',
     padding: '7px 12px',
     borderRadius: '6px',
-    background: isActive ? 'rgba(56, 189, 248, 0.12)' : 'transparent',
-    border: isActive ? '1px solid rgba(56, 189, 248, 0.25)' : '1px solid transparent',
+    background: isActive ? (isDark ? 'rgba(56, 189, 248, 0.15)' : '#e0f2fe') : 'transparent',
+    border: isActive ? (isDark ? '1px solid rgba(56, 189, 248, 0.3)' : '1px solid #bae6fd') : '1px solid transparent',
     transition: 'all 0.15s ease',
   });
 
   return (
     <header
       style={{
-        background: 'var(--nav-bg, #0f172a)',
-        borderBottom: '1px solid var(--border-color, #1e293b)',
+        background: isDark ? '#0f172a' : '#ffffff',
+        borderBottom: isDark ? '1px solid #1e293b' : '1px solid #cbd5e1',
+        boxShadow: isDark ? '0 4px 12px rgba(0,0,0,0.4)' : '0 2px 8px rgba(0,0,0,0.06)',
         position: 'sticky',
         top: 0,
         zIndex: 100,
-        transition: 'background-color 0.25s ease, border-color 0.25s ease',
+        transition: 'background 0.2s ease, border-color 0.2s ease',
       }}
     >
       <div
@@ -87,7 +98,7 @@ export default function Navbar() {
               style={{
                 fontSize: '18px',
                 fontWeight: 800,
-                color: 'var(--text-primary, #f8fafc)',
+                color: isDark ? '#f8fafc' : '#0f172a',
                 letterSpacing: '-0.3px',
               }}
             >
@@ -119,10 +130,10 @@ export default function Navbar() {
             type="button"
             onClick={toggleTheme}
             aria-label="Toggle theme"
-            title={`Switch to ${theme === 'dark' ? 'Light' : 'Dark'} mode`}
+            title={`Switch to ${isDark ? 'Light' : 'Dark'} mode`}
             style={{
-              background: 'var(--card-subtle, #1e293b)',
-              border: '1px solid var(--border-color, #334155)',
+              background: isDark ? '#1e293b' : '#f1f5f9',
+              border: isDark ? '1px solid #334155' : '1px solid #cbd5e1',
               borderRadius: '50%',
               width: '36px',
               height: '36px',
@@ -131,27 +142,27 @@ export default function Navbar() {
               alignItems: 'center',
               justifyContent: 'center',
               fontSize: '17px',
-              color: 'var(--text-primary, #f8fafc)',
+              color: isDark ? '#f8fafc' : '#0f172a',
               transition: 'all 0.2s ease',
             }}
           >
-            {theme === 'dark' ? '☀️' : '🌙'}
+            {isDark ? '☀️' : '🌙'}
           </button>
 
           {username && (
             <>
-              <span style={{ fontSize: '13px', color: 'var(--text-secondary, #94a3b8)' }}>
-                Welcome back, <strong style={{ color: 'var(--text-primary, #f1f5f9)' }}>{username}</strong>
+              <span style={{ fontSize: '13px', color: isDark ? '#94a3b8' : '#64748b' }}>
+                Welcome back, <strong style={{ color: isDark ? '#f1f5f9' : '#0f172a' }}>{username}</strong>
                 <span
                   style={{
                     marginLeft: '8px',
                     padding: '2px 8px',
                     borderRadius: '12px',
-                    background: 'rgba(99, 102, 241, 0.15)',
-                    border: '1px solid rgba(99, 102, 241, 0.3)',
+                    background: isDark ? 'rgba(99, 102, 241, 0.15)' : '#e0e7ff',
+                    border: isDark ? '1px solid rgba(99, 102, 241, 0.3)' : '1px solid #c7d2fe',
                     fontSize: '11px',
                     fontWeight: 600,
-                    color: '#818cf8',
+                    color: isDark ? '#818cf8' : '#4338ca',
                   }}
                 >
                   {role}
@@ -163,9 +174,9 @@ export default function Navbar() {
                 style={{
                   padding: '6px 14px',
                   borderRadius: '6px',
-                  border: '1px solid var(--border-color, #334155)',
-                  background: 'var(--card-subtle, #1e293b)',
-                  color: 'var(--text-primary, #f8fafc)',
+                  border: isDark ? '1px solid #334155' : '1px solid #cbd5e1',
+                  background: isDark ? '#1e293b' : '#ffffff',
+                  color: isDark ? '#f8fafc' : '#334155',
                   fontSize: '13px',
                   fontWeight: 600,
                   cursor: 'pointer',
