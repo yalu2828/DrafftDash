@@ -25,7 +25,7 @@ public class WorkspaceController {
 
     @GetMapping
     public ResponseEntity<List<WorkspaceResponseDto>> getAll(Authentication authentication) {
-        boolean isDirector = authentication.getAuthorities().stream()
+        boolean isDirector = authentication != null && authentication.getAuthorities().stream()
                 .anyMatch(a -> a.getAuthority().equals("ROLE_PROJECT_DIRECTOR"));
         if (isDirector) {
             return ResponseEntity.ok(workspaceService.getAllWorkspaces());
@@ -45,7 +45,7 @@ public class WorkspaceController {
     }
 
     @PostMapping
-    @PreAuthorize("hasAnyRole('PROJECT_DIRECTOR', 'CONTENT_CREATOR')")
+    @PreAuthorize("hasRole('PROJECT_DIRECTOR')")
     public ResponseEntity<WorkspaceResponseDto> create(@Valid @RequestBody WorkspaceRequestDto dto, Authentication authentication) {
         return ResponseEntity.status(HttpStatus.CREATED).body(workspaceService.createWorkspace(dto, authentication.getName()));
     }

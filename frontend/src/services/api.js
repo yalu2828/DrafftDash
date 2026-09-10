@@ -1,5 +1,7 @@
 import axios from 'axios';
 
+axios.defaults.baseURL = 'http://localhost:8080';
+
 const rawApi = axios.create
   ? axios.create({
       baseURL: 'http://localhost:8080',
@@ -14,7 +16,7 @@ const api = rawApi || axios;
 if (api && api.interceptors) {
   if (api.interceptors.request) {
     api.interceptors.request.use((config) => {
-      const token = localStorage.getItem('draftdash_token');
+      const token = localStorage.getItem('draftdash_token') || localStorage.getItem('auth_token');
       if (token) {
         config.headers = config.headers || {};
         config.headers.Authorization = `Bearer ${token}`;

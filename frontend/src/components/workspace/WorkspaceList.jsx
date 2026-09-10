@@ -9,18 +9,18 @@ import WorkspaceForm from './WorkspaceForm';
 export default function WorkspaceList() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const { role } = useSelector((state) => state.auth);
-  const { items, searchQuery, filterByStatus, loading } = useSelector((state) => state.workspaces);
+  const { role } = useSelector((state) => state.auth || {});
+  const { items = [], searchQuery = '', filterByStatus = '' } = useSelector((state) => state.workspaces || {});
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   useEffect(() => {
     dispatch(fetchWorkspaces());
   }, [dispatch]);
 
-  const canCreate = role === 'PROJECT_DIRECTOR' || role === 'CONTENT_CREATOR';
+  // RBAC: Only Project Directors have permission to create workspaces
   const isDirector = role === 'PROJECT_DIRECTOR';
 
-  const filtered = (items || []).filter((ws) => {
+  const filtered = items.filter((ws) => {
     const matchesSearch = !searchQuery || ws.name?.toLowerCase().includes(searchQuery.toLowerCase());
     const matchesStatus = !filterByStatus || ws.status === filterByStatus;
     return matchesSearch && matchesStatus;
@@ -33,7 +33,7 @@ export default function WorkspaceList() {
           <h1 style={{ margin: 0, fontSize: '24px', fontWeight: 800 }}>Workspaces</h1>
           <p style={{ margin: '4px 0 0 0', fontSize: '14px', color: '#64748b' }}>Project scopes, capacity limits, and member controls.</p>
         </div>
-        {canCreate && (
+        {isDirector && (
           <button
             onClick={() => setIsModalOpen(true)}
             style={{ padding: '10px 18px', borderRadius: '8px', background: '#4f46e5', color: '#fff', border: 'none', fontWeight: 600, cursor: 'pointer' }}
