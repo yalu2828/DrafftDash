@@ -6,5 +6,4 @@ public enum DocumentStatus {
     APPROVED,
     REJECTED,
     ARCHIVED
-    
 }
