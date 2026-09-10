@@ -13,15 +13,14 @@
 //     </Provider>
 //   </React.StrictMode>
 // );
-import React from 'react';
-import ReactDOM from 'react-dom/client';
-import App from './App';
-import './index.css';
+import React from "react";
 
-const root = ReactDOM.createRoot(document.getElementById('root'));
+function App() {
+  return (
+    <div style={{ padding: 40, color: "red", fontSize: 30 }}>
+      APP IS WORKING
+    </div>
+  );
+}
 
-root.render(
-  <React.StrictMode>
-    <App />
-  </React.StrictMode>
-);
+export default App;
