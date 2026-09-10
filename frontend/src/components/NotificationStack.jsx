@@ -30,10 +30,6 @@ export default function NotificationStack() {
     setNotifications((prev) => prev.filter((n) => n.id !== id));
   };
 
-  if (!notifications.length) {
-    return <div className="notification-stack" style={{ display: 'none' }} />;
-  }
-
   return (
     <div className="notification-stack" style={{ position: 'fixed', bottom: 20, right: 20, zIndex: 9999 }}>
       {notifications.map((n) => (
