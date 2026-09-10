@@ -18,23 +18,25 @@ import java.util.stream.Collectors;
 public class DocumentService {
 
     private final DocumentRepository documentRepository;
-    private final DocumentVersionRepository versionRepository;
     private final WorkspaceRepository workspaceRepository;
     private final WorkspaceMemberRepository memberRepository;
     private final SystemUserRepository userRepository;
+    private final DocumentVersionRepository versionRepository;
     private final ReviewCycleRepository reviewCycleRepository;
     private final AuditLogService auditLogService;
 
     public List<DocumentResponseDto> getDocuments(Long workspaceId) {
-        List<Document> docs = (workspaceId != null)
-                ? documentRepository.findByWorkspaceId(workspaceId)
-                : documentRepository.findAll();
-        return docs.stream().map(this::mapToDto).collect(Collectors.toList());
+        if (workspaceId != null) {
+            Workspace ws = workspaceRepository.findById(workspaceId)
+                    .orElseThrow(() -> new ResourceNotFoundException("Workspace not found: " + workspaceId));
+            return documentRepository.findByWorkspace(ws).stream().map(this::mapToDto).collect(Collectors.toList());
+        }
+        return documentRepository.findAll().stream().map(this::mapToDto).collect(Collectors.toList());
     }
 
-    public DocumentResponseDto getById(Long docId) {
-        Document doc = documentRepository.findById(docId)
-                .orElseThrow(() -> new ResourceNotFoundException("Document not found: " + docId));
+    public DocumentResponseDto getById(Long id) {
+        Document doc = documentRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Document not found with id: " + id));
         return mapToDto(doc);
     }
 
@@ -42,6 +44,7 @@ public class DocumentService {
     public DocumentResponseDto createDocument(DocumentRequestDto dto, String username) {
         SystemUser user = userRepository.findByUsername(username)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found: " + username));
+
         Workspace ws = workspaceRepository.findById(dto.getWorkspaceId())
                 .orElseThrow(() -> new ResourceNotFoundException("Workspace not found: " + dto.getWorkspaceId()));
 
@@ -49,6 +52,7 @@ public class DocumentService {
             throw new BusinessValidationException("Cannot create document in an inactive workspace");
         }
 
+        // Auto-enroll user in workspace if not already present
         if (!memberRepository.existsByWorkspaceAndUser(ws, user)) {
             memberRepository.save(WorkspaceMember.builder()
                     .workspace(ws)
@@ -66,6 +70,7 @@ public class DocumentService {
                 .build();
 
         doc = documentRepository.save(doc);
+
         auditLogService.recordAction(user.getId(), AuditActionType.DOCUMENT_CREATED, "Document", doc.getId(),
                 "Created document: " + doc.getTitle());
 
@@ -73,120 +78,134 @@ public class DocumentService {
     }
 
     @Transactional
-    public DocumentResponseDto updateDocument(Long docId, DocumentRequestDto dto, String username) {
-        Document doc = documentRepository.findById(docId)
-                .orElseThrow(() -> new ResourceNotFoundException("Document not found: " + docId));
+    public DocumentResponseDto updateDocument(Long id, DocumentRequestDto dto, String username) {
+        Document doc = documentRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Document not found with id: " + id));
         SystemUser user = userRepository.findByUsername(username)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found: " + username));
 
-        if (!doc.getCreatedBy().getUsername().equals(username)) {
-            throw new BusinessValidationException("Only the document creator can update document details");
+        if (doc.getCurrentStatus() == DocumentStatus.ARCHIVED) {
+            throw new BusinessValidationException("Cannot edit an ARCHIVED document");
+        }
+
+        if (doc.getCurrentStatus() == DocumentStatus.IN_REVIEW) {
+            throw new BusinessValidationException("Cannot edit document while it is currently IN_REVIEW");
         }
 
         doc.setTitle(dto.getTitle());
         doc.setLastModifiedBy(user);
         doc = documentRepository.save(doc);
 
+        auditLogService.recordAction(user.getId(), AuditActionType.DOCUMENT_MODIFIED, "Document", doc.getId(),
+                "Updated document title to: " + doc.getTitle());
+
         return mapToDto(doc);
     }
 
     @Transactional
-    public DocumentResponseDto submitForReview(Long docId, String username) {
-        Document doc = documentRepository.findById(docId)
-                .orElseThrow(() -> new ResourceNotFoundException("Document not found: " + docId));
+    public DocumentResponseDto submitForReview(Long id, String username) {
+        Document doc = documentRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Document not found with id: " + id));
+        SystemUser user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found: " + username));
 
         if (doc.getCurrentStatus() != DocumentStatus.DRAFT) {
             throw new BusinessValidationException("Only documents in DRAFT status can be submitted for review");
         }
 
-        DocumentVersion latestVersion = versionRepository.findTopByDocumentOrderByVersionNumberDesc(doc)
-                .orElseThrow(() -> new BusinessValidationException("Cannot submit a document with no versions"));
-
-        List<SystemUser> reviewers = userRepository.findByRole(UserRole.QUALITY_REVIEWER);
-        if (reviewers.isEmpty()) {
-            throw new BusinessValidationException("No quality reviewers are available in the system");
+        // Fetch latest version or automatically create v1 so review cycle has a target version
+        List<DocumentVersion> versions = versionRepository.findByDocumentOrderByVersionNumberDesc(doc);
+        DocumentVersion targetVersion;
+        if (versions.isEmpty()) {
+            targetVersion = versionRepository.save(DocumentVersion.builder()
+                    .document(doc)
+                    .versionNumber(1)
+                    .contentDelta("Initial version content for " + doc.getTitle())
+                    .commitMessage("Initial version v1")
+                    .versionStatus(VersionStatus.SUBMITTED)
+                    .author(user)
+                    .build());
+        } else {
+            targetVersion = versions.get(0);
+            targetVersion.setVersionStatus(VersionStatus.SUBMITTED);
+            versionRepository.save(targetVersion);
         }
-        SystemUser assignedReviewer = reviewers.get(0);
 
         doc.setCurrentStatus(DocumentStatus.IN_REVIEW);
-        latestVersion.setVersionStatus(VersionStatus.SUBMITTED);
-        versionRepository.save(latestVersion);
+        doc.setLastModifiedBy(user);
+        doc = documentRepository.save(doc);
+
+        // Assign quality reviewer
+        SystemUser reviewer = userRepository.findByRole(UserRole.QUALITY_REVIEWER).stream().findFirst()
+                .orElse(user);
 
         ReviewCycle cycle = ReviewCycle.builder()
-                .version(latestVersion)
-                .assignedReviewer(assignedReviewer)
+                .document(doc)
+                .version(targetVersion)
+                .assignedReviewer(reviewer)
                 .decision(ReviewDecision.PENDING)
                 .build();
         reviewCycleRepository.save(cycle);
 
-        Document savedDoc = documentRepository.save(doc);
-        auditLogService.recordAction(doc.getCreatedBy().getId(), AuditActionType.VERSION_SUBMITTED, "Document", doc.getId(),
-                "Submitted version " + latestVersion.getVersionNumber() + " for review");
+        auditLogService.recordAction(user.getId(), AuditActionType.VERSION_SUBMITTED, "Document", doc.getId(),
+                "Submitted document " + doc.getTitle() + " for review");
 
-        return mapToDto(savedDoc);
+        return mapToDto(doc);
     }
 
     @Transactional
-    public DocumentResponseDto retractSubmission(Long docId, String username) {
-        Document doc = documentRepository.findById(docId)
-                .orElseThrow(() -> new ResourceNotFoundException("Document not found: " + docId));
+    public DocumentResponseDto retractSubmission(Long id, String username) {
+        Document doc = documentRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Document not found with id: " + id));
+        SystemUser user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found: " + username));
 
         if (doc.getCurrentStatus() != DocumentStatus.IN_REVIEW) {
-            throw new BusinessValidationException("Document is not currently under review");
+            throw new BusinessValidationException("Document is not currently submitted for review");
         }
-
-        if (!doc.getCreatedBy().getUsername().equals(username)) {
-            throw new BusinessValidationException("Only the creator can retract a submission");
-        }
-
-        DocumentVersion latestVersion = versionRepository.findTopByDocumentOrderByVersionNumberDesc(doc)
-                .orElseThrow(() -> new BusinessValidationException("No version found"));
-
-        ReviewCycle cycle = reviewCycleRepository.findByVersion(latestVersion)
-                .orElseThrow(() -> new BusinessValidationException("Review cycle not found"));
-
-        if (cycle.getDecision() != ReviewDecision.PENDING) {
-            throw new BusinessValidationException("Review decision has already been concluded");
-        }
-
-        reviewCycleRepository.delete(cycle);
-        latestVersion.setVersionStatus(VersionStatus.DRAFT);
-        versionRepository.save(latestVersion);
 
         doc.setCurrentStatus(DocumentStatus.DRAFT);
-        Document savedDoc = documentRepository.save(doc);
+        doc.setLastModifiedBy(user);
+        doc = documentRepository.save(doc);
 
-        auditLogService.recordAction(doc.getCreatedBy().getId(), AuditActionType.VERSION_RETRACTED, "Document", doc.getId(),
-                "Retracted submission for version " + latestVersion.getVersionNumber());
-
-        return mapToDto(savedDoc);
-    }
-
-    @Transactional
-    public void archiveDocument(Long docId, String username) {
-        Document doc = documentRepository.findById(docId)
-                .orElseThrow(() -> new ResourceNotFoundException("Document not found: " + docId));
-
-        if (doc.getCurrentStatus() != DocumentStatus.APPROVED && doc.getCurrentStatus() != DocumentStatus.REJECTED) {
-            throw new BusinessValidationException("Only APPROVED or REJECTED documents can be archived");
+        List<DocumentVersion> versions = versionRepository.findByDocumentOrderByVersionNumberDesc(doc);
+        if (!versions.isEmpty()) {
+            DocumentVersion latest = versions.get(0);
+            latest.setVersionStatus(VersionStatus.DRAFT);
+            versionRepository.save(latest);
         }
 
-        doc.setCurrentStatus(DocumentStatus.ARCHIVED);
-        documentRepository.save(doc);
+        auditLogService.recordAction(user.getId(), AuditActionType.VERSION_RETRACTED, "Document", doc.getId(),
+                "Retracted review submission for document " + doc.getTitle());
+
+        return mapToDto(doc);
     }
 
     @Transactional
     public void deleteDocument(Long id, String username) {
         Document doc = documentRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Document not found: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Document not found with id: " + id));
         SystemUser user = userRepository.findByUsername(username)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found: " + username));
 
-        if (!doc.getCreatedBy().getUsername().equals(username) && user.getRole() != UserRole.PROJECT_DIRECTOR) {
-            throw new BusinessValidationException("Unauthorized to delete this document");
-        }
-
         documentRepository.delete(doc);
+        auditLogService.recordAction(user.getId(), AuditActionType.DOCUMENT_DELETED, "Document", id,
+                "Deleted document " + doc.getTitle());
+    }
+
+    @Transactional
+    public void archiveDocument(Long id, String username) {
+        Document doc = documentRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Document not found with id: " + id));
+        SystemUser user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new ResourceNotFoundException("User not found: " + username));
+
+        doc.setCurrentStatus(DocumentStatus.ARCHIVED);
+        doc.setLastModifiedBy(user);
+        documentRepository.save(doc);
+
+        auditLogService.recordAction(user.getId(), AuditActionType.DOCUMENT_ARCHIVED, "Document", id,
+                "Archived document " + doc.getTitle());
     }
 
     private DocumentResponseDto mapToDto(Document doc) {
@@ -195,9 +214,8 @@ public class DocumentService {
                 .title(doc.getTitle())
                 .workspaceId(doc.getWorkspace() != null ? doc.getWorkspace().getId() : null)
                 .workspaceName(doc.getWorkspace() != null ? doc.getWorkspace().getName() : null)
-                .currentStatus(doc.getCurrentStatus())
                 .createdByUsername(doc.getCreatedBy() != null ? doc.getCreatedBy().getUsername() : null)
-                .lastModifiedByUsername(doc.getLastModifiedBy() != null ? doc.getLastModifiedBy().getUsername() : null)
+                .currentStatus(doc.getCurrentStatus())
                 .createdAt(doc.getCreatedAt())
                 .updatedAt(doc.getUpdatedAt())
                 .build();
